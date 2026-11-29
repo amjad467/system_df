@@ -384,41 +384,65 @@
                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold tracking-widest uppercase transition">
 
                     <!-- Active Booklet Warning Alert (Only blocks when SAME vehicle: same chassis OR same plate) -->
-                    <div x-show="isSameVehicleBlocked() && typeId == 1" x-cloak class="p-3 bg-rose-500/15 border-2 border-rose-500/80 rounded-xl text-rose-700 dark:text-rose-300 space-y-2 shadow-sm">
-                        <div class="flex items-center justify-between font-black text-xs flex-wrap gap-1.5">
+                    <div x-show="isSameVehicleBlocked() && typeId == 1" x-cloak class="p-3.5 bg-rose-500/15 border-2 border-rose-500 rounded-xl text-rose-800 dark:text-rose-200 space-y-2.5 shadow-md">
+                        <div class="flex items-center justify-between font-black text-xs sm:text-sm flex-wrap gap-1.5">
                             <span class="flex items-center gap-1.5">
-                                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm animate-pulse"></i>
-                                <span>ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە!</span>
+                                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base animate-pulse"></i>
+                                <span x-text="searchBy === 'person' ? 'ئاگاداری گرنگ بۆ فەرمانبەر: سەیری زانیارییە تازەکان بکە!' : 'ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە!'"></span>
                             </span>
-                            <span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-md font-mono" x-text="activeBooklet ? activeBooklet.barcode : ''"></span>
+                            <span class="text-[11px] bg-rose-600 text-white px-2.5 py-0.5 rounded-md font-mono" x-text="activeBooklet ? activeBooklet.barcode : ''"></span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono bg-white/60 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-rose-300/50 dark:border-rose-700/50">
+
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono bg-white/70 dark:bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-rose-300/60 dark:border-rose-700/60">
                             <span>شاسی: <strong class="text-slate-900 dark:text-white" x-text="activeBooklet ? (activeBooklet.chassis_number || '-') : ''"></strong></span>
                             <span class="text-slate-400">|</span>
                             <span>تابلۆ: <strong class="text-amber-600 dark:text-amber-400" x-text="activeBooklet ? (activeBooklet.plate_number || '-') : ''"></strong></span>
                         </div>
-                        <p class="text-[11px] font-medium leading-relaxed">
-                            ئەم ئۆتۆمبێلە خاوەنی دەفتەری چالاکە؛ ناتوانیت دووبارە <strong class="underline">دەرهێنانی نوێ</strong> بۆ هەمان ئۆتۆمبێل بکەیت. ئەگەر هاووڵاتییەکە ئۆتۆمبێلێکی تری هەیە (شاسی و تابلۆی جیاواز)، دەتوانیت دەفتەری نوێی بۆ دەربکەیت:
+
+                        <!-- تێبینی گەورە کاتێک بە ناو یان مۆبایل گەڕان کراوە -->
+                        <div x-show="searchBy === 'person'" class="p-2.5 bg-amber-500/15 border-2 border-amber-500/70 rounded-xl text-amber-950 dark:text-amber-100 text-xs font-bold leading-relaxed">
+                            <div class="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-black mb-1">
+                                <i class="fa-solid fa-circle-exclamation text-sm"></i>
+                                <span>ئاگاداری فەرمانبەری پڕکردنەوەی زانیاری:</span>
+                            </div>
+                            ئەم هاووڵاتییە پێشتر دەفتەری چالاکی بۆ ئەم ئۆتۆمبێلە هەیە. <strong>بە هیچ شێوەیەک نابێت بۆ هەمان ئۆتۆمبێل دەرهێنانی نوێ بکەیت</strong> (تەنها پووچەڵکردنەوە یان تازەکردنەوە). ئەگەر ئۆتۆمبێلێکی ترە، تکایە سەیری زانیارییە تازەکانی بکە و دوگمەی «ئۆتۆمبێلێکی ترە» دابگرە.
+                        </div>
+
+                        <!-- تێبینی کاتێک بە شاسی یان تابلۆ گەڕان کراوە -->
+                        <p x-show="searchBy !== 'person'" class="text-xs font-bold leading-relaxed">
+                            ئەم ئۆتۆمبێلە (شاسی / تابلۆ) خاوەنی دەفتەری چالاکە؛ <strong class="underline">نابێت دەرهێنانی نوێی بۆ بکرێت</strong>، تەنها دەتوانیت مامەڵەی <strong class="text-rose-600 dark:text-rose-400">پووچەڵکردنەوە</strong> یان <strong class="text-emerald-600 dark:text-emerald-400">تازەکردنەوە</strong> ئەنجام بدەیت:
                         </p>
+
                         <!-- Fast Action Shortcuts -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-rose-300/40 dark:border-rose-700/40">
-                            <button type="button" @click="selectType(5)" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-rose-300/50 dark:border-rose-700/50">
+                            <button type="button" @click="selectType(5)" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-black transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-ban"></i>
-                                <span>گۆڕین بۆ پووچەڵکردنەوە</span>
+                                <span>پووچەڵکردنەوە</span>
                             </button>
-                            <button type="button" @click="selectType(2)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <button type="button" @click="selectType(2)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-black transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-rotate"></i>
-                                <span>گۆڕین بۆ تازەکردنەوە</span>
+                                <span>تازەکردنەوە</span>
                             </button>
-                            <button type="button" @click="switchToAnotherVehicle()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <button type="button" x-show="searchBy === 'person'" @click="switchToAnotherVehicle()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-black transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-car-side"></i>
-                                <span>ئۆتۆمبێلێکی ترە (هێشتنەوەی زانیاری هاووڵاتی)</span>
+                                <span>ئۆتۆمبێلێکی ترە (تۆماری نوێ)</span>
                             </button>
-                            <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
+                            <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                                 <span>بینینی دەفتەری پێشوو</span>
                             </a>
                         </div>
+                    </div>
+
+                    <!-- تێبینی گەورە کاتێک کارمەند ئۆتۆمبێلێکی تری هەڵبژارد بۆ هەمان هاووڵاتی -->
+                    <div x-show="switchedToAnotherVehicle && typeId == 1" x-cloak class="p-3 bg-amber-500/15 border-2 border-amber-500/80 rounded-xl text-amber-900 dark:text-amber-200 space-y-1 shadow-sm">
+                        <div class="flex items-center gap-2 font-black text-xs">
+                            <i class="fa-solid fa-user-check text-amber-500 text-sm"></i>
+                            <span>تۆمارێکی نوێ بۆ ئۆتۆمبێلێکی تری ئەم هاووڵاتییە</span>
+                        </div>
+                        <p class="text-[11px] font-bold leading-relaxed">
+                            تکایە سەیری زانیارییە تازەکانی هاووڵاتی (پاسپۆرت، مۆبایل، ناونیشان) بکە و ژمارەی شاسی و تابلۆی ئۆتۆمبێلە نوێیەکە بنووسە — نابێت هەمان ئۆتۆمبێلی پێشوو بێت!
+                        </p>
                     </div>
 
                     <!-- Allowed Transaction Badge for Other Types (Renewal/Cancellation) -->
@@ -1421,6 +1445,8 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         chassisPreviousInfo: initialTx || null,
         hasActiveBooklet: false,
         activeBooklet: null,
+        searchBy: '',
+        switchedToAnotherVehicle: false,
         _chassisTimer: null,
         legacySearchQuery: '',
         legacySearchMsg: '',
@@ -1912,6 +1938,8 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     this.isCheckingChassis = false;
                     this.hasActiveBooklet = Boolean(data && data.has_active_booklet);
                     this.activeBooklet = (data && data.active_booklet) ? data.active_booklet : null;
+                    this.searchBy = (data && data.search_by) ? data.search_by : (field === 'phone_number' ? 'person' : 'vehicle');
+                    this.switchedToAnotherVehicle = false;
 
                     if (this.isSameVehicleBlocked() && parseInt(this.typeId) === 1) {
                         this.validationError = 'ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بۆ هەمان ئۆتۆمبێل بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە دەتوانیت دەفتەری نوێی بۆ دەربکەیت.';
@@ -2053,8 +2081,9 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.chassisPreviousInfo = null;
             this.hasActiveBooklet = false;
             this.activeBooklet = null;
+            this.switchedToAnotherVehicle = true;
             this.validationError = '';
-            this.legacySearchMsg = 'زانیاری کەسی هاووڵاتی هێڵدرایەوە؛ ئێستا دەتوانیت زانیاری ئۆتۆمبێلە نوێیەکە بنووسیت.';
+            this.legacySearchMsg = 'زانیاری کەسی هاووڵاتی هێڵدرایەوە؛ تکایە سەیری زانیارییە تازەکان بکە و ئۆتۆمبێلە نوێیەکە بنووسە.';
             this.$nextTick(() => {
                 const el = document.getElementById('input_chassisNumber');
                 if (el) el.focus();

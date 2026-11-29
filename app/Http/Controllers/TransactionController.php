@@ -568,9 +568,24 @@ class TransactionController extends Controller
             $formatted['car_color_english'] = $record->carColor?->name_english ?? '';
             $formatted['clean_plate_type'] = $record->plateType?->clean_kurdish_name ?? '';
 
+            $searchBy = 'vehicle';
+            if ($searchField === 'phone') {
+                $searchBy = 'person';
+            } elseif ($searchField === 'query') {
+                $cleanQ = strtoupper(preg_replace('/[\s\-\_\/]+/', '', (string) $query));
+                $matchedVehicle = (!empty($record->chassis_number) && str_contains(strtoupper($record->chassis_number), $cleanQ))
+                    || (!empty($record->plate_number) && str_contains(strtoupper($record->plate_number), $cleanQ))
+                    || (!empty($record->booklet_number) && str_contains(strtoupper($record->booklet_number), $cleanQ))
+                    || (!empty($record->barcode) && $record->barcode === $query);
+                if (!$matchedVehicle) {
+                    $searchBy = 'person';
+                }
+            }
+
             return response()->json([
                 'found' => true,
                 'search_field' => $searchField,
+                'search_by' => $searchBy,
                 'record' => $formatted,
                 'has_active_booklet' => $hasActiveBooklet,
                 'active_booklet' => $activeBookletData,
@@ -581,6 +596,7 @@ class TransactionController extends Controller
         return response()->json([
             'found' => false,
             'search_field' => null,
+            'search_by' => null,
             'record' => null,
             'has_active_booklet' => false,
             'active_booklet' => null,
