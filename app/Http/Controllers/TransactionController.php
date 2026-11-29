@@ -543,48 +543,22 @@ class TransactionController extends Controller
         }
 
         if ($record) {
-            // پشکنینی دەفتەری پووچەڵنەکراوەی پێشوو (Active Uncancelled Booklet)
-            $activeBooklet = null;
-            if (!empty($record->chassis_number)) {
-                $chassisClean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $record->chassis_number));
-                $activeBooklet = Transaction::where(function($q) use ($record, $chassisClean) {
-                    $q->whereRaw("UPPER(REPLACE(REPLACE(chassis_number, ' ', ''), '-', '')) = ?", [$chassisClean])
-                      ->orWhere('chassis_number', $record->chassis_number);
-                })
-                ->where('transaction_type_id', 1)
-                ->where(function($q) {
-                    $q->whereNull('cancelled_at');
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'is_cancelled')) {
-                        $q->where('is_cancelled', false);
-                    }
-                })
-                ->latest('id')
-                ->first();
-            }
+            // پشکنینی دەفتەری پووچەڵنەکراوەی پێشوو بۆ هەمان ئۆتۆمبێل (هەمان شاسی یان هەمان تابلۆ)
+            $activeBooklet = $this->findActiveBookletForVehicle($record->chassis_number, $record->plate_number);
 
             $hasActiveBooklet = false;
             $activeBookletData = null;
 
             if ($activeBooklet) {
-                $chassisClean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $record->chassis_number));
-                $isCancelledByLaterTx = Transaction::where(function($q) use ($record, $chassisClean) {
-                    $q->whereRaw("UPPER(REPLACE(REPLACE(chassis_number, ' ', ''), '-', '')) = ?", [$chassisClean])
-                      ->orWhere('chassis_number', $record->chassis_number);
-                })
-                ->where('transaction_type_id', 5)
-                ->where('id', '>', $activeBooklet->id)
-                ->exists();
-
-                if (!$isCancelledByLaterTx) {
-                    $hasActiveBooklet = true;
-                    $activeBookletData = [
-                        'id' => $activeBooklet->id,
-                        'barcode' => $activeBooklet->barcode,
-                        'visitor_name' => $activeBooklet->visitor_name,
-                        'plate_number' => $activeBooklet->plate_number,
-                        'transaction_date' => $activeBooklet->transaction_date ? \Carbon\Carbon::parse($activeBooklet->transaction_date)->format('Y-m-d') : $activeBooklet->created_at?->format('Y-m-d'),
-                    ];
-                }
+                $hasActiveBooklet = true;
+                $activeBookletData = [
+                    'id' => $activeBooklet->id,
+                    'barcode' => $activeBooklet->barcode,
+                    'visitor_name' => $activeBooklet->visitor_name,
+                    'chassis_number' => $activeBooklet->chassis_number,
+                    'plate_number' => $activeBooklet->plate_number,
+                    'transaction_date' => $activeBooklet->transaction_date ? \Carbon\Carbon::parse($activeBooklet->transaction_date)->format('Y-m-d') : $activeBooklet->created_at?->format('Y-m-d'),
+                ];
             }
 
             $formatted = $record->toArray();
@@ -612,6 +586,67 @@ class TransactionController extends Controller
             'active_booklet' => null,
             'active_booklet_warning' => null,
         ]);
+    }
+
+    /**
+     * Find an active (uncancelled) Type 1 booklet for the same vehicle (matching chassis_number OR plate_number).
+     */
+    private function findActiveBookletForVehicle(?string $chassis, ?string $plate): ?Transaction
+    {
+        $chassis = trim((string) $chassis);
+        $cleanChassis = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $chassis));
+        $plate = trim((string) $plate);
+        $cleanPlate = strtoupper(preg_replace('/[\s\-\_\/]+/', '', $plate));
+
+        if (empty($cleanChassis) && empty($cleanPlate)) {
+            return null;
+        }
+
+        $hasIsCancelled = \Illuminate\Support\Facades\Schema::hasColumn('transactions', 'is_cancelled');
+
+        $vehicleMatch = function ($q) use ($chassis, $cleanChassis, $plate, $cleanPlate) {
+            if (!empty($cleanChassis)) {
+                $q->where(function ($sub) use ($chassis, $cleanChassis) {
+                    $sub->whereRaw("UPPER(REPLACE(REPLACE(chassis_number, ' ', ''), '-', '')) = ?", [$cleanChassis])
+                        ->orWhere('chassis_number', $chassis);
+                });
+            }
+            if (!empty($cleanPlate)) {
+                $method = !empty($cleanChassis) ? 'orWhere' : 'where';
+                $q->$method(function ($sub) use ($plate, $cleanPlate) {
+                    $sub->whereRaw("UPPER(REPLACE(REPLACE(REPLACE(plate_number, ' ', ''), '-', ''), '/', '')) = ?", [$cleanPlate])
+                        ->orWhere('plate_number', $plate);
+                });
+            }
+        };
+
+        $activeBooklet = Transaction::where($vehicleMatch)
+            ->where('transaction_type_id', 1)
+            ->where(function ($q) use ($hasIsCancelled) {
+                $q->whereNull('cancelled_at');
+                if ($hasIsCancelled) {
+                    $q->where('is_cancelled', false);
+                }
+            })
+            ->latest('id')
+            ->first();
+
+        if (!$activeBooklet) {
+            return null;
+        }
+
+        $isCancelledByLater = Transaction::where($vehicleMatch)
+            ->where('transaction_type_id', 5)
+            ->where('id', '>', $activeBooklet->id)
+            ->where(function ($q) use ($hasIsCancelled) {
+                $q->whereNull('cancelled_at');
+                if ($hasIsCancelled) {
+                    $q->where('is_cancelled', false);
+                }
+            })
+            ->exists();
+
+        return $isCancelledByLater ? null : $activeBooklet;
     }
 
     public function expiredBookletsReport(Request $request)
@@ -1449,40 +1484,17 @@ class TransactionController extends Controller
             'chassis_number.required' => 'تکایە ژمارەی شاسی بنووسە!',
         ]);
 
-        // 1. Prevent duplicate Booklet Issue (دەرهێنانی دەفتەر) if previous booklet is active and not cancelled
+        // 1. Prevent duplicate Booklet Issue (دەرهێنانی دەفتەر) ONLY for the same vehicle (same chassis OR same plate)
         if ((int)$request->transaction_type_id === 1) {
-            $chassis = trim($request->chassis_number ?? '');
-            $cleanChassis = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $chassis));
-            if (!empty($cleanChassis)) {
-                $activeBooklet = Transaction::where(function($q) use ($chassis, $cleanChassis) {
-                    $q->whereRaw("UPPER(REPLACE(REPLACE(chassis_number, ' ', ''), '-', '')) = ?", [$cleanChassis])
-                      ->orWhere('chassis_number', $chassis);
-                })
-                ->where('transaction_type_id', 1)
-                ->where(function($q) {
-                    $q->whereNull('cancelled_at');
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'is_cancelled')) {
-                        $q->where('is_cancelled', false);
-                    }
-                })
-                ->latest('id')
-                ->first();
+            $activeBooklet = $this->findActiveBookletForVehicle(
+                $request->chassis_number ?? null,
+                $request->plate_number ?? null
+            );
 
-                if ($activeBooklet) {
-                    $isCancelledByLater = Transaction::where(function($q) use ($chassis, $cleanChassis) {
-                        $q->whereRaw("UPPER(REPLACE(REPLACE(chassis_number, ' ', ''), '-', '')) = ?", [$cleanChassis])
-                          ->orWhere('chassis_number', $chassis);
-                    })
-                    ->where('transaction_type_id', 5)
-                    ->where('id', '>', $activeBooklet->id)
-                    ->exists();
-
-                    if (!$isCancelledByLater) {
-                        return redirect()->back()
-                            ->withInput()
-                            ->with('error', "تۆ دەفتەری پێشووت پووچەڵ نەکردووەتەوە! ئەم شاسییە خاوەنی دەفتەری پێشووە بە بارکۆدی [{$activeBooklet->barcode}]. ناتوانیت دەرهێنانی نوێ ئەنجام بدەیت هەتاوەکو دەفتەری پێشوو پووچەڵ نەکرێتەوە، بەڵام دەتوانیت مامەڵەی پووچەڵکردنەوە، تازەکردنەوە، یان جۆرەکانی تر ئەنجام بدەیت.");
-                    }
-                }
+            if ($activeBooklet) {
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', "ئەم ئۆتۆمبێلە (شاسی: {$activeBooklet->chassis_number} | تابلۆ: {$activeBooklet->plate_number}) خاوەنی دەفتەری پێشووی چالاکە بە بارکۆدی [{$activeBooklet->barcode}] کە هێشتا پووچەڵ نەکراوەتەوە! ناتوانیت دووبارە دەرهێنانی نوێی بۆ بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە (شاسی و تابلۆی جیاوازە) دەتوانیت دەفتەری نوێی بۆ دەربکەیت.");
             }
         }
 

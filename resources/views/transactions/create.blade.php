@@ -383,27 +383,36 @@
                            placeholder="17-DIGIT CHASSIS VIN NUMBER" 
                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold tracking-widest uppercase transition">
 
-                    <!-- Active Booklet Warning Alert (Req 1) -->
-                    <div x-show="hasActiveBooklet && typeId == 1" x-cloak class="p-3 bg-rose-500/15 border-2 border-rose-500/80 rounded-xl text-rose-700 dark:text-rose-300 space-y-2 shadow-sm">
-                        <div class="flex items-center justify-between font-black text-xs">
+                    <!-- Active Booklet Warning Alert (Only blocks when SAME vehicle: same chassis OR same plate) -->
+                    <div x-show="isSameVehicleBlocked() && typeId == 1" x-cloak class="p-3 bg-rose-500/15 border-2 border-rose-500/80 rounded-xl text-rose-700 dark:text-rose-300 space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between font-black text-xs flex-wrap gap-1.5">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm animate-pulse"></i>
-                                <span>تۆ دەفتەری پێشووت پووچەڵ نەکردووەتەوە!</span>
+                                <span>ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە!</span>
                             </span>
                             <span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-md font-mono" x-text="activeBooklet ? activeBooklet.barcode : ''"></span>
                         </div>
+                        <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono bg-white/60 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-rose-300/50 dark:border-rose-700/50">
+                            <span>شاسی: <strong class="text-slate-900 dark:text-white" x-text="activeBooklet ? (activeBooklet.chassis_number || '-') : ''"></strong></span>
+                            <span class="text-slate-400">|</span>
+                            <span>تابلۆ: <strong class="text-amber-600 dark:text-amber-400" x-text="activeBooklet ? (activeBooklet.plate_number || '-') : ''"></strong></span>
+                        </div>
                         <p class="text-[11px] font-medium leading-relaxed">
-                            ئەم شاسییە خاوەنی مامەڵەی دەرهێنانی پێشووە کە هێشتا پووچەڵ نەکراوەتەوە. ناتوانیت <strong class="underline">دەرهێنانی نوێ</strong> بکەیت پێش پووچەڵکردنەوە، بەڵام دەتوانیت مامەڵەی <strong class="text-sky-600 dark:text-sky-400">پووچەڵکردنەوە</strong>، <strong class="text-emerald-600 dark:text-emerald-400">تازەکردنەوە</strong> یان جۆرەکانی تر ئەنجام بدەیت:
+                            ئەم ئۆتۆمبێلە خاوەنی دەفتەری چالاکە؛ ناتوانیت دووبارە <strong class="underline">دەرهێنانی نوێ</strong> بۆ هەمان ئۆتۆمبێل بکەیت. ئەگەر هاووڵاتییەکە ئۆتۆمبێلێکی تری هەیە (شاسی و تابلۆی جیاواز)، دەتوانیت دەفتەری نوێی بۆ دەربکەیت:
                         </p>
                         <!-- Fast Action Shortcuts -->
                         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-rose-300/40 dark:border-rose-700/40">
                             <button type="button" @click="selectType(5)" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-ban"></i>
-                                <span>گۆڕین بۆ مامەڵەی پووچەڵکردنەوە</span>
+                                <span>گۆڕین بۆ پووچەڵکردنەوە</span>
                             </button>
                             <button type="button" @click="selectType(2)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-rotate"></i>
-                                <span>گۆڕین بۆ مامەڵەی تازەکردنەوە</span>
+                                <span>گۆڕین بۆ تازەکردنەوە</span>
+                            </button>
+                            <button type="button" @click="switchToAnotherVehicle()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                <i class="fa-solid fa-car-side"></i>
+                                <span>ئۆتۆمبێلێکی ترە (هێشتنەوەی زانیاری هاووڵاتی)</span>
                             </button>
                             <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
@@ -413,11 +422,11 @@
                     </div>
 
                     <!-- Allowed Transaction Badge for Other Types (Renewal/Cancellation) -->
-                    <div x-show="hasActiveBooklet && typeId != 1" x-cloak class="p-2.5 bg-emerald-500/15 border border-emerald-500/50 rounded-xl text-emerald-800 dark:text-emerald-200 space-y-1 shadow-sm">
+                    <div x-show="isSameVehicleBlocked() && typeId != 1" x-cloak class="p-2.5 bg-emerald-500/15 border border-emerald-500/50 rounded-xl text-emerald-800 dark:text-emerald-200 space-y-1 shadow-sm">
                         <div class="flex items-center justify-between font-bold text-xs">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i>
-                                <span>ئەم شاسییە خاوەنی دەفتەری پێشووە بە بارکۆدی <span class="font-mono font-bold" x-text="activeBooklet ? activeBooklet.barcode : ''"></span></span>
+                                <span>ئەم ئۆتۆمبێلە خاوەنی دەفتەری پێشووە بە بارکۆدی <span class="font-mono font-bold" x-text="activeBooklet ? activeBooklet.barcode : ''"></span></span>
                             </span>
                             <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-md font-bold" x-text="'مامەڵەی ' + getTypeName() + ' ڕێگەپێدراوە'"></span>
                         </div>
@@ -427,7 +436,7 @@
                     </div>
 
                     <!-- Found Alert Badge -->
-                    <div x-show="chassisFound && chassisPreviousInfo && (!hasActiveBooklet || typeId != 1)" x-cloak class="p-1.5 bg-emerald-500/15 border border-emerald-500/40 rounded-lg text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+                    <div x-show="chassisFound && chassisPreviousInfo && (!isSameVehicleBlocked() || typeId != 1)" x-cloak class="p-1.5 bg-emerald-500/15 border border-emerald-500/40 rounded-lg text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
                         <span class="flex items-center gap-1">
                             <i class="fa-solid fa-circle-check text-emerald-500"></i>
                             <span>شاسی دۆزرایەوە؛ زانیارییەکان هێنرانەوە.</span>
@@ -652,14 +661,14 @@
                     </label>
                 </div>
 
-                <!-- LOST BOOKLET OPTION (حاڵەتی ونبوونی دەفتەر لەکاتی پووچەڵکردنەوەدا) -->
+                <!-- LOST BOOKLET OPTION (حاڵەتی ونبوونی دەفتەر - تەنها ئەگەر بەکارهێنەر خۆی چێکی بکات) -->
                 <div class="pt-1">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="(typeId == 5 || isBookletLost) ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
+                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
-                                     :class="(typeId == 5 || isBookletLost) ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'">
+                                     :class="isBookletLost ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'">
                                     <i class="fa-solid fa-file-circle-question text-xs"></i>
                                 </div>
                                 <div>
@@ -679,9 +688,9 @@
                         </label>
 
                         <!-- Lost Letter Input Fields -->
-                        <div x-show="typeId == 5 || isBookletLost" x-cloak class="mt-2.5 pt-2 border-t border-amber-500/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div x-show="isBookletLost" x-cloak class="mt-2.5 pt-2 border-t border-amber-500/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ژمارەی نووسراوی ونبووەکان <span x-show="typeId == 5" class="text-amber-500">*</span></label>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ژمارەی نووسراوی ونبووەکان <span x-show="isBookletLost" class="text-amber-500">*</span></label>
                                 <input type="text" 
                                        name="lost_letter_number" 
                                        x-model="lostLetterNumber" 
@@ -1396,11 +1405,11 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         editingColorKurdish: '',
         editingColorEnglish: '',
 
-        // Lost Booklet State (حاڵەتی ونبوونی دەفتەر)
-        isBookletLost: initialTx ? Boolean(initialTx.is_booklet_lost) : ((targetTypeId == 5) ? true : false),
-        lostLetterNumber: initialTx ? (initialTx.lost_letter_number || '') : '',
-        lostLetterDate: initialTx ? (initialTx.lost_letter_date ? String(initialTx.lost_letter_date).substring(0, 10) : '{{ date("Y-m-d") }}') : '{{ date("Y-m-d") }}',
-        lostDirectorateName: initialTx ? (initialTx.lost_directorate_name || 'بەڕێوەبەرایەتی ونبووەکان') : 'بەڕێوەبەرایەتی ونبووەکان',
+        // Lost Booklet State (حاڵەتی ونبوونی دەفتەر - بە دیفۆڵت ناچالاکە هەتا بەکارهێنەر خۆی چێکی نەکات)
+        isBookletLost: false,
+        lostLetterNumber: '',
+        lostLetterDate: '{{ date("Y-m-d") }}',
+        lostDirectorateName: 'بەڕێوەبەرایەتی ونبووەکان',
 
         // Customs Letter for Cancellation (نووسراوی گومرگ بۆ پووچەڵکردنەوە)
         noNusrawPuchal: initialTx ? (initialTx.no_nusraw_puchal || initialTx.no_nusraw_gumrg || '') : '',
@@ -1460,11 +1469,6 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         },
 
         init() {
-            if (parseInt(this.typeId) === 5) {
-                this.isBookletLost = true;
-                if (!this.lostLetterDate) this.lostLetterDate = '{{ date("Y-m-d") }}';
-                if (!this.lostDirectorateName) this.lostDirectorateName = 'بەڕێوەبەرایەتی ونبووەکان';
-            }
             // Initialize selected make Kurdish name if already set
             if (this.carMakeId) {
                 const found = this.allMakes.find(m => m.id == this.carMakeId);
@@ -1488,11 +1492,6 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
 
         selectType(id) {
             this.typeId = id;
-            if (parseInt(id) === 5) {
-                this.isBookletLost = true;
-                if (!this.lostLetterDate) this.lostLetterDate = '{{ date("Y-m-d") }}';
-                if (!this.lostDirectorateName) this.lostDirectorateName = 'بەڕێوەبەرایەتی ونبووەکان';
-            }
             this.calculateFees();
             this.validationError = '';
         },
@@ -1557,8 +1556,10 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.onPlateInput(clean);
 
             // گەڕان لە داتای پێشوو بەپێی تابلۆ
-            if (!this.chassisFound) {
+            if (!this.chassisFound && !this.chassisNumber) {
                 this.searchLegacyData(this.plateNumber, 'plate_number');
+            } else if (parseInt(this.typeId) === 1 && this.plateNumber.length >= 3) {
+                this.checkPlateActiveBooklet(this.plateNumber);
             }
         },
 
@@ -1912,8 +1913,10 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     this.hasActiveBooklet = Boolean(data && data.has_active_booklet);
                     this.activeBooklet = (data && data.active_booklet) ? data.active_booklet : null;
 
-                    if (this.hasActiveBooklet && this.typeId == 1) {
-                        this.validationError = 'تۆ دەفتەری پێشووت پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بکەیت، بەڵام دەتوانیت مامەڵەی پووچەڵکردنەوە، تازەکردنەوە، یان جۆرەکانی تر هەڵبژێریت.';
+                    if (this.isSameVehicleBlocked() && parseInt(this.typeId) === 1) {
+                        this.validationError = 'ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بۆ هەمان ئۆتۆمبێل بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە دەتوانیت دەفتەری نوێی بۆ دەربکەیت.';
+                    } else {
+                        this.validationError = '';
                     }
 
                     if (data && data.found && data.record) {
@@ -1985,12 +1988,9 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             if (record.salana_number) this.salanaNumber = record.salana_number;
             if (record.traffic_directorate_id) this.directorateId = record.traffic_directorate_id;
 
-            if (typeof record.is_booklet_lost !== 'undefined') {
-                this.isBookletLost = Boolean(record.is_booklet_lost);
-            }
-            if (record.lost_letter_number) this.lostLetterNumber = record.lost_letter_number;
-            if (record.lost_letter_date) this.lostLetterDate = String(record.lost_letter_date).substring(0, 10);
-            if (record.lost_directorate_name) this.lostDirectorateName = record.lost_directorate_name;
+            // هەرگیز فۆڕمی ونبوون بە خۆکاری چالاک مەکە لە کاتی گەڕاندنەوەی داتای پێشوودا
+            this.isBookletLost = false;
+            this.lostLetterNumber = '';
 
             // Auto-populate customs letter ONLY for cancellation (Type 5)
             if (parseInt(this.typeId) === 5) {
@@ -2021,6 +2021,63 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.hasActiveBooklet = false;
             this.activeBooklet = null;
             this.legacySearchMsg = '';
+            this.validationError = '';
+        },
+
+        isSameVehicleBlocked() {
+            if (!this.hasActiveBooklet || !this.activeBooklet) return false;
+            const curChassis = String(this.chassisNumber || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const actChassis = String(this.activeBooklet.chassis_number || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const curPlate = String(this.plateNumber || '').toUpperCase().replace(/[\s\-\_\/]+/g, '');
+            const actPlate = String(this.activeBooklet.plate_number || '').toUpperCase().replace(/[\s\-\_\/]+/g, '');
+            if (curChassis && actChassis && curChassis === actChassis) return true;
+            if (curPlate && actPlate && curPlate === actPlate) return true;
+            return false;
+        },
+
+        switchToAnotherVehicle() {
+            // Keep citizen personal info (name, phone, passport, address), clear only old vehicle fields
+            this.chassisNumber = '';
+            this.plateNumber = '';
+            this.detectedDirectorateName = '';
+            this.carMakeId = '';
+            this.selectedMakeKurdish = '';
+            this.carMakeEng = '';
+            this.modelYear = '';
+            this.carColorId = '';
+            this.selectedColorKurdish = '';
+            this.pistonCount = '';
+            this.salanaNumber = '';
+            this.parentTransactionId = '';
+            this.chassisFound = false;
+            this.chassisPreviousInfo = null;
+            this.hasActiveBooklet = false;
+            this.activeBooklet = null;
+            this.validationError = '';
+            this.legacySearchMsg = 'زانیاری کەسی هاووڵاتی هێڵدرایەوە؛ ئێستا دەتوانیت زانیاری ئۆتۆمبێلە نوێیەکە بنووسیت.';
+            this.$nextTick(() => {
+                const el = document.getElementById('input_chassisNumber');
+                if (el) el.focus();
+            });
+        },
+
+        checkPlateActiveBooklet(plate) {
+            fetch(`/transactions/api/lookup-previous?plate_number=${encodeURIComponent(plate)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.has_active_booklet && data.active_booklet) {
+                        this.hasActiveBooklet = true;
+                        this.activeBooklet = data.active_booklet;
+                        if (parseInt(this.typeId) === 1 && this.isSameVehicleBlocked()) {
+                            this.validationError = 'ئەم ژمارە تابلۆیە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بۆ هەمان ئۆتۆمبێل بکەیت.';
+                        }
+                    } else if (!this.isSameVehicleBlocked()) {
+                        this.hasActiveBooklet = false;
+                        this.activeBooklet = null;
+                        this.validationError = '';
+                    }
+                })
+                .catch(() => {});
         },
 
         onKurdishInput(e, field) {
@@ -2123,9 +2180,9 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.validationError = '';
             this.missingField = '';
 
-            // Requirement 1: Check active booklet duplicate blocking
-            if (this.typeId == 1 && this.hasActiveBooklet) {
-                this.validationError = 'تۆ دەفتەری پێشووت پووچەڵ نەکردووەتەوە! ناتوانیت مامەڵەی دەرهێنانی نوێ تۆمار بکەیت، بەڵام دەتوانیت لە سەرەوە جۆری مامەڵەکە بگۆڕیت بۆ پووچەڵکردنەوە، تازەکردنەوە، یان جۆرەکانی تر.';
+            // Requirement 1: Check active booklet duplicate blocking ONLY for the same vehicle
+            if (parseInt(this.typeId) === 1 && this.isSameVehicleBlocked()) {
+                this.validationError = 'ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت مامەڵەی دەرهێنانی نوێ بۆ هەمان ئۆتۆمبێل تۆمار بکەیت. ئەگەر ئۆتۆمبێلێکی ترە دەتوانیت دوگمەی (ئۆتۆمبێلێکی ترە) دابگریت.';
                 const el = document.getElementById('input_chassisNumber');
                 if (el) {
                     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
