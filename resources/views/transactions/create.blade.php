@@ -499,7 +499,7 @@
                         <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">جۆری تابلۆ *</label>
                         <select name="plate_type_id" 
                                 x-model="plateTypeId" 
-                                @change="calculateFees(); if(parseInt(typeId) === 1 && plateNumber.length >= 3) checkPlateActiveBooklet(plateNumber);" 
+                                @change="onPlateTypeChange()" 
                                 class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none">
                             @foreach($plateTypes->unique('clean_kurdish_name') as $pt)
                                 <option value="{{ $pt->id }}">{{ $pt->clean_kurdish_name }}</option>
@@ -2099,6 +2099,37 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                 const el = document.getElementById('input_chassisNumber');
                 if (el) el.focus();
             });
+        },
+
+        onPlateTypeChange() {
+            this.calculateFees();
+            if (this.plateNumber && this.plateNumber.length >= 3) {
+                // ئەگەر زانیاری پێشوو هێنرابووەوە و جۆری تابلۆکەی جیاواز بوو لە جۆری تابلۆی نوێ
+                if (this.chassisPreviousInfo && String(this.chassisPreviousInfo.plate_type_id || '') !== String(this.plateTypeId || '')) {
+                    this.chassisNumber = '';
+                    this.carMakeId = '';
+                    this.selectedMakeKurdish = '';
+                    this.carMakeEng = '';
+                    this.modelYear = '';
+                    this.carColorId = '';
+                    this.selectedColorKurdish = '';
+                    this.pistonCount = '';
+                    this.salanaNumber = '';
+                    this.parentTransactionId = '';
+                    this.chassisFound = false;
+                    this.chassisPreviousInfo = null;
+                    this.hasActiveBooklet = false;
+                    this.activeBooklet = null;
+                    this.validationError = '';
+                    this.legacySearchMsg = '';
+                    this.searchLegacyData(this.plateNumber, 'plate_number');
+                    return;
+                }
+
+                if (parseInt(this.typeId) === 1) {
+                    this.checkPlateActiveBooklet(this.plateNumber);
+                }
+            }
         },
 
         checkPlateActiveBooklet(plate) {
