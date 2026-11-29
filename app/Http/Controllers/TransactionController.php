@@ -439,6 +439,7 @@ class TransactionController extends Controller
     {
         $chassis = trim($request->get('chassis_number', ''));
         $plate = trim($request->get('plate_number', ''));
+        $plateTypeId = $request->filled('plate_type_id') ? (int) $request->get('plate_type_id') : null;
         $booklet = trim($request->get('booklet_number', ''));
         $phone = trim($request->get('phone_number', ''));
         $query = trim($request->get('query', ''));
@@ -471,14 +472,16 @@ class TransactionController extends Controller
                 '۰'=>'0', '۱'=>'1', '۲'=>'2', '۳'=>'3', '۴'=>'4',
                 '۵'=>'5', '۶'=>'6', '۷'=>'7', '۸'=>'8', '۹'=>'9',
             ]);
-            $record = Transaction::with(['transactionType', 'plateType', 'carMake', 'carColor', 'trafficDirectorate'])
+            $plateQuery = Transaction::with(['transactionType', 'plateType', 'carMake', 'carColor', 'trafficDirectorate'])
                 ->where(function($q) use ($plate, $cleanPlate) {
                     $q->whereRaw("UPPER(REPLACE(plate_number, ' ', '')) = ?", [$cleanPlate])
                       ->orWhere('plate_number', $plate)
                       ->orWhere('plate_number', 'like', "%{$cleanPlate}%");
-                })
-                ->latest('id')
-                ->first();
+                });
+            if ($plateTypeId) {
+                $plateQuery->where('plate_type_id', $plateTypeId);
+            }
+            $record = $plateQuery->latest('id')->first();
             if ($record) $searchField = 'plate';
         }
 
@@ -543,8 +546,12 @@ class TransactionController extends Controller
         }
 
         if ($record) {
-            // پشکنینی دەفتەری پووچەڵنەکراوەی پێشوو بۆ هەمان ئۆتۆمبێل (هەمان شاسی یان هەمان تابلۆ)
-            $activeBooklet = $this->findActiveBookletForVehicle($record->chassis_number, $record->plate_number);
+            // پشکنینی دەفتەری پووچەڵنەکراوەی پێشوو بۆ هەمان ئۆتۆمبێل (هەمان شاسی یان هەمان تابلۆ + هەمان جۆری تابلۆ)
+            $activeBooklet = $this->findActiveBookletForVehicle(
+                $record->chassis_number,
+                $record->plate_number,
+                $plateTypeId ?? ($record->plate_type_id ? (int) $record->plate_type_id : null)
+            );
 
             $hasActiveBooklet = false;
             $activeBookletData = null;
@@ -557,6 +564,8 @@ class TransactionController extends Controller
                     'visitor_name' => $activeBooklet->visitor_name,
                     'chassis_number' => $activeBooklet->chassis_number,
                     'plate_number' => $activeBooklet->plate_number,
+                    'plate_type_id' => $activeBooklet->plate_type_id,
+                    'plate_type_name' => $activeBooklet->plateType?->clean_kurdish_name ?? '',
                     'transaction_date' => $activeBooklet->transaction_date ? \Carbon\Carbon::parse($activeBooklet->transaction_date)->format('Y-m-d') : $activeBooklet->created_at?->format('Y-m-d'),
                 ];
             }
@@ -605,9 +614,9 @@ class TransactionController extends Controller
     }
 
     /**
-     * Find an active (uncancelled) Type 1 booklet for the same vehicle (matching chassis_number OR plate_number).
+     * Find an active (uncancelled) Type 1 booklet for the same vehicle (matching chassis_number OR plate_number + plate_type_id).
      */
-    private function findActiveBookletForVehicle(?string $chassis, ?string $plate): ?Transaction
+    private function findActiveBookletForVehicle(?string $chassis, ?string $plate, ?int $plateTypeId = null): ?Transaction
     {
         $chassis = trim((string) $chassis);
         $cleanChassis = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $chassis));
@@ -620,7 +629,7 @@ class TransactionController extends Controller
 
         $hasIsCancelled = \Illuminate\Support\Facades\Schema::hasColumn('transactions', 'is_cancelled');
 
-        $vehicleMatch = function ($q) use ($chassis, $cleanChassis, $plate, $cleanPlate) {
+        $vehicleMatch = function ($q) use ($chassis, $cleanChassis, $plate, $cleanPlate, $plateTypeId) {
             if (!empty($cleanChassis)) {
                 $q->where(function ($sub) use ($chassis, $cleanChassis) {
                     $sub->whereRaw("UPPER(REPLACE(REPLACE(chassis_number, ' ', ''), '-', '')) = ?", [$cleanChassis])
@@ -629,9 +638,14 @@ class TransactionController extends Controller
             }
             if (!empty($cleanPlate)) {
                 $method = !empty($cleanChassis) ? 'orWhere' : 'where';
-                $q->$method(function ($sub) use ($plate, $cleanPlate) {
-                    $sub->whereRaw("UPPER(REPLACE(REPLACE(REPLACE(plate_number, ' ', ''), '-', ''), '/', '')) = ?", [$cleanPlate])
-                        ->orWhere('plate_number', $plate);
+                $q->$method(function ($sub) use ($plate, $cleanPlate, $plateTypeId) {
+                    $sub->where(function ($p) use ($plate, $cleanPlate) {
+                        $p->whereRaw("UPPER(REPLACE(REPLACE(REPLACE(plate_number, ' ', ''), '-', ''), '/', '')) = ?", [$cleanPlate])
+                          ->orWhere('plate_number', $plate);
+                    });
+                    if ($plateTypeId) {
+                        $sub->where('plate_type_id', $plateTypeId);
+                    }
                 });
             }
         };
@@ -1500,17 +1514,20 @@ class TransactionController extends Controller
             'chassis_number.required' => 'تکایە ژمارەی شاسی بنووسە!',
         ]);
 
-        // 1. Prevent duplicate Booklet Issue (دەرهێنانی دەفتەر) ONLY for the same vehicle (same chassis OR same plate)
+        // 1. Prevent duplicate Booklet Issue (دەرهێنانی دەفتەر) ONLY for the same vehicle (same chassis OR same plate + same plate type)
         if ((int)$request->transaction_type_id === 1) {
             $activeBooklet = $this->findActiveBookletForVehicle(
                 $request->chassis_number ?? null,
-                $request->plate_number ?? null
+                $request->plate_number ?? null,
+                $request->filled('plate_type_id') ? (int) $request->plate_type_id : null
             );
 
             if ($activeBooklet) {
+                $plateTypeName = $activeBooklet->plateType?->clean_kurdish_name ?? '';
+                $plateDisplay = $activeBooklet->plate_number . ($plateTypeName ? " ({$plateTypeName})" : '');
                 return redirect()->back()
                     ->withInput()
-                    ->with('error', "ئەم ئۆتۆمبێلە (شاسی: {$activeBooklet->chassis_number} | تابلۆ: {$activeBooklet->plate_number}) خاوەنی دەفتەری پێشووی چالاکە بە بارکۆدی [{$activeBooklet->barcode}] کە هێشتا پووچەڵ نەکراوەتەوە! ناتوانیت دووبارە دەرهێنانی نوێی بۆ بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە (شاسی و تابلۆی جیاوازە) دەتوانیت دەفتەری نوێی بۆ دەربکەیت.");
+                    ->with('error', "ئەم ئۆتۆمبێلە (شاسی: {$activeBooklet->chassis_number} | تابلۆ: {$plateDisplay}) خاوەنی دەفتەری پێشووی چالاکە بە بارکۆدی [{$activeBooklet->barcode}] کە هێشتا پووچەڵ نەکراوەتەوە! ناتوانیت دووبارە دەرهێنانی نوێی بۆ بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە (شاسی جیاواز و تابلۆ یان جۆری تابلۆی جیاواز) دەتوانیت دەفتەری نوێی بۆ دەربکەیت.");
             }
         }
 

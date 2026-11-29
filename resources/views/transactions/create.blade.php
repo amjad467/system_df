@@ -396,7 +396,7 @@
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono bg-white/70 dark:bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-rose-300/60 dark:border-rose-700/60">
                             <span>شاسی: <strong class="text-slate-900 dark:text-white" x-text="activeBooklet ? (activeBooklet.chassis_number || '-') : ''"></strong></span>
                             <span class="text-slate-400">|</span>
-                            <span>تابلۆ: <strong class="text-amber-600 dark:text-amber-400" x-text="activeBooklet ? (activeBooklet.plate_number || '-') : ''"></strong></span>
+                            <span>تابلۆ: <strong class="text-amber-600 dark:text-amber-400" x-text="activeBooklet ? ((activeBooklet.plate_number || '-') + (activeBooklet.plate_type_name ? ' (' + activeBooklet.plate_type_name + ')' : '')) : ''"></strong></span>
                         </div>
 
                         <!-- تێبینی گەورە کاتێک بە ناو یان مۆبایل گەڕان کراوە -->
@@ -499,7 +499,7 @@
                         <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">جۆری تابلۆ *</label>
                         <select name="plate_type_id" 
                                 x-model="plateTypeId" 
-                                @change="calculateFees()" 
+                                @change="calculateFees(); if(parseInt(typeId) === 1 && plateNumber.length >= 3) checkPlateActiveBooklet(plateNumber);" 
                                 class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none">
                             @foreach($plateTypes->unique('clean_kurdish_name') as $pt)
                                 <option value="{{ $pt->id }}">{{ $pt->clean_kurdish_name }}</option>
@@ -1932,7 +1932,11 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.isCheckingChassis = true;
             this.legacySearchMsg = 'پشکنینی داتای کۆن و پێشوو...';
 
-            fetch(`/transactions/api/lookup-previous?${field}=${encodeURIComponent(clean)}`)
+            let url = `/transactions/api/lookup-previous?${field}=${encodeURIComponent(clean)}`;
+            if (field === 'plate_number' && this.plateTypeId) {
+                url += `&plate_type_id=${encodeURIComponent(this.plateTypeId)}`;
+            }
+            fetch(url)
                 .then(res => res.json())
                 .then(data => {
                     this.isCheckingChassis = false;
@@ -2058,8 +2062,15 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             const actChassis = String(this.activeBooklet.chassis_number || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
             const curPlate = String(this.plateNumber || '').toUpperCase().replace(/[\s\-\_\/]+/g, '');
             const actPlate = String(this.activeBooklet.plate_number || '').toUpperCase().replace(/[\s\-\_\/]+/g, '');
+            const actPlateType = this.activeBooklet.plate_type_id ? String(this.activeBooklet.plate_type_id) : '';
+            const curPlateType = this.plateTypeId ? String(this.plateTypeId) : '';
+
             if (curChassis && actChassis && curChassis === actChassis) return true;
-            if (curPlate && actPlate && curPlate === actPlate) return true;
+            if (curPlate && actPlate && curPlate === actPlate) {
+                if (!actPlateType || !curPlateType || curPlateType === actPlateType) {
+                    return true;
+                }
+            }
             return false;
         },
 
@@ -2091,14 +2102,16 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         },
 
         checkPlateActiveBooklet(plate) {
-            fetch(`/transactions/api/lookup-previous?plate_number=${encodeURIComponent(plate)}`)
+            fetch(`/transactions/api/lookup-previous?plate_number=${encodeURIComponent(plate)}&plate_type_id=${encodeURIComponent(this.plateTypeId || '')}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data && data.has_active_booklet && data.active_booklet) {
                         this.hasActiveBooklet = true;
                         this.activeBooklet = data.active_booklet;
                         if (parseInt(this.typeId) === 1 && this.isSameVehicleBlocked()) {
-                            this.validationError = 'ئەم ژمارە تابلۆیە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بۆ هەمان ئۆتۆمبێل بکەیت.';
+                            this.validationError = 'ئەم ژمارە تابلۆ و جۆری تابلۆیە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بۆ هەمان ئۆتۆمبێل بکەیت.';
+                        } else {
+                            this.validationError = '';
                         }
                     } else if (!this.isSameVehicleBlocked()) {
                         this.hasActiveBooklet = false;
