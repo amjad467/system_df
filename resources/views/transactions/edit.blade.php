@@ -338,7 +338,8 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1.5">ژمارەی تابلۆی ئۆتۆمبێل *</label>
                     <input type="text" name="plate_number" value="{{ old('plate_number', $transaction->plate_number) }}" required dir="ltr"
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono focus:border-sky-500 focus:outline-none">
+                           @input="onEnglishInput($event)" data-english-field="true"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono uppercase focus:border-sky-500 focus:outline-none">
                 </div>
 
                 <div>

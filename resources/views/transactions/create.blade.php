@@ -491,6 +491,8 @@
                                required 
                                placeholder="مثلاً: 21A12345" 
                                dir="ltr"
+                               lang="en"
+                               style="text-transform: uppercase;"
                                :class="missingField === 'plateNumber' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
                                class="w-full bg-white dark:bg-slate-950 border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold tracking-wider transition">
                     </div>
@@ -893,9 +895,12 @@
                             <input type="text" 
                                    name="passport_number" 
                                    x-model="passportNumber" 
+                                   @input="onEnglishInput($event, 'passportNumber')"
                                    placeholder="A12345678" 
                                    dir="ltr" 
-                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono">
+                                   lang="en"
+                                   style="text-transform: uppercase;"
+                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono uppercase">
                         </div>
 
                         <div>
@@ -1524,6 +1529,10 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
 
         onPlateInput(e) {
             let val = (e && e.target ? e.target.value : e) || '';
+            // گۆڕینی کیبۆردی کوردی/عەرەبی بۆ ئینگلیزی یەکسەر لە کاتی تایپکردندا
+            if (/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(val) && window.LangConvert) {
+                val = window.LangConvert.toEnglish(val);
+            }
             // لابردنی هەموو سپەیسێک بە شێوەی خۆکار لە کاتی تایپکردندا
             let clean = String(val).replace(/\s+/g, '');
             // گۆڕینی ژمارەی کوردی و عەرەبی بۆ ئینگلیزی و گەورەکردنی پیتەکان
@@ -2106,7 +2115,9 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             if (this.plateNumber && this.plateNumber.length >= 3) {
                 // ئەگەر زانیاری پێشوو هێنرابووەوە و جۆری تابلۆکەی جیاواز بوو لە جۆری تابلۆی نوێ
                 if (this.chassisPreviousInfo && String(this.chassisPreviousInfo.plate_type_id || '') !== String(this.plateTypeId || '')) {
+                    // هەموو فیلدە هێنراوەکان (ئۆتۆمبێل و هاووڵاتی) بەتاڵ بکەرەوە
                     this.chassisNumber = '';
+                    this.isBus = false;
                     this.carMakeId = '';
                     this.selectedMakeKurdish = '';
                     this.carMakeEng = '';
@@ -2115,18 +2126,37 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     this.selectedColorKurdish = '';
                     this.pistonCount = '';
                     this.salanaNumber = '';
+                    this.visitorName = '';
+                    this.visitorNameEng = '';
+                    this.phoneNumber = '';
+                    this.passportNumber = '';
+                    this.passportIssueDate = '';
+                    this.passportIssuePlace = 'سلێمانی';
+                    this.secondDriverName = '';
+                    this.secondDriverNameEng = '';
+                    this.address = '';
+                    this.noNusrawPuchal = '';
+                    this.dateNusrawPuchal = '';
+                    this.isBookletLost = false;
+                    this.lostLetterNumber = '';
                     this.parentTransactionId = '';
                     this.chassisFound = false;
                     this.chassisPreviousInfo = null;
                     this.hasActiveBooklet = false;
                     this.activeBooklet = null;
+                    this.switchedToAnotherVehicle = false;
                     this.validationError = '';
                     this.legacySearchMsg = '';
+
+                    // گەڕان بەپێی ژمارەی تابلۆ + جۆری تابلۆ نوێیەکە: ئەگەر هەبێت زانیارییەکانی ئەو دەهێنێت، ئەگەر نەبێت هەموو فیلدەکان بەتاڵ دەمێننەوە
                     this.searchLegacyData(this.plateNumber, 'plate_number');
                     return;
                 }
 
-                if (parseInt(this.typeId) === 1) {
+                // ئەگەر هێشتا هیچ زانیارییەک نەهێنرابووەوە، لەوانەیە بە جۆری تابلۆ نوێیەکە لە داتابەیس هەبێت
+                if (!this.chassisFound && !this.chassisNumber) {
+                    this.searchLegacyData(this.plateNumber, 'plate_number');
+                } else if (parseInt(this.typeId) === 1) {
                     this.checkPlateActiveBooklet(this.plateNumber);
                 }
             }
