@@ -1086,10 +1086,10 @@
                     $uRasm = ($transaction->pay_amount_years ?? 0) + ($transaction->pay_inspection ?? 0)
                         + ($linkedPledge ? (($linkedPledge->pay_amount_years ?? 0) + ($linkedPledge->pay_inspection ?? 0)) : 0)
                         + ($guarantorPledge ? (($guarantorPledge->pay_amount_years ?? 0) + ($guarantorPledge->pay_inspection ?? 0)) : 0);
-                    $uFine = ($transaction->pay_fine ?? 0) + ($linkedPledge->pay_fine ?? 0) + ($guarantorPledge->pay_fine ?? 0);
-                    $uStamp = ($transaction->pay_stamp ?? 0) + ($linkedPledge->pay_stamp ?? 0) + ($guarantorPledge->pay_stamp ?? 0);
-                    $uForm = ($transaction->pay_form ?? 0) + ($linkedPledge->pay_form ?? 0) + ($guarantorPledge->pay_form ?? 0);
-                    $uTotal = ($transaction->total_pay ?? 0) + ($linkedPledge->total_pay ?? 0) + ($guarantorPledge->total_pay ?? 0);
+                    $uFine = ($transaction->pay_fine ?? 0) + ($linkedPledge?->pay_fine ?? 0) + ($guarantorPledge?->pay_fine ?? 0);
+                    $uStamp = ($transaction->pay_stamp ?? 0) + ($linkedPledge?->pay_stamp ?? 0) + ($guarantorPledge?->pay_stamp ?? 0);
+                    $uForm = ($transaction->pay_form ?? 0) + ($linkedPledge?->pay_form ?? 0) + ($guarantorPledge?->pay_form ?? 0);
+                    $uTotal = ($transaction->total_pay ?? 0) + ($linkedPledge?->total_pay ?? 0) + ($guarantorPledge?->total_pay ?? 0);
                     $uHasFine = $uFine > 0;
                     $uCount = 1 + ($linkedPledge ? 1 : 0) + ($guarantorPledge ? 1 : 0);
                 @endphp
