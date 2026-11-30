@@ -687,6 +687,7 @@ class TransactionController extends Controller
 
         $status = $request->get('status', 'expired'); // 'expired', 'expiring_soon', 'all'
         $noticeStatus = $request->get('notice_status', 'all'); // 'all', 'unnotified', 'notified', 'attended', 'unattended'
+        $guarantorFilter = $request->get('guarantor_filter', 'all'); // 'all', 'guarantor_only', 'normal_only'
         $search = $request->get('search');
         $year = $request->get('year');
         $yearType = $request->get('year_type', 'end_date');
@@ -732,6 +733,20 @@ class TransactionController extends Controller
         $now = now()->startOfDay();
         $soon = now()->addDays(30)->endOfDay();
 
+        // Guarantor vs Normal counts across expired + expiring soon
+        $guarantorExpiredCount = (clone $baseQuery)->where('has_guarantor', true)->where('end_date', '<=', $soon)->count();
+        $normalExpiredCount = (clone $baseQuery)->where(function($q) {
+            $q->whereNull('has_guarantor')->orWhere('has_guarantor', false);
+        })->where('end_date', '<=', $soon)->count();
+
+        if ($guarantorFilter === 'guarantor_only') {
+            $baseQuery->where('has_guarantor', true);
+        } elseif ($guarantorFilter === 'normal_only') {
+            $baseQuery->where(function($q) {
+                $q->whereNull('has_guarantor')->orWhere('has_guarantor', false);
+            });
+        }
+
         $expiredCount = (clone $baseQuery)->where('end_date', '<', $now)->count();
         $expiringSoonCount = (clone $baseQuery)->where('end_date', '>=', $now)->where('end_date', '<=', $soon)->count();
         $totalCount = $expiredCount + $expiringSoonCount;
@@ -769,6 +784,9 @@ class TransactionController extends Controller
             'transactions',
             'status',
             'noticeStatus',
+            'guarantorFilter',
+            'guarantorExpiredCount',
+            'normalExpiredCount',
             'expiredCount',
             'expiringSoonCount',
             'totalCount',
@@ -1509,6 +1527,14 @@ class TransactionController extends Controller
             'lost_letter_number' => 'nullable|string|max:100',
             'lost_letter_date' => 'nullable|date',
             'lost_directorate_name' => 'nullable|string|max:255',
+            'has_guarantor' => 'nullable|boolean',
+            'citizen_country' => 'nullable|string|max:100',
+            'guarantor_name' => 'nullable|string|max:255',
+            'guarantor_passport_number' => 'nullable|string|max:100',
+            'guarantor_passport_issue_date' => 'nullable|date',
+            'guarantor_passport_issue_place' => 'nullable|string|max:100',
+            'guarantor_address' => 'nullable|string|max:255',
+            'guarantor_phone' => 'nullable|string|max:50',
         ], [
             'chassis_number.max' => 'ژمارەی شاسی نابێت لە ١٧ پیت و ژمارە زیاتربێت!',
             'chassis_number.required' => 'تکایە ژمارەی شاسی بنووسە!',
@@ -1649,6 +1675,15 @@ class TransactionController extends Controller
                 $pledgeData = [
                     'parent_transaction_id' => $tx->id,
                     'transaction_type_id' => $pledgeTypeId, // بەڵێننامە
+                    'is_guarantor_pledge' => false,
+                    'has_guarantor' => (bool)$tx->has_guarantor,
+                    'citizen_country' => $tx->citizen_country,
+                    'guarantor_name' => $tx->guarantor_name,
+                    'guarantor_passport_number' => $tx->guarantor_passport_number,
+                    'guarantor_passport_issue_date' => $tx->guarantor_passport_issue_date,
+                    'guarantor_passport_issue_place' => $tx->guarantor_passport_issue_place,
+                    'guarantor_address' => $tx->guarantor_address,
+                    'guarantor_phone' => $tx->guarantor_phone,
                     'traffic_directorate_id' => $tx->traffic_directorate_id,
                     'director_id' => $tx->director_id,
                     'plate_type_id' => $tx->plate_type_id,
@@ -1685,6 +1720,19 @@ class TransactionController extends Controller
                 AuditLogger::log('دروستکردنی بەڵێننامەی بەستراوەی ئۆتۆماتیکی', Transaction::class, $pledgeTx->id, "دروستکردنی ئۆتۆماتیکی بۆ دەرهێنانی دەفتەر بە بارکۆدی: {$pledgeBarcode}", null, $pledgeData);
                 
                 $tx->created_pledge_barcode = $pledgeBarcode;
+
+                // ئەگەر کەفیل هەبێت، بەڵێننامەی دووەم (بەڵێننامەی کەفیل) بە هەمان نرخ و بارکۆدی سەربەخۆ دروست دەبێت
+                if ($request->boolean('has_guarantor')) {
+                    $guarantorBarcode = BarcodeService::generateNextBarcode();
+                    $guarantorPledgeData = array_merge($pledgeData, [
+                        'barcode' => $guarantorBarcode,
+                        'is_guarantor_pledge' => true,
+                        'has_guarantor' => true,
+                    ]);
+                    $guarantorTx = Transaction::create($guarantorPledgeData);
+                    AuditLogger::log('دروستکردنی بەڵێننامەی کەفیل (دووەم بەڵێننامە)', Transaction::class, $guarantorTx->id, "دروستکردنی بەڵێننامەی کەفیل بۆ دەرهێنانی دەفتەر بە بارکۆدی: {$guarantorBarcode}", null, $guarantorPledgeData);
+                    $tx->created_guarantor_pledge_barcode = $guarantorBarcode;
+                }
             }
 
             return $tx;
@@ -1692,7 +1740,10 @@ class TransactionController extends Controller
 
         $msg = "مامەڵەکە بە سەرکەوتوویی تۆمارکرا. بارکۆد: {$transaction->barcode}";
         if (isset($transaction->created_pledge_barcode)) {
-            $msg .= " | بەڵێننامەی بەستراوەی ئۆتۆماتیکیش دروستکرا بە بارکۆدی: {$transaction->created_pledge_barcode}";
+            $msg .= " | بەڵێننامەی هاووڵاتی: {$transaction->created_pledge_barcode}";
+        }
+        if (isset($transaction->created_guarantor_pledge_barcode)) {
+            $msg .= " | بەڵێننامەی کەفیل: {$transaction->created_guarantor_pledge_barcode}";
         }
 
         session()->flash('data_entry_completed_prompt_print', true);
@@ -1818,6 +1869,14 @@ class TransactionController extends Controller
             'lost_letter_number' => 'nullable|string|max:100',
             'lost_letter_date' => 'nullable|date',
             'lost_directorate_name' => 'nullable|string|max:255',
+            'has_guarantor' => 'nullable|boolean',
+            'citizen_country' => 'nullable|string|max:100',
+            'guarantor_name' => 'nullable|string|max:255',
+            'guarantor_passport_number' => 'nullable|string|max:100',
+            'guarantor_passport_issue_date' => 'nullable|date',
+            'guarantor_passport_issue_place' => 'nullable|string|max:100',
+            'guarantor_address' => 'nullable|string|max:255',
+            'guarantor_phone' => 'nullable|string|max:50',
         ]);
 
         $numYears = (int)($request->input('num_years', 1));
@@ -1903,9 +1962,9 @@ class TransactionController extends Controller
             'is_audited' => false,
         ]));
 
-        // Auto-sync shared citizen and vehicle details with companion pledge/booklet (خاڵی ۱)
-        $linkedPledge = $transaction->getLinkedPledgeOrParent();
-        if ($linkedPledge) {
+        // Auto-sync shared citizen, vehicle, and guarantor details with ALL companion pledges/booklets
+        $companions = $transaction->getLinkedCompanions();
+        foreach ($companions as $linkedPledge) {
             $sharedFields = [
                 'traffic_directorate_id' => $transaction->traffic_directorate_id,
                 'director_id'            => $transaction->director_id,
@@ -1920,6 +1979,14 @@ class TransactionController extends Controller
                 'phone_number'           => $transaction->phone_number,
                 'passport_number'        => $transaction->passport_number,
                 'address'                => $transaction->address,
+                'citizen_country'        => $transaction->citizen_country,
+                'has_guarantor'          => (bool)$transaction->has_guarantor,
+                'guarantor_name'         => $transaction->guarantor_name,
+                'guarantor_passport_number' => $transaction->guarantor_passport_number,
+                'guarantor_passport_issue_date' => $transaction->guarantor_passport_issue_date,
+                'guarantor_passport_issue_place' => $transaction->guarantor_passport_issue_place,
+                'guarantor_address'      => $transaction->guarantor_address,
+                'guarantor_phone'        => $transaction->guarantor_phone,
                 'passport_issue_date'    => $transaction->passport_issue_date,
                 'passport_issue_place'   => $transaction->passport_issue_place,
                 'plate_number'           => $transaction->plate_number,
@@ -1938,6 +2005,60 @@ class TransactionController extends Controller
             $linkedPledge->update($sharedFields);
             AuditLogger::log('هاوکاتکردنی ئۆتۆماتیکی زانیاری بەڵێننامەی بەستراو', Transaction::class, $linkedPledge->id, "هاوکاتکرا لەگەڵ دەرهێنانی دەفتەر بە بارکۆدی: {$transaction->barcode}", null, $sharedFields);
         }
+
+        // If Type 1 booklet newly enabled has_guarantor during edit and doesn't have a guarantor pledge yet, create it
+        if ((int)$transaction->transaction_type_id === 1 && $request->boolean('has_guarantor') && !$transaction->getLinkedGuarantorPledge()) {
+            $pledgeType = TransactionType::where('name_kurdish', 'like', '%بەڵێننامە%')->first();
+            $pledgeTypeId = $pledgeType ? $pledgeType->id : 6;
+            $pledgeFees = FeeCalculatorService::calculate($pledgeTypeId, 1, false, null, null);
+            $guarantorBarcode = BarcodeService::generateNextBarcode();
+            $guarantorPledge = Transaction::create([
+                'parent_transaction_id' => $transaction->id,
+                'transaction_type_id' => $pledgeTypeId,
+                'is_guarantor_pledge' => true,
+                'has_guarantor' => true,
+                'citizen_country' => $transaction->citizen_country,
+                'guarantor_name' => $transaction->guarantor_name,
+                'guarantor_passport_number' => $transaction->guarantor_passport_number,
+                'guarantor_passport_issue_date' => $transaction->guarantor_passport_issue_date,
+                'guarantor_passport_issue_place' => $transaction->guarantor_passport_issue_place,
+                'guarantor_address' => $transaction->guarantor_address,
+                'guarantor_phone' => $transaction->guarantor_phone,
+                'traffic_directorate_id' => $transaction->traffic_directorate_id,
+                'director_id' => $transaction->director_id,
+                'plate_type_id' => $transaction->plate_type_id,
+                'car_make_id' => $transaction->car_make_id,
+                'car_color_id' => $transaction->car_color_id,
+                'visitor_name' => $transaction->visitor_name,
+                'visitor_name_eng' => $transaction->visitor_name_eng,
+                'second_driver_name' => $transaction->second_driver_name,
+                'second_driver_name_eng' => $transaction->second_driver_name_eng,
+                'phone_number' => $transaction->phone_number,
+                'passport_number' => $transaction->passport_number,
+                'address' => $transaction->address,
+                'passport_issue_date' => $transaction->passport_issue_date,
+                'passport_issue_place' => $transaction->passport_issue_place,
+                'plate_number' => $transaction->plate_number,
+                'model_year' => $transaction->model_year,
+                'chassis_number' => $transaction->chassis_number,
+                'piston_count' => $transaction->piston_count ?? 4,
+                'salana_number' => $transaction->salana_number,
+                'barcode' => $guarantorBarcode,
+                'num_years' => 1,
+                'pay_amount_years' => $pledgeFees['pay_amount_years'],
+                'pay_stamp' => $pledgeFees['pay_stamp'],
+                'pay_form' => $pledgeFees['pay_form'],
+                'pay_fine' => $pledgeFees['pay_fine'],
+                'pay_inspection' => $pledgeFees['pay_inspection'],
+                'total_pay' => $pledgeFees['total_pay'],
+                'transaction_date' => now(),
+                'user_input' => auth()->user()?->name ?? 'کارمەند',
+                'is_returned' => false,
+            ]);
+            AuditLogger::log('دروستکردنی بەڵێننامەی کەفیل لە کاتی دەستکاریکردندا', Transaction::class, $guarantorPledge->id, "بارکۆد: {$guarantorBarcode}");
+        }
+
+        $linkedPledge = $companions->first();
 
         AuditLogger::log('دەستکاریکردنی زانیاری مامەڵە', Transaction::class, $transaction->id, "بارکۆد: {$transaction->barcode}");
 
@@ -2027,9 +2148,8 @@ class TransactionController extends Controller
 
         $transaction->update($updateData);
 
-        // Auto-return companion pledge or booklet so both move together
-        $linked = $transaction->getLinkedPledgeOrParent();
-        if ($linked) {
+        // Auto-return ALL companion pledges/booklets so all move together
+        foreach ($transaction->getLinkedCompanions() as $linked) {
             $linkedUpdateData = $updateData;
             if ($stage === 'audit') {
                 unset($linkedUpdateData['is_inspected'], $linkedUpdateData['inspected_by'], $linkedUpdateData['inspected_at']);
@@ -2162,9 +2282,9 @@ class TransactionController extends Controller
             'return_reason' => null,
         ]);
 
-        // Auto-inspect companion pledge or booklet to keep workflow in sync
-        $linked = $transaction->getLinkedPledgeOrParent();
-        if ($linked) {
+        // Auto-inspect ALL companion pledges/booklets to keep workflow in sync
+        $companions = $transaction->getLinkedCompanions();
+        foreach ($companions as $linked) {
             $linked->update([
                 'is_inspected' => true,
                 'inspected_by' => auth()->user()?->name ?? 'ئەندازیاری کەشف',
@@ -2173,10 +2293,11 @@ class TransactionController extends Controller
                 'return_reason' => null,
             ]);
             AuditLogger::log('ئەنجامدانی کەشف بۆ مامەڵەی بەستراو', Transaction::class, $linked->id, "کەشف پەسەندکرا بۆ مامەڵەی بەستراوی: {$linked->barcode}");
+            NotificationService::clearReturnNotificationsForTransaction($transaction->id, $linked->id);
         }
-
-        // Clear any return/error notifications in data entry desk
-        NotificationService::clearReturnNotificationsForTransaction($transaction->id, $linked?->id);
+        if ($companions->isEmpty()) {
+            NotificationService::clearReturnNotificationsForTransaction($transaction->id, null);
+        }
 
         AuditLogger::log('ئەنجامدانی کەشف و تەخمین', Transaction::class, $transaction->id, "تەخمین پەسەندکرا بۆ بارکۆد: {$transaction->barcode}");
 
@@ -2211,9 +2332,8 @@ class TransactionController extends Controller
             'returned_by_user_id' => auth()->id(),
         ]);
 
-        // Auto-revert companion pledge or booklet so both move together (خاڵی ۱)
-        $linked = $transaction->getLinkedPledgeOrParent();
-        if ($linked) {
+        // Auto-revert ALL companion pledges or booklets so all move together (خاڵی ۱)
+        foreach ($transaction->getLinkedCompanions() as $linked) {
             $linked->update([
                 'is_inspected' => false,
                 'inspected_by' => null,
@@ -2240,11 +2360,11 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', 'کاری تەخمین ئەنجام بدە دواتر وەرە وردبینی! ناتوانرێت ستێپی تەخمین تێپەڕێندرێت.');
         }
 
-        $linked = $transaction->getLinkedPledgeOrParent();
+        $companions = $transaction->getLinkedCompanions();
 
         if ($request->filled('confirm_total_pay')) {
             $entered = (float)preg_replace('/[^\d.]/', '', (string)$request->confirm_total_pay);
-            $actualCombined = (float)($transaction->total_pay + ($linked ? $linked->total_pay : 0));
+            $actualCombined = (float)($transaction->total_pay + $companions->sum('total_pay'));
             $actualSingle = (float)$transaction->total_pay;
             if (abs($entered - $actualCombined) > 0.01 && abs($entered - $actualSingle) > 0.01) {
                 return redirect()->back()->with('error', 'بڕی پارەی دووپاتکراوە (' . number_format($entered) . ' د.ع) یەکسان نییە لەگەڵ کۆی گشتی مامەڵەکە (' . number_format($actualCombined) . ' د.ع)!');
@@ -2259,19 +2379,21 @@ class TransactionController extends Controller
         ]);
 
         $auditMsg = 'وردبینی مامەڵەکە بە سەرکەوتوویی ئەنجامدرا.';
-        if ($linked && !$linked->is_audited) {
-            $linked->update([
-                'is_inspected' => true,
-                'inspected_by' => $linked->inspected_by ?? (auth()->user()?->name ?? 'ئەندازیار'),
-                'inspected_at' => $linked->inspected_at ?? now(),
-                'is_audited' => true,
-                'audited_by' => auth()->user()?->name ?? 'وردبین',
-                'audited_at' => now(),
-                'is_returned' => false,
-                'return_reason' => null,
-            ]);
-            AuditLogger::log('وردبینی هاوبەشی بەڵێننامە و دەرهێنان', Transaction::class, $linked->id, "وردبینی هاوبەش ئەنجامدرا بۆ: {$linked->barcode}");
-            $auditMsg = 'وردبینی مامەڵەی سەرەکی و بەڵێننامەی بەستراوە بە یەک کردار بە سەرکەوتوویی پەسەندکرا.';
+        foreach ($companions as $linked) {
+            if (!$linked->is_audited) {
+                $linked->update([
+                    'is_inspected' => true,
+                    'inspected_by' => $linked->inspected_by ?? (auth()->user()?->name ?? 'ئەندازیار'),
+                    'inspected_at' => $linked->inspected_at ?? now(),
+                    'is_audited' => true,
+                    'audited_by' => auth()->user()?->name ?? 'وردبین',
+                    'audited_at' => now(),
+                    'is_returned' => false,
+                    'return_reason' => null,
+                ]);
+                AuditLogger::log('وردبینی هاوبەشی بەڵێننامە و دەرهێنان', Transaction::class, $linked->id, "وردبینی هاوبەش ئەنجامدرا بۆ: {$linked->barcode}");
+                $auditMsg = 'وردبینی مامەڵەی سەرەکی و بەڵێننامە بەستراوەکان بە یەک کردار بە سەرکەوتوویی پەسەندکرا.';
+            }
         }
 
         AuditLogger::log('وردبینیکردنی مامەڵە', Transaction::class, $transaction->id, "وردبینی پەسەندکرا بۆ بارکۆد: {$transaction->barcode}");
@@ -2302,15 +2424,16 @@ class TransactionController extends Controller
             'audited_at' => null,
         ]);
 
-        // Auto-revert companion pledge or booklet audit status
-        $linked = $transaction->getLinkedPledgeOrParent();
-        if ($linked && $linked->is_audited) {
-            $linked->update([
-                'is_audited' => false,
-                'audited_by' => null,
-                'audited_at' => null,
-            ]);
-            AuditLogger::log('هەڵوەشاندنەوەی وردبینی بەڵێننامەی بەستراو', Transaction::class, $linked->id, "وردبینی هەڵوەشێنرایەوە بۆ بارکۆدی: {$linked->barcode}");
+        // Auto-revert ALL companion pledges or booklets audit status
+        foreach ($transaction->getLinkedCompanions() as $linked) {
+            if ($linked->is_audited) {
+                $linked->update([
+                    'is_audited' => false,
+                    'audited_by' => null,
+                    'audited_at' => null,
+                ]);
+                AuditLogger::log('هەڵوەشاندنەوەی وردبینی بەڵێننامەی بەستراو', Transaction::class, $linked->id, "وردبینی هەڵوەشێنرایەوە بۆ بارکۆدی: {$linked->barcode}");
+            }
         }
 
         AuditLogger::log('هەڵوەشاندنەوەی پەسەندکردنی وردبینی', Transaction::class, $transaction->id, "وردبینی هەڵوەشێنرایەوە بۆ بارکۆد: {$transaction->barcode}");
@@ -2329,14 +2452,12 @@ class TransactionController extends Controller
         if ((int)$transaction->transaction_type_id === 6) {
             $parent = $transaction->getLinkedPledgeOrParent();
             if ($parent && (int)$parent->transaction_type_id === 1) {
-                $linked = $transaction;
                 $transaction = $parent;
-            } else {
-                $linked = null;
             }
-        } else {
-            $linked = $transaction->getLinkedPledgeOrParent();
         }
+        $linked = $transaction->getLinkedCompanions()->where('is_guarantor_pledge', false)->first()
+            ?? $transaction->getLinkedPledgeOrParent();
+        $guarantorLinked = $transaction->getLinkedGuarantorPledge();
 
         if (!$transaction->is_audited) {
             return redirect()->back()->with('error', 'مامەڵەکە هێشتا وردبینی بۆ نەکراوە! وەسڵ‌بڕ ناتوانێت پارە وەربگیرێت تا وردبینی نەکرێت.');
@@ -2395,7 +2516,31 @@ class TransactionController extends Controller
                     'paid_at' => now(),
                 ]);
                 AuditLogger::log('وەرگرتنی پارە و بڕینی وەسڵ بۆ بەڵێننامەی بەستراو', Transaction::class, $linked->id, "وەسڵی ۳۷/أ: {$linkedReceiptNum} - کۆی پارە: {$linked->total_pay} د.ع");
-                $linkedPaidInfo = " و وەسڵی بەڵێننامە ({$linkedReceiptNum})";
+                $linkedPaidInfo .= " و وەسڵی بەڵێننامە ({$linkedReceiptNum})";
+            }
+        }
+
+        // Sequential payment for 2nd linked pledge (Guarantor Pledge / بەڵێننامەی کەفیل) if present
+        if ($guarantorLinked && !$guarantorLinked->is_paid && $request->filled('guarantor_receipt_37a_number')) {
+            $guarantorReceiptNum = trim($request->guarantor_receipt_37a_number);
+            $blockedGuarantor = BlockedReceiptNumber::where('receipt_number', $guarantorReceiptNum)->first();
+            $existingGuarantor = Transaction::where('receipt_37a_number', $guarantorReceiptNum)->where('id', '!=', $guarantorLinked->id)->first();
+
+            if (!$blockedGuarantor && !$existingGuarantor) {
+                $guarantorLinked->update([
+                    'is_inspected' => true,
+                    'inspected_by' => $guarantorLinked->inspected_by ?? (auth()->user()?->name ?? 'ئەندازیار'),
+                    'inspected_at' => $guarantorLinked->inspected_at ?? now(),
+                    'is_audited' => true,
+                    'audited_by' => $guarantorLinked->audited_by ?? (auth()->user()?->name ?? 'وردبین'),
+                    'audited_at' => $guarantorLinked->audited_at ?? now(),
+                    'is_paid' => true,
+                    'receipt_37a_number' => $guarantorReceiptNum,
+                    'paid_by' => auth()->user()?->name ?? 'وەسڵبڕ',
+                    'paid_at' => now(),
+                ]);
+                AuditLogger::log('وەرگرتنی پارە و بڕینی وەسڵ بۆ بەڵێننامەی کەفیل', Transaction::class, $guarantorLinked->id, "وەسڵی ۳۷/أ: {$guarantorReceiptNum} - کۆی پارە: {$guarantorLinked->total_pay} د.ع");
+                $linkedPaidInfo .= " و وەسڵی بەڵێننامەی کەفیل ({$guarantorReceiptNum})";
             }
         }
 
@@ -2587,18 +2732,19 @@ class TransactionController extends Controller
 
         $transaction->update($updateData);
 
-        // Auto-archive companion pledge if Booklet Issue was submitted
-        $linked = $transaction->getLinkedPledgeOrParent();
-        if ($linked && !$linked->is_submitted) {
-            $linked->update([
-                'is_submitted' => true,
-                'submitted_by' => auth()->user()?->name ?? 'کارمەند',
-                'submitted_at' => now(),
-                'NO_boxfile' => $updateData['NO_boxfile'] ?? null,
-                'no_nusraw_gumrg' => $updateData['no_nusraw_gumrg'] ?? null,
-                'date_nusraw_gumrg' => $updateData['date_nusraw_gumrg'] ?? null,
-            ]);
-            AuditLogger::log('ئەرشیفکردنی بەڵێننامەی بەستراو', Transaction::class, $linked->id, "بەڵێننامەی بەستراو ئەرشیفکرا لەگەڵ دەرهێنانی دەفتەر");
+        // Auto-archive ALL companion pledges if Booklet Issue was submitted
+        foreach ($transaction->getLinkedCompanions() as $linked) {
+            if (!$linked->is_submitted) {
+                $linked->update([
+                    'is_submitted' => true,
+                    'submitted_by' => auth()->user()?->name ?? 'کارمەند',
+                    'submitted_at' => now(),
+                    'NO_boxfile' => $updateData['NO_boxfile'] ?? null,
+                    'no_nusraw_gumrg' => $updateData['no_nusraw_gumrg'] ?? null,
+                    'date_nusraw_gumrg' => $updateData['date_nusraw_gumrg'] ?? null,
+                ]);
+                AuditLogger::log('ئەرشیفکردنی بەڵێننامەی بەستراو', Transaction::class, $linked->id, "بەڵێننامەی بەستراو ئەرشیفکرا لەگەڵ دەرهێنانی دەفتەر");
+            }
         }
 
         AuditLogger::log('سەبمیتکردن و ئەرشیفکردنی مامەڵە (ستێپی کۆتایی)', Transaction::class, $transaction->id, "مامەڵەی بارکۆد {$transaction->barcode} لەلایەن " . (auth()->user()?->name ?? 'کارمەند') . " سەبمیت و ئەرشیف کرا");
@@ -2846,9 +2992,8 @@ class TransactionController extends Controller
             $msg = "سەرجەم قۆناغەکانی مامەڵە گەڕێنرانەوە بۆ سەرەتا (داتائەنتەری) و سەرلەنوێ کرانەوە.";
         }
 
-        // Auto-sync revertStep for companion pledge or booklet (خاڵی ۳ - هەر جوڵەیەک پێکەوە بێت)
-        $linked = $transaction->getLinkedPledgeOrParent();
-        if ($linked) {
+        // Auto-sync revertStep for ALL companion pledges/booklets (هەر جوڵەیەک پێکەوە بێت)
+        foreach ($transaction->getLinkedCompanions() as $linked) {
             if ($step === 'payment') {
                 $linked->update([
                     'is_paid' => false,
@@ -2981,8 +3126,12 @@ class TransactionController extends Controller
         if ($linkedPledge) {
             $linkedPledge->load(['transactionType', 'trafficDirectorate', 'plateType', 'carMake', 'carColor']);
         }
+        $guarantorPledge = $transaction->getLinkedGuarantorPledge();
+        if ($guarantorPledge) {
+            $guarantorPledge->load(['transactionType', 'trafficDirectorate', 'plateType', 'carMake', 'carColor']);
+        }
 
-        return view('transactions.print_receipt', compact('transaction', 'linkedPledge', 'mode'));
+        return view('transactions.print_receipt', compact('transaction', 'linkedPledge', 'guarantorPledge', 'mode'));
     }
 
     public function printDataEntry(Request $request, Transaction $transaction)
@@ -3003,7 +3152,11 @@ class TransactionController extends Controller
         if ($linkedPledge) {
             $linkedPledge->load(['transactionType', 'trafficDirectorate', 'plateType', 'carMake', 'carColor']);
         }
-        return view('transactions.print_data_entry', compact('transaction', 'linkedPledge', 'mode'));
+        $guarantorPledge = $transaction->getLinkedGuarantorPledge();
+        if ($guarantorPledge) {
+            $guarantorPledge->load(['transactionType', 'trafficDirectorate', 'plateType', 'carMake', 'carColor']);
+        }
+        return view('transactions.print_data_entry', compact('transaction', 'linkedPledge', 'guarantorPledge', 'mode'));
     }
 
     public function printBooklet(Transaction $transaction)
@@ -3155,22 +3308,24 @@ class TransactionController extends Controller
         }
 
         $barcode = $transaction->barcode;
-        $companion = $transaction->getLinkedPledgeOrParent();
+        $companions = $transaction->getLinkedCompanions();
 
         $transaction->delete(); // Soft Delete
 
-        if ($companion && !$companion->trashed()) {
-            $companionBarcode = $companion->barcode;
-            $companion->delete();
+        $deletedBarcodes = [$barcode];
+        foreach ($companions as $companion) {
+            if (!$companion->trashed()) {
+                $companionBarcode = $companion->barcode;
+                $companion->delete();
+                $deletedBarcodes[] = $companionBarcode;
+                AuditLogger::log('سڕینەوەی کاتی (Soft Delete)', Transaction::class, $companion->id, "مامەڵەی بارکۆد {$companionBarcode} لەگەڵ هاوپێچەکەی {$barcode} خرایە ئەرشیفی سڕدراوەکان");
+            }
+        }
 
-            $isBooklet = ((int)$transaction->transaction_type_id === 1);
-            $bookletBarcode = $isBooklet ? $barcode : $companionBarcode;
-            $pledgeBarcode = $isBooklet ? $companionBarcode : $barcode;
-
-            AuditLogger::log('سڕینەوەی کاتی (Soft Delete)', Transaction::class, $transaction->id, "مامەڵەی بارکۆد {$barcode} و مامەڵەی هاوپێچی بارکۆد {$companionBarcode} پێکەوە خرانە ئەرشیفی سڕدراوەکان");
-            AuditLogger::log('سڕینەوەی کاتی (Soft Delete)', Transaction::class, $companion->id, "مامەڵەی بارکۆد {$companionBarcode} لەگەڵ هاوپێچەکەی {$barcode} خرایە ئەرشیفی سڕدراوەکان");
-
-            $successMsg = "هەردوو مامەڵەی دەرهێنان (بارکۆد: {$bookletBarcode}) و بەڵێننامەی یاسایی (بارکۆد: {$pledgeBarcode}) پێکەوە بە سەرکەوتوویی سڕانەوە و خرانە ئەرشیفی سڕدراوەکانەوە (تەنەکەخۆڵ).";
+        if ($companions->isNotEmpty()) {
+            $barcodesStr = implode(' , ', $deletedBarcodes);
+            AuditLogger::log('سڕینەوەی کاتی (Soft Delete)', Transaction::class, $transaction->id, "مامەڵە هاوپێچەکان پێکەوە سڕانەوە: {$barcodesStr}");
+            $successMsg = "مامەڵە هاوپێچەکان (بارکۆدەکان: {$barcodesStr}) پێکەوە بە سەرکەوتوویی سڕانەوە و خرانە ئەرشیفی سڕدراوەکانەوە (تەنەکەخۆڵ).";
         } else {
             AuditLogger::log('سڕینەوەی کاتی (Soft Delete)', Transaction::class, $transaction->id, "مامەڵەی بارکۆد {$barcode} خرایە ئەرشیفی سڕدراوەکان");
             $successMsg = "مامەڵەی بارکۆد ({$barcode}) بە سەرکەوتوویی خرایە ئەرشیفی سڕدراوەکانەوە (تەنەکەخۆڵ).";
@@ -3191,18 +3346,20 @@ class TransactionController extends Controller
         $transaction = Transaction::onlyTrashed()->findOrFail($id);
         $transaction->restore();
 
-        $companion = $transaction->getLinkedPledgeOrParent(true);
-        if ($companion && $companion->trashed()) {
-            $companion->restore();
+        $companions = $transaction->getLinkedCompanions(true);
+        $restoredBarcodes = [$transaction->barcode];
+        foreach ($companions as $companion) {
+            if ($companion->trashed()) {
+                $companion->restore();
+                $restoredBarcodes[] = $companion->barcode;
+                AuditLogger::log('گەڕاندنەوەی مامەڵەی سڕدراوە لە تەنەکەخۆڵ', Transaction::class, $companion->id, "بارکۆد: {$companion->barcode} لەگەڵ هاوپێچی بارکۆد: {$transaction->barcode}");
+            }
+        }
 
-            $isBooklet = ((int)$transaction->transaction_type_id === 1);
-            $bookletBarcode = $isBooklet ? $transaction->barcode : $companion->barcode;
-            $pledgeBarcode = $isBooklet ? $companion->barcode : $transaction->barcode;
-
-            AuditLogger::log('گەڕاندنەوەی مامەڵەی سڕدراوە لە تەنەکەخۆڵ', Transaction::class, $transaction->id, "بارکۆد: {$transaction->barcode} لەگەڵ هاوپێچی بارکۆد: {$companion->barcode}");
-            AuditLogger::log('گەڕاندنەوەی مامەڵەی سڕدراوە لە تەنەکەخۆڵ', Transaction::class, $companion->id, "بارکۆد: {$companion->barcode} لەگەڵ هاوپێچی بارکۆد: {$transaction->barcode}");
-
-            return redirect()->route('transactions.trash')->with('success', "هەردوو مامەڵەی دەرهێنان (بارکۆد: {$bookletBarcode}) و بەڵێننامەی یاسایی (بارکۆد: {$pledgeBarcode}) پێکەوە بە سەرکەوتوویی گەڕێنرانەوە بۆ ناو سیستم.");
+        if (count($restoredBarcodes) > 1) {
+            $barcodesStr = implode(' , ', $restoredBarcodes);
+            AuditLogger::log('گەڕاندنەوەی مامەڵەی سڕدراوە لە تەنەکەخۆڵ', Transaction::class, $transaction->id, "پێکەوە گەڕێنرانەوە: {$barcodesStr}");
+            return redirect()->route('transactions.trash')->with('success', "مامەڵە هاوپێچەکان (بارکۆدەکان: {$barcodesStr}) پێکەوە بە سەرکەوتوویی گەڕێنرانەوە بۆ ناو سیستم.");
         }
 
         AuditLogger::log('گەڕاندنەوەی مامەڵەی سڕدراوە لە تەنەکەخۆڵ', Transaction::class, $transaction->id, "بارکۆد: {$transaction->barcode} - ناوی هاووڵاتی: {$transaction->visitor_name}");
@@ -3220,21 +3377,22 @@ class TransactionController extends Controller
         $barcode = $transaction->barcode;
         $name = $transaction->visitor_name;
 
-        $companion = $transaction->getLinkedPledgeOrParent(true);
+        $companions = $transaction->getLinkedCompanions(true);
 
         $transaction->forceDelete();
 
-        if ($companion && $companion->trashed()) {
-            $companionBarcode = $companion->barcode;
-            $companion->forceDelete();
+        $deletedBarcodes = [$barcode];
+        foreach ($companions as $companion) {
+            if ($companion->trashed()) {
+                $deletedBarcodes[] = $companion->barcode;
+                $companion->forceDelete();
+            }
+        }
 
-            $isBooklet = ((int)$transaction->transaction_type_id === 1);
-            $bookletBarcode = $isBooklet ? $barcode : $companionBarcode;
-            $pledgeBarcode = $isBooklet ? $companionBarcode : $barcode;
-
-            AuditLogger::log('سڕینەوەی بنەڕەتی لە داتابەیس (Force Delete)', Transaction::class, $transaction->id, "هەردوو مامەڵەی دەرهێنان {$bookletBarcode} و بەڵێننامەی {$pledgeBarcode} بە یەکجاری لە داتابەیس سڕانەوە");
-
-            return redirect()->route('transactions.trash')->with('success', "هەردوو مامەڵەی دەرهێنان (بارکۆد: {$bookletBarcode}) و بەڵێننامەی یاسایی (بارکۆد: {$pledgeBarcode}) بە یەکجاری و بنەڕەتی لە داتابەیس سڕانەوە.");
+        if (count($deletedBarcodes) > 1) {
+            $barcodesStr = implode(' , ', $deletedBarcodes);
+            AuditLogger::log('سڕینەوەی بنەڕەتی لە داتابەیس (Force Delete)', Transaction::class, $transaction->id, "مامەڵە هاوپێچەکان بە یەکجاری لە داتابەیس سڕانەوە: {$barcodesStr}");
+            return redirect()->route('transactions.trash')->with('success', "مامەڵە هاوپێچەکان (بارکۆدەکان: {$barcodesStr}) بە یەکجاری و بنەڕەتی لە داتابەیس سڕانەوە.");
         }
 
         AuditLogger::log('سڕینەوەی بنەڕەتی لە داتابەیس (Force Delete)', Transaction::class, $transaction->id, "مامەڵەی بارکۆد: {$barcode} - هاووڵاتی: {$name} بە یەکجاری سڕایەوە");

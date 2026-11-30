@@ -38,7 +38,10 @@ class Transaction extends Model
         'is_returned' => 'boolean',
         'is_bus' => 'boolean',
         'is_booklet_lost' => 'boolean',
+        'has_guarantor' => 'boolean',
+        'is_guarantor_pledge' => 'boolean',
         'lost_letter_date' => 'date',
+        'guarantor_passport_issue_date' => 'date',
     ];
 
     public function getIsCancelledAttribute(): bool
@@ -57,7 +60,7 @@ class Transaction extends Model
     }
 
     /**
-     * Get the companion transaction (Booklet <-> Pledge)
+     * Get the primary companion transaction (Booklet <-> Pledge)
      */
     public function getLinkedPledgeOrParent(bool $withTrashed = false): ?Transaction
     {
@@ -66,16 +69,71 @@ class Transaction extends Model
             if ($withTrashed) {
                 $query = $query->withTrashed();
             } else {
-                $found = $this->relatedTransactions->firstWhere('transaction_type_id', 6);
+                $found = $this->relatedTransactions->where('transaction_type_id', 6)->sortBy('is_guarantor_pledge')->first();
                 if ($found) return $found;
             }
-            return $query->where('transaction_type_id', 6)->first();
+            return $query->where('transaction_type_id', 6)->orderBy('is_guarantor_pledge')->first();
         }
         if ((int)$this->transaction_type_id === 6 && $this->parent_transaction_id) {
             if ($withTrashed) {
                 return Transaction::withTrashed()->find($this->parent_transaction_id);
             }
             return $this->parentTransaction;
+        }
+        return null;
+    }
+
+    /**
+     * Get ALL linked companion transactions (Booklet <-> Normal Pledge + Guarantor Pledge).
+     */
+    public function getLinkedCompanions(bool $withTrashed = false): \Illuminate\Support\Collection
+    {
+        if ((int)$this->transaction_type_id === 1) {
+            $query = $this->relatedTransactions();
+            if ($withTrashed) {
+                $query = $query->withTrashed();
+            }
+            return $query->where('transaction_type_id', 6)->orderBy('is_guarantor_pledge')->get();
+        }
+        if ((int)$this->transaction_type_id === 6 && $this->parent_transaction_id) {
+            $parent = $withTrashed
+                ? Transaction::withTrashed()->find($this->parent_transaction_id)
+                : $this->parentTransaction;
+            if (!$parent) {
+                return collect();
+            }
+            $siblingsQuery = $parent->relatedTransactions();
+            if ($withTrashed) {
+                $siblingsQuery = $siblingsQuery->withTrashed();
+            }
+            $siblings = $siblingsQuery->where('transaction_type_id', 6)
+                ->where('id', '!=', $this->id)
+                ->get();
+            return collect([$parent])->merge($siblings);
+        }
+        return collect();
+    }
+
+    /**
+     * Get the guarantor pledge if this is a Type 1 booklet (or sibling guarantor pledge).
+     */
+    public function getLinkedGuarantorPledge(bool $withTrashed = false): ?Transaction
+    {
+        if ((int)$this->transaction_type_id === 1) {
+            $query = $this->relatedTransactions();
+            if ($withTrashed) {
+                $query = $query->withTrashed();
+            }
+            return $query->where('transaction_type_id', 6)->where('is_guarantor_pledge', true)->first();
+        }
+        if ((int)$this->transaction_type_id === 6 && !$this->is_guarantor_pledge && $this->parent_transaction_id) {
+            $query = Transaction::where('parent_transaction_id', $this->parent_transaction_id)
+                ->where('transaction_type_id', 6)
+                ->where('is_guarantor_pledge', true);
+            if ($withTrashed) {
+                $query = $query->withTrashed();
+            }
+            return $query->first();
         }
         return null;
     }

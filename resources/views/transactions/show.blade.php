@@ -101,16 +101,18 @@
     };
 
     $linkedPledge = $linkedPledge ?? $transaction->getLinkedPledgeOrParent();
+    $guarantorPledge = $transaction->getLinkedGuarantorPledge();
     $isArchiverOrAdmin = auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('transactions.submit'));
     $canSubmitThisType = in_array($typeId, [1, 2, 3, 4, 5, 7, 8]);
 
     $isPledgeDirect = ($typeId === 6);
     $bookletTx = $isPledgeDirect ? $linkedPledge : $transaction;
-    $pledgeTx = $isPledgeDirect ? $transaction : $linkedPledge;
+    $pledgeTx = $isPledgeDirect ? ($transaction->is_guarantor_pledge ? ($bookletTx?->getLinkedPledgeOrParent()) : $transaction) : ($bookletTx?->getLinkedCompanions()->where('is_guarantor_pledge', false)->first() ?? $linkedPledge);
     $hasCompanion = (bool)($bookletTx && $pledgeTx);
     $bookletFee = $bookletTx ? (float)$bookletTx->total_pay : 0;
     $pledgeFee = $pledgeTx ? (float)$pledgeTx->total_pay : 0;
-    $totalCombinedPay = $hasCompanion ? ($bookletFee + $pledgeFee) : (float)$transaction->total_pay;
+    $guarantorFee = $guarantorPledge ? (float)$guarantorPledge->total_pay : 0;
+    $totalCombinedPay = $hasCompanion ? ($bookletFee + $pledgeFee + $guarantorFee) : (float)$transaction->total_pay;
     $auditCombinedPay = (int)$totalCombinedPay;
 @endphp
 
@@ -132,7 +134,9 @@
     showDataEntryPromptModal: {{ session('data_entry_completed_prompt_print') ? 'true' : 'false' }},
     mainReceipt: '',
     linkedReceipt: '',
+    guarantorReceipt: '',
     hasLinked: {{ ($hasCompanion && !$pledgeTx->is_paid) ? 'true' : 'false' }},
+    hasGuarantorPledge: {{ ($guarantorPledge && !$guarantorPledge->is_paid) ? 'true' : 'false' }},
     printChoice: '{{ session('payment_print_choice', 'both') }}',
     confirmAuditAmount: '',
     expectedAuditAmount: '{{ $auditCombinedPay }}',
@@ -343,6 +347,13 @@
                                class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-sky-300 hover:bg-slate-800 hover:text-white transition">
                                 <i class="fa-solid fa-file-circle-check text-sky-400 w-4 text-center"></i>
                                 <span>نووسراوی پشکنین</span>
+                            </a>
+                        @endif
+                        @if($guarantorPledge)
+                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" 
+                               class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-indigo-300 font-bold hover:bg-slate-800 hover:text-white transition">
+                                <i class="fa-solid fa-user-shield text-indigo-400 w-4 text-center"></i>
+                                <span>چاپی بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }})</span>
                             </a>
                         @endif
                         @if($transaction->booklet_number)
@@ -1845,7 +1856,7 @@
                                 </span>
                             </div>
                             
-                            <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="grid {{ $guarantorPledge ? 'grid-cols-3' : 'grid-cols-2' }} gap-2 text-xs">
                                 <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 flex flex-col justify-between">
                                     <div class="text-[11px] text-slate-400 flex items-center justify-between">
                                         <span>دەرهێنانی دەفتەر:</span>
@@ -1864,13 +1875,24 @@
                                         {{ number_format($pledgeFee) }} <span class="text-[10px] text-slate-400 font-sans">د.ع</span>
                                     </div>
                                 </div>
+                                @if($guarantorPledge)
+                                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-indigo-500/40 flex flex-col justify-between">
+                                    <div class="text-[11px] text-indigo-300 flex items-center justify-between">
+                                        <span>بەڵێننامەی کەفیل:</span>
+                                        <span class="font-mono text-[10px] text-slate-500">{{ $guarantorPledge->barcode }}</span>
+                                    </div>
+                                    <div class="mt-1 text-left font-mono font-bold text-indigo-300 text-sm">
+                                        {{ number_format($guarantorFee) }} <span class="text-[10px] text-slate-400 font-sans">د.ع</span>
+                                    </div>
+                                </div>
+                                @endif
                             </div>
 
                             <!-- کۆی گشتی پارەی وەرگیراو بە گەورەیی -->
                             <div class="bg-gradient-to-l from-emerald-950/90 to-teal-950/80 border border-emerald-500/50 rounded-xl p-3 flex items-center justify-between shadow-inner">
                                 <div>
                                     <span class="text-xs font-black text-emerald-200 block">کۆی گشتی بۆ وەرگرتن:</span>
-                                    <span class="text-[10px] text-emerald-400/80 font-medium">بڕی کۆکراوەی هەردوو مامەڵەکە</span>
+                                    <span class="text-[10px] text-emerald-400/80 font-medium">{{ $guarantorPledge ? 'بڕی کۆکراوەی دەفتەر + ۲ بەڵێننامە' : 'بڕی کۆکراوەی هەردوو مامەڵەکە' }}</span>
                                 </div>
                                 <div class="text-left font-mono">
                                     <span class="text-2xl sm:text-3xl font-black text-emerald-300 tracking-tight">{{ number_format($totalCombinedPay) }}</span>
@@ -1893,7 +1915,7 @@
                             </div>
                             <input type="text" name="receipt_37a_number" required placeholder="مثلاً: 15222" dir="ltr"
                                    x-model="mainReceipt"
-                                   @input="if(hasLinked) { linkedReceipt = (!isNaN(parseInt(mainReceipt)) ? (parseInt(mainReceipt) + 1) : '') }"
+                                   @input="if(hasLinked) { linkedReceipt = (!isNaN(parseInt(mainReceipt)) ? (parseInt(mainReceipt) + 1) : '') } if(hasGuarantorPledge) { guarantorReceipt = (!isNaN(parseInt(mainReceipt)) ? (parseInt(mainReceipt) + (hasLinked ? 2 : 1)) : '') }"
                                    class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-sky-500 transition">
                         </div>
 
@@ -1912,10 +1934,24 @@
                             <input type="text" name="linked_receipt_37a_number" placeholder="مثلاً: 15223" dir="ltr"
                                    x-model="linkedReceipt"
                                    class="w-full bg-slate-950 border border-amber-500/50 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-amber-200 font-mono focus:outline-none focus:ring-1 focus:ring-amber-400 transition">
-                            <p class="text-[11px] text-amber-300/80 flex items-center gap-1 pt-0.5">
-                                <i class="fa-solid fa-circle-info text-[10px]"></i>
-                                <span>بە یەک کردار هەردوو وەسڵەکە یەک لەدوای یەک تۆمار دەکرێن و بەڵێننامەکەش پارەدار دەبێت.</span>
-                            </p>
+                        </div>
+                        @endif
+
+                        @if($guarantorPledge && !$guarantorPledge->is_paid)
+                        <!-- ژمارەی وەسڵی بەڵێننامەی کەفیل -->
+                        <div class="space-y-1.5 pt-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <label class="font-bold text-indigo-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-shield text-indigo-400"></i>
+                                    <span>ژمارەی وەسڵی ۳۷/أ بۆ بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }})</span>
+                                </label>
+                                <span class="text-[11px] font-mono text-indigo-300 font-bold bg-indigo-950/50 px-2 py-0.5 rounded border border-indigo-800/40">
+                                    {{ number_format($guarantorFee) }} د.ع
+                                </span>
+                            </div>
+                            <input type="text" name="guarantor_receipt_37a_number" placeholder="مثلاً: 15224" dir="ltr"
+                                   x-model="guarantorReceipt"
+                                   class="w-full bg-slate-950 border border-indigo-500/50 focus:border-indigo-400 rounded-xl px-3.5 py-2 text-sm text-indigo-200 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-400 transition">
                         </div>
                         @endif
                     @else
@@ -2818,6 +2854,18 @@
                             <span class="text-slate-200">{{ $transaction->second_driver_name }}</span>
                         </div>
                         @endif
+                        @if($transaction->has_guarantor || $transaction->guarantor_name)
+                        <div class="bg-indigo-950/60 p-2.5 rounded-xl border border-indigo-500/50 space-y-1">
+                            <div class="flex items-center justify-between text-indigo-300 font-black">
+                                <span><i class="fa-solid fa-user-shield ml-1"></i> کەفیل (دانیشتووی: {{ $transaction->citizen_country ?: '-' }})</span>
+                                @if($guarantorPledge)
+                                    <span class="font-mono text-[10px] bg-indigo-900/70 px-2 py-0.5 rounded">{{ $guarantorPledge->barcode }}</span>
+                                @endif
+                            </div>
+                            <div class="text-white font-bold">{{ $transaction->guarantor_name ?: '-' }}</div>
+                            <div class="text-[11px] font-mono text-indigo-200" dir="ltr">{{ $transaction->guarantor_phone ?: '-' }} | پ: {{ $transaction->guarantor_passport_number ?: '-' }}</div>
+                        </div>
+                        @endif
                     </div>
                 </div>
 
@@ -2835,9 +2883,17 @@
                             <span class="text-slate-400">ڕسووماتی بەڵێننامە:</span>
                             <strong class="font-mono text-amber-300">{{ number_format($linkedPledge->total_pay) }} د.ع</strong>
                         </div>
+                        @endif
+                        @if($guarantorPledge)
+                        <div class="flex justify-between items-center">
+                            <span class="text-indigo-300 font-bold">ڕسووماتی بەڵێننامەی کەفیل:</span>
+                            <strong class="font-mono text-indigo-300">{{ number_format($guarantorPledge->total_pay) }} د.ع</strong>
+                        </div>
+                        @endif
+                        @if($linkedPledge || $guarantorPledge)
                         <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center">
                             <span class="text-slate-200 font-bold">کۆی گشتی:</span>
-                            <strong class="font-mono text-emerald-400 text-sm font-black">{{ number_format($transaction->total_pay + $linkedPledge->total_pay) }} د.ع</strong>
+                            <strong class="font-mono text-emerald-400 text-sm font-black">{{ number_format($totalCombinedPay) }} د.ع</strong>
                         </div>
                         @endif
                     </div>

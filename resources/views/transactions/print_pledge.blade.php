@@ -79,6 +79,15 @@
         $legalOfficerName = $legalUser 
             ? trim(str_replace(['(فەرمانبەری یاسایی)', '（فەرمانبەری یاسایی）'], '', $legalUser->name))
             : 'یاساناس سامان';
+
+        $isGuarantor = (bool)($tx->is_guarantor_pledge ?? false);
+        $citizenCountry = $tx->citizen_country ?: ($parent?->citizen_country ?: '..........');
+        $guarantorName = $tx->guarantor_name ?: ($parent?->guarantor_name ?: '..............................');
+        $guarantorPassportNo = $tx->guarantor_passport_number ?: ($parent?->guarantor_passport_number ?: '');
+        $guarantorPassportDate = $tx->guarantor_passport_issue_date ?: ($parent?->guarantor_passport_issue_date ?: null);
+        $guarantorPassportPlace = $tx->guarantor_passport_issue_place ?: ($parent?->guarantor_passport_issue_place ?: '');
+        $guarantorAddress = $tx->guarantor_address ?: ($parent?->guarantor_address ?: '');
+        $guarantorPhone = $tx->guarantor_phone ?: ($parent?->guarantor_phone ?: '');
     @endphp
 
     <!-- Top Studio Toolbar (Hidden during printing) -->
@@ -159,56 +168,102 @@
             <!-- Title & Subject (Centered) -->
             <div class="text-center space-y-2 pt-2">
                 <h2 class="text-2xl font-black tracking-wide">
-                    بەڵێننامە
+                    {{ $isGuarantor ? 'بەڵێننامەی کەفیل' : 'بەڵێننامە' }}
                 </h2>
                 <h3 class="text-lg font-black underline underline-offset-4">
                     بابەت /دەفتەری ڕێپێدانی بردنه ده‌ره‌وه‌ی ئۆتۆمبێل
                 </h3>
             </div>
 
-            <!-- Official Pledge Body Text -->
-            <div class="text-base font-bold leading-loose px-2 pt-2 text-justify">
-                <p>
-                    من کە لەخوارەوە ناوم هاتووە و واژۆم کردووە بەڵێن دەدەم کە ئۆتۆمبێلی ژمارە ( <span class="font-black text-lg">{{ $plateNumber }}</span> ) جۆری ( <span class="font-black text-lg">{{ $carMakeName }}</span> ) بگەڕێنمەوە لەماوەی دیاری کراویدا وەخۆم بەرپرسم لە هەرکێشەیەک کە رووبدات وەخۆم خاوەنیم مافی هیچ کەسێکی بەسەرەوە نییە بەپێچەوانەوە خۆم بەرپرس دەبم بەڕامبەر بەیاسا و ڕێنماییەکان .
-                </p>
-            </div>
+            @if($isGuarantor)
+                <!-- Official Guarantor Pledge Body Text -->
+                <div class="text-base font-bold leading-loose px-2 pt-2 text-justify">
+                    <p>
+                        من کە لەخوارەوە واژووم کردووە ( <span class="font-black text-lg">{{ $guarantorName }}</span> ) دەبم بە کەفیلی ( <span class="font-black text-lg">{{ $visitorName }}</span> ) دانیشتووی ( <span class="font-black text-lg">{{ $citizenCountry }}</span> ) کە ئۆتۆمبێلی ژمارە ( <span class="font-black text-lg">{{ $plateNumber }}</span> ) و جۆری ( <span class="font-black text-lg">{{ $carMakeName }}</span> ) دەباتە دەرەوەی هەرێم، بەڵێن دەدەم ئۆتۆمبێلی ئاماژەپێکراو لە ماوەی یاسایی خۆیدا بگەڕێنێتەوە بۆ ناو هەرێم، بەپێچەوانەوە بەرپرسیار دەبم لە هەموو ڕێکارێکی یاسایی.
+                    </p>
+                </div>
 
-            <!-- Citizen Identification Block -->
-            <div class="pt-6 px-2 space-y-3 font-bold text-sm leading-relaxed">
-                <p class="font-black text-base">واژۆی بەڵێندەر:</p>
-                
-                <p class="text-base">
-                    ناوی سیانی ( <span class="font-black text-lg">{{ $visitorName }}</span> )
-                </p>
+                <!-- Guarantor Identification Block -->
+                <div class="pt-6 px-2 space-y-3 font-bold text-sm leading-relaxed">
+                    <p class="font-black text-base">واژۆی بەڵێندەر (کەفیل):</p>
+                    
+                    <p class="text-base">
+                        ناوی سیانی ( <span class="font-black text-lg">{{ $guarantorName }}</span> )
+                    </p>
 
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                    <div>
-                        ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $passportNo ?: '....................' }}</span> )
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <div>
+                            ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $guarantorPassportNo ?: '....................' }}</span> )
+                        </div>
+                        <div>
+                            ڕێکەوتی دەرچوونی: ( <span class="font-black font-mono text-base">{{ $guarantorPassportDate ? \Carbon\Carbon::parse($guarantorPassportDate)->format('Y / m / d') : '.... / .. / ..' }}</span> )
+                        </div>
+                        <div>
+                            دەرچووە لە ( <span class="font-black text-base">{{ $guarantorPassportPlace ?: '....................' }}</span> )
+                        </div>
                     </div>
-                    <div>
-                        ڕێکەوتی دەرچوونی: ( <span class="font-black font-mono text-base">{{ $passportIssueDate ? \Carbon\Carbon::parse($passportIssueDate)->format('Y / m / d') : '.... / .. / ..' }}</span> )
-                    </div>
-                    <div>
-                        دەرچووە لە ( <span class="font-black text-base">{{ $passportIssuePlace ?: '....................' }}</span> )
+
+                    <div class="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm pt-1">
+                        <div>
+                            ناونیشان: ( <span class="font-black text-base">{{ $guarantorAddress ?: '........................................................' }}</span> )
+                        </div>
+                        <div>
+                            مۆبایل ( <span class="font-black font-mono text-base">{{ $guarantorPhone ?: '....................' }}</span> )
+                        </div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm pt-1">
-                    <div>
-                        ناونیشان: ( <span class="font-black text-base">{{ $address ?: '........................................................' }}</span> )
+                <!-- Legal Officer Attestation Block (Guarantor) -->
+                <div class="pt-6 px-2 text-justify text-sm font-bold leading-loose border-t border-gray-300">
+                    <p>
+                        ئامادەبوو لەپێشم بەڵێندەر ( <span class="font-black text-base">{{ $guarantorName }}</span> ) دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
+                    </p>
+                </div>
+            @else
+                <!-- Official Pledge Body Text -->
+                <div class="text-base font-bold leading-loose px-2 pt-2 text-justify">
+                    <p>
+                        من کە لەخوارەوە ناوم هاتووە و واژۆم کردووە بەڵێن دەدەم کە ئۆتۆمبێلی ژمارە ( <span class="font-black text-lg">{{ $plateNumber }}</span> ) جۆری ( <span class="font-black text-lg">{{ $carMakeName }}</span> ) بگەڕێنمەوە لەماوەی دیاری کراویدا وەخۆم بەرپرسم لە هەرکێشەیەک کە رووبدات وەخۆم خاوەنیم مافی هیچ کەسێکی بەسەرەوە نییە بەپێچەوانەوە خۆم بەرپرس دەبم بەڕامبەر بەیاسا و ڕێنماییەکان .
+                    </p>
+                </div>
+
+                <!-- Citizen Identification Block -->
+                <div class="pt-6 px-2 space-y-3 font-bold text-sm leading-relaxed">
+                    <p class="font-black text-base">واژۆی بەڵێندەر:</p>
+                    
+                    <p class="text-base">
+                        ناوی سیانی ( <span class="font-black text-lg">{{ $visitorName }}</span> )
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <div>
+                            ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $passportNo ?: '....................' }}</span> )
+                        </div>
+                        <div>
+                            ڕێکەوتی دەرچوونی: ( <span class="font-black font-mono text-base">{{ $passportIssueDate ? \Carbon\Carbon::parse($passportIssueDate)->format('Y / m / d') : '.... / .. / ..' }}</span> )
+                        </div>
+                        <div>
+                            دەرچووە لە ( <span class="font-black text-base">{{ $passportIssuePlace ?: '....................' }}</span> )
+                        </div>
                     </div>
-                    <div>
-                        مۆبایل ( <span class="font-black font-mono text-base">{{ $phoneNumber ?: '....................' }}</span> )
+
+                    <div class="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm pt-1">
+                        <div>
+                            ناونیشان: ( <span class="font-black text-base">{{ $address ?: '........................................................' }}</span> )
+                        </div>
+                        <div>
+                            مۆبایل ( <span class="font-black font-mono text-base">{{ $phoneNumber ?: '....................' }}</span> )
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Legal Officer Attestation Block -->
-            <div class="pt-6 px-2 text-justify text-sm font-bold leading-loose border-t border-gray-300">
-                <p>
-                    ئامادەبوو لەپێشم بەڵێندەر ( <span class="font-black text-base">{{ $visitorName }}</span> ) دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
-                </p>
-            </div>
+                <!-- Legal Officer Attestation Block -->
+                <div class="pt-6 px-2 text-justify text-sm font-bold leading-loose border-t border-gray-300">
+                    <p>
+                        ئامادەبوو لەپێشم بەڵێندەر ( <span class="font-black text-base">{{ $visitorName }}</span> ) دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
+                    </p>
+                </div>
+            @endif
 
             <!-- Legal Officer Signature Block (دەستە ڕاست - بەڕێوەبەر لابراوە) -->
             <div class="pt-8 pb-3 px-2 flex items-end justify-between">

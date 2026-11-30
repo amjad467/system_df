@@ -230,12 +230,16 @@
                         <td class="black-cell-border gray-label-bg p-1.5">بڕی رسومات و خەرجی:</td>
                         <td class="black-cell-border p-1.5 font-mono font-black text-xs">
                             @if($pledgeTx)
-                                <div class="flex items-center justify-between text-[11px]">
+                                @php $gPledge = $guarantorPledge ?? ($bookletTx?->getLinkedGuarantorPledge()); @endphp
+                                <div class="flex items-center justify-between text-[11px] flex-wrap gap-1">
                                     <span>دەفتەر: {{ number_format($bookletTx->total_pay) }} د.ع</span>
                                     <span>بەڵێننامە: {{ number_format($pledgeTx->total_pay) }} د.ع</span>
+                                    @if($gPledge)
+                                        <span>کەفیل: {{ number_format($gPledge->total_pay) }} د.ع</span>
+                                    @endif
                                 </div>
                                 <div class="text-sm font-black text-blue-900 pt-0.5 border-t border-gray-300 mt-0.5">
-                                    کۆی گشتی: {{ number_format($bookletTx->total_pay + $pledgeTx->total_pay) }} دینار
+                                    کۆی گشتی: {{ number_format($bookletTx->total_pay + $pledgeTx->total_pay + ($gPledge ? $gPledge->total_pay : 0)) }} دینار
                                 </div>
                             @else
                                 <span class="text-sm text-blue-900">{{ number_format($mainTx->total_pay) }} دینار</span>
@@ -251,6 +255,25 @@
             <div class="border-2 border-black p-2 my-1.5 bg-amber-50 text-xs font-black text-black">
                 <span class="underline">تێبینی ونبوونی دەفتەر:</span>
                 <span>ئاماژە بە ونبوونی دەفتەری گومرگی ئۆتۆمبێلی ناوبراو، پاڵپشت بە نووسراوی {{ $mainTx->lost_directorate_name ?: 'بەڕێوەبەرایەتی ونبووەکان' }} ژمارە ( <strong class="font-mono">{{ $mainTx->lost_letter_number }}</strong> ) لە ڕێکەوتی ( <strong class="font-mono">{{ $mainTx->lost_letter_date ? $mainTx->lost_letter_date->format('Y-m-d') : '' }}</strong> ).</span>
+            </div>
+        @endif
+
+        @if($mainTx->has_guarantor || !empty($mainTx->guarantor_name))
+            @php $gPledgeBox = $guarantorPledge ?? ($bookletTx?->getLinkedGuarantorPledge()); @endphp
+            <div class="border-2 border-black p-2 my-1.5 bg-indigo-50 text-xs font-bold text-black space-y-1">
+                <div class="flex items-center justify-between border-b border-black/30 pb-1">
+                    <span class="font-black text-sm underline">زانیاری کەسی کەفیل و بەڵێننامەی کەفیل (دانیشتووی: {{ $mainTx->citizen_country ?: '-' }})</span>
+                    @if($gPledgeBox)
+                        <span class="font-mono font-black text-xs bg-white px-2 py-0.5 border border-black">بارکۆدی بەڵێننامەی کەفیل: {{ $gPledgeBox->barcode }}</span>
+                    @endif
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-[11px]">
+                    <div>ناوی کەفیل: <strong class="font-black text-xs">{{ $mainTx->guarantor_name ?: '-' }}</strong></div>
+                    <div>ناسنامە/پاسپۆرت: <strong class="font-mono font-black">{{ $mainTx->guarantor_passport_number ?: '-' }}</strong></div>
+                    <div>مۆبایلی کەفیل: <strong class="font-mono font-black" dir="ltr">{{ $mainTx->guarantor_phone ?: '-' }}</strong></div>
+                    <div>دەرچوون: <strong class="font-mono">{{ $mainTx->guarantor_passport_issue_date ? $mainTx->guarantor_passport_issue_date->format('Y-m-d') : '-' }}</strong> ({{ $mainTx->guarantor_passport_issue_place ?: '-' }})</div>
+                    <div class="col-span-2">ناونیشانی کەفیل: <strong>{{ $mainTx->guarantor_address ?: '-' }}</strong></div>
+                </div>
             </div>
         @endif
 

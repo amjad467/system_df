@@ -947,6 +947,97 @@
                                class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
                     </div>
                 </div>
+
+                <!-- 8. Guarantor Section (بەڵێننامەی کەفیل - تەنها بۆ دەرهێنانی دەفتەر) -->
+                <div x-show="typeId == 1" x-cloak class="pt-1.5">
+                    <div class="rounded-xl border transition p-2.5"
+                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
+                        <label class="flex items-center justify-between cursor-pointer select-none">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
+                                     :class="hasGuarantor ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'">
+                                    <i class="fa-solid fa-user-shield text-xs"></i>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-black block">بەڵێننامەی کەفیل (دانیشتووی دەرەوەی هەرێم)</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">دوو بەڵێننامەی جیا دەردەچێت (هاووڵاتی + کەفیل) بە هەمان نرخ</span>
+                                </div>
+                            </div>
+                            <input type="checkbox" 
+                                   name="has_guarantor" 
+                                   value="1" 
+                                   x-model="hasGuarantor" 
+                                   @change="calculateFees()"
+                                   class="w-4 h-4 rounded border-slate-400 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                        </label>
+
+                        <div x-show="hasGuarantor" x-cloak class="mt-3 pt-2.5 border-t border-indigo-500/30 space-y-2 text-xs">
+                            <!-- وڵاتی دانیشتووی هاووڵاتی -->
+                            <div>
+                                <label class="block text-[10px] font-black text-indigo-800 dark:text-indigo-300 mb-1">دانیشتووی (وڵاتی هاووڵاتی) *</label>
+                                <select name="citizen_country" x-model="citizenCountry" :required="typeId == 1 && hasGuarantor"
+                                        class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+                                    <option value="ئێران">ئێران</option>
+                                    <option value="تورکیا">تورکیا</option>
+                                    <option value="عێراق">عێراق</option>
+                                    <option value="سوریا">سوریا</option>
+                                    <option value="ئوردن">ئوردن</option>
+                                    <option value="لوبنان">لوبنان</option>
+                                    <option value="دەوڵەتانی تر">دەوڵەتانی تر</option>
+                                </select>
+                            </div>
+
+                            <!-- ناوی سیانی کەفیل -->
+                            <div>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ناوی سیانی کەفیل *</label>
+                                <input type="text" name="guarantor_name" x-model="guarantorName" :required="typeId == 1 && hasGuarantor"
+                                       @input="onKurdishInput($event, 'guarantorName')"
+                                       placeholder="ناوی سیانی کەفیل بە کوردی"
+                                       class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-100">
+                            </div>
+
+                            <!-- ژمارەی ناسنامە و مۆبایل -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ژمارەی ناسنامە / پاسپۆرتی کەفیل *</label>
+                                    <input type="text" name="guarantor_passport_number" x-model="guarantorPassportNumber" :required="typeId == 1 && hasGuarantor"
+                                           @input="onEnglishInput($event, 'guarantorPassportNumber')" dir="ltr" lang="en" style="text-transform: uppercase;"
+                                           placeholder="A12345678"
+                                           class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 uppercase">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">مۆبایلی کەفیل *</label>
+                                    <input type="text" name="guarantor_phone" x-model="guarantorPhone" :required="typeId == 1 && hasGuarantor" dir="ltr"
+                                           placeholder="0770..."
+                                           class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-100">
+                                </div>
+                            </div>
+
+                            <!-- ڕێکەوت و شوێنی دەرچوون -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ڕێکەوتی دەرچوون</label>
+                                    <input type="date" name="guarantor_passport_issue_date" x-model="guarantorPassportIssueDate"
+                                           class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-900 dark:text-slate-100">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">دەرچووە لە</label>
+                                    <input type="text" name="guarantor_passport_issue_place" x-model="guarantorPassportIssuePlace"
+                                           placeholder="سلێمانی"
+                                           class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+                                </div>
+                            </div>
+
+                            <!-- ناونیشانی کەفیل -->
+                            <div>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ناونیشانی کەفیل</label>
+                                <input type="text" name="guarantor_address" x-model="guarantorAddress"
+                                       placeholder="سلێمانی - ..."
+                                       class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1056,15 +1147,19 @@
                             <span class="font-mono font-black" x-text="formatNumber(fees.finePay)"></span>
                         </div>
                         <div x-show="typeId == 1" class="flex justify-between text-sky-600 dark:text-sky-400 font-semibold">
-                            <span>بەڵێننامەی یاسایی:</span>
+                            <span>بەڵێننامەی یاسایی (هاووڵاتی):</span>
                             <span class="font-mono" x-text="formatNumber(fees.pledgeTotal)"></span>
+                        </div>
+                        <div x-show="typeId == 1 && hasGuarantor" x-cloak class="flex justify-between text-indigo-600 dark:text-indigo-400 font-semibold">
+                            <span>بەڵێننامەی کەفیل:</span>
+                            <span class="font-mono" x-text="formatNumber(fees.guarantorPledgeTotal)"></span>
                         </div>
                     </div>
 
                     <div class="pt-2 border-t-2 border-slate-200 dark:border-slate-700 flex items-center justify-between">
                         <span class="text-xs font-black text-slate-900 dark:text-white">کۆی کۆتایی:</span>
                         <div class="text-left">
-                            <span class="text-base font-black font-mono text-emerald-600 dark:text-emerald-400" x-text="formatNumber(fees.totalPay + (typeId == 1 ? fees.pledgeTotal : 0))"></span>
+                            <span class="text-base font-black font-mono text-emerald-600 dark:text-emerald-400" x-text="formatNumber(fees.totalPay + (typeId == 1 ? (fees.pledgeTotal + fees.guarantorPledgeTotal) : 0))"></span>
                             <span class="text-[10px] text-slate-500 block">دیناری عێراقی</span>
                         </div>
                     </div>
@@ -1440,6 +1535,16 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         lostLetterDate: '{{ date("Y-m-d") }}',
         lostDirectorateName: 'بەڕێوەبەرایەتی ونبووەکان',
 
+        // Guarantor State (بەڵێننامەی کەفیل)
+        hasGuarantor: false,
+        citizenCountry: 'ئێران',
+        guarantorName: '',
+        guarantorPassportNumber: '',
+        guarantorPassportIssueDate: '',
+        guarantorPassportIssuePlace: 'سلێمانی',
+        guarantorAddress: '',
+        guarantorPhone: '',
+
         // Customs Letter for Cancellation (نووسراوی گومرگ بۆ پووچەڵکردنەوە)
         noNusrawPuchal: initialTx ? (initialTx.no_nusraw_puchal || initialTx.no_nusraw_gumrg || '') : '',
         dateNusrawPuchal: initialTx ? (initialTx.date_nusraw_puchal ? String(initialTx.date_nusraw_puchal).substring(0, 10) : (initialTx.date_nusraw_gumrg ? String(initialTx.date_nusraw_gumrg).substring(0, 10) : '{{ date("Y-m-d") }}')) : '{{ date("Y-m-d") }}',
@@ -1469,6 +1574,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             inspectionPay: 0,
             finePay: 0,
             pledgeTotal: 8000,
+            guarantorPledgeTotal: 0,
             totalPay: 0
         },
 
@@ -2265,6 +2371,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             const pledgeForm = (pledgeRate.form_pay !== undefined && pledgeRate.form_pay !== null && pledgeRate.form_pay !== '') ? parseFloat(pledgeRate.form_pay) : 4000;
             const pledgeFee = pledgeStamp + pledgeForm;
             this.fees.pledgeTotal = (typeId === 1) ? pledgeFee : 0;
+            this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeFee : 0;
 
             this.fees.totalPay = main + stamp + form + inspection + fine;
         },

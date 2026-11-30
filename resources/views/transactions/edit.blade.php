@@ -266,6 +266,65 @@
                            class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-slate-100 font-sans focus:outline-none">
                 </div>
             </div>
+
+            <!-- بەڵێننامەی کەفیل (تەنها بۆ دەرهێنانی دەفتەر) -->
+            <div x-show="parseInt(typeId) === 1" x-cloak class="mt-4 pt-4 border-t border-slate-700/80 space-y-3">
+                <label class="flex items-center justify-between cursor-pointer p-3 rounded-xl border border-indigo-500/40 bg-indigo-950/30">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-user-shield text-indigo-400 text-lg"></i>
+                        <div>
+                            <span class="text-sm font-black text-white block">بەڵێننامەی کەفیل (دانیشتووی دەرەوەی هەرێم)</span>
+                            <span class="text-xs text-slate-400">دوو بەڵێننامەی جیا دەردەچێت (هاووڵاتی + کەفیل)</span>
+                        </div>
+                    </div>
+                    <input type="checkbox" name="has_guarantor" value="1" x-model="hasGuarantor" class="w-5 h-5 rounded border-slate-600 text-indigo-500 focus:ring-0 cursor-pointer">
+                </label>
+
+                <div x-show="hasGuarantor" x-cloak class="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-900/70 border border-indigo-500/30">
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-300 mb-1">دانیشتووی (وڵاتی هاووڵاتی) *</label>
+                        <select name="citizen_country" :required="parseInt(typeId) === 1 && hasGuarantor"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold">
+                            @foreach(['ئێران', 'تورکیا', 'عێراق', 'سوریا', 'ئوردن', 'لوبنان', 'دەوڵەتانی تر'] as $country)
+                                <option value="{{ $country }}" {{ old('citizen_country', $transaction->citizen_country) === $country ? 'selected' : '' }}>{{ $country }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">ناوی سیانی کەفیل *</label>
+                        <input type="text" name="guarantor_name" value="{{ old('guarantor_name', $transaction->guarantor_name) }}"
+                               :required="parseInt(typeId) === 1 && hasGuarantor" @input="onKurdishInput($event)"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">ژمارەی ناسنامە / پاسپۆرتی کەفیل *</label>
+                        <input type="text" name="guarantor_passport_number" value="{{ old('guarantor_passport_number', $transaction->guarantor_passport_number) }}"
+                               :required="parseInt(typeId) === 1 && hasGuarantor" @input="onEnglishInput($event)" dir="ltr"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">ڕێکەوتی دەرچوون</label>
+                        <input type="date" name="guarantor_passport_issue_date" value="{{ old('guarantor_passport_issue_date', $transaction->guarantor_passport_issue_date?->format('Y-m-d')) }}"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">دەرچووە لە</label>
+                        <input type="text" name="guarantor_passport_issue_place" value="{{ old('guarantor_passport_issue_place', $transaction->guarantor_passport_issue_place) }}"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">مۆبایلی کەفیل *</label>
+                        <input type="text" name="guarantor_phone" value="{{ old('guarantor_phone', $transaction->guarantor_phone) }}"
+                               :required="parseInt(typeId) === 1 && hasGuarantor" dir="ltr"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-300 mb-1">ناونیشانی کەفیل</label>
+                        <input type="text" name="guarantor_address" value="{{ old('guarantor_address', $transaction->guarantor_address) }}"
+                               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- 2.1 Customs Letter Section (For Cancellation / پووچەڵکردنەوە) -->
@@ -581,6 +640,7 @@
             numYears: '{{ $transaction->num_years }}',
             plateTypeId: '{{ $transaction->plate_type_id }}',
             isBus: {{ $transaction->is_bus ? 'true' : 'false' }},
+            hasGuarantor: {{ ($transaction->has_guarantor || old('has_guarantor')) ? 'true' : 'false' }},
             isBookletLost: {{ $transaction->is_booklet_lost ? 'true' : 'false' }},
             lostLetterNumber: '{{ old("lost_letter_number", $transaction->lost_letter_number ?? "") }}',
             lostLetterDate: '{{ old("lost_letter_date", $transaction->lost_letter_date?->format("Y-m-d") ?? "") }}',

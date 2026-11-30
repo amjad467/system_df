@@ -203,11 +203,32 @@
             </a>
 
             <!-- Unattended (Red) -->
-            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unattended']) }}" 
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unattended', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
                class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-800 hover:bg-rose-100' }}">
                 <i class="fa-solid fa-clock"></i>
                 <span>نەهاتووە 🔴 ({{ $unattendedNoticesCount }})</span>
             </a>
+        </div>
+
+        <!-- Guarantor Separation Tabs (جیاکردنەوەی دەفتەرە کەفیلدارەکان لە ئاساییەکان) -->
+        <div class="flex items-center gap-2 flex-wrap border-t md:border-t-0 pt-2 md:pt-0 border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-black text-indigo-700 dark:text-indigo-400 ml-1">
+                <i class="fa-solid fa-user-shield"></i> جۆری دەفتەر:
+            </span>
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'all']) }}" 
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? 'all') === 'all' ? 'bg-slate-800 text-white dark:bg-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' }}">
+                هەمووی
+            </a>
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'guarantor_only']) }}" 
+               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($guarantorFilter ?? '') === 'guarantor_only' ? 'bg-indigo-600 text-white shadow-lg ring-2 ring-indigo-400' : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-2 border-indigo-400/60 hover:bg-indigo-100' }}">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>تەنها کەفیلدارەکان ({{ $guarantorExpiredCount ?? 0 }})</span>
+            </a>
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'normal_only']) }}" 
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? '') === 'normal_only' ? 'bg-slate-700 text-white shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' }}">
+                ئاساییەکان ({{ $normalExpiredCount ?? 0 }})
+            </a>
+        </div>
         </div>
 
         <!-- Batch Dispatch Actions -->
@@ -338,6 +359,12 @@
                                 @if($tx->phone_number)
                                     <div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-1 font-bold mt-0.5" dir="ltr">
                                         <i class="fa-solid fa-phone text-[9px]"></i> {{ $tx->phone_number }}
+                                    </div>
+                                @endif
+                                @if($tx->has_guarantor || $tx->guarantor_name)
+                                    <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border border-indigo-400/50 text-[10px] font-black">
+                                        <i class="fa-solid fa-user-shield"></i>
+                                        <span>کەفیل: {{ $tx->guarantor_name ?: '-' }} ({{ $tx->citizen_country ?: '-' }})</span>
                                     </div>
                                 @endif
                             </td>
