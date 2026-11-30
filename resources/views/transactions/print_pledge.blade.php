@@ -265,24 +265,20 @@
                 </div>
             @endif
 
-            <!-- Legal Officer Signature Block (دەستە ڕاست - بەڕێوەبەر لابراوە) -->
-            <div class="pt-8 pb-3 px-2 flex items-end justify-between">
-                <div class="text-right font-black space-y-1 min-w-[220px]">
-                    <p class="text-base font-extrabold text-gray-800">یاساناس / ڕێکخەر:</p>
+            <!-- Legal Officer Signature Block (لای چەپ بەبێ یاساناس پێش ڕێکخەر) -->
+            <div class="pt-8 pb-3 px-2 flex items-end justify-end">
+                <div class="text-center font-black space-y-1 min-w-[230px]">
+                    <p class="text-base font-extrabold text-gray-800">ڕێکخەر:</p>
                     <p class="text-lg font-black text-black">{{ $legalOfficerName }}</p>
                     <p class="text-xs font-bold text-gray-600">هۆبەی یاسایی بەڕێوەبەرایەتی گومرگ</p>
                     <p class="pt-1">
                         <span dir="ltr" class="inline-block font-mono text-sm font-bold">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
                     </p>
                 </div>
-
-                <div class="text-center font-bold text-xs text-gray-400 pb-2">
-                    <p>واژۆ و مۆری یاساناس</p>
-                </div>
             </div>
 
-            <!-- Lower Barcode Section (بارکۆدەکە هێنراوەتە خوارتر) -->
-            <div class="pt-6 pb-2 text-center space-y-1">
+            <!-- Lower Barcode Section (لە خوارەوە نزیک فوتر) -->
+            <div class="mt-auto pt-12 pb-1 text-center space-y-1">
                 <svg id="pledgeBarcodeSvg" class="max-h-12 mx-auto"></svg>
                 <div class="font-mono text-xs font-bold text-center tracking-widest">
                     * {{ $transaction->barcode }} *

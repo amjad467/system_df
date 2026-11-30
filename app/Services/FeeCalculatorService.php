@@ -12,8 +12,8 @@ class FeeCalculatorService
         $numYears = min(max($numYears, 1), 10); // Flexible duration limit
         
         $payYears = 0;
-        $stamp = 3000;
-        $form = 4000;
+        $stamp = 4000;
+        $form = 5000;
         $fine = 0;
         $inspection = 0;
 
@@ -81,8 +81,8 @@ class FeeCalculatorService
                     elseif ($numYears == 3) $payYears = 140000;
                     else $payYears = 80000 * $numYears;
 
-                    $stamp = 3000;
-                    $form = 4000;
+                    $stamp = 4000;
+                    $form = 5000;
                     $fine = 0;
                     $inspection = $isBus ? 30000 : 20000;
                     $endDate = $startDate ? $startDate->copy()->addYears($numYears) : null;
@@ -90,8 +90,8 @@ class FeeCalculatorService
 
                 case 3: // Name Change
                 case 4: // Booklet Replacement
-                    $stamp = 3000;
-                    $form = 4000;
+                    $stamp = 4000;
+                    $form = 5000;
                     $fine = 25000;
                     $payYears = 0;
                     $inspection = 0;
@@ -99,8 +99,8 @@ class FeeCalculatorService
                     break;
 
                 case 7: // Name & Replacement Combined
-                    $stamp = 3000;
-                    $form = 4000;
+                    $stamp = 4000;
+                    $form = 5000;
                     $fine = 50000;
                     $payYears = 0;
                     $inspection = 0;
@@ -108,8 +108,8 @@ class FeeCalculatorService
                     break;
 
                 case 5: // Cancellation
-                    $stamp = 3000;
-                    $form = 4000;
+                    $stamp = 4000;
+                    $form = 5000;
                     $fine = 0;
                     $inspection = $isBus ? 30000 : 20000;
                     $payYears = 0;
@@ -128,8 +128,8 @@ class FeeCalculatorService
                     break;
 
                 case 8: // Inspection
-                    $stamp = 3000;
-                    $form = 4000;
+                    $stamp = 4000;
+                    $form = 5000;
                     $fine = 0;
                     $inspection = $isBus ? 30000 : 20000;
                     $payYears = 0;
