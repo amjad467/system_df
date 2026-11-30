@@ -390,19 +390,32 @@
             </div>
         </div>
 
-        @if($linkedPledge)
-            <!-- Multi-receipt selector tabs (چاپی هەردوو پسوولە یان یەکێکیان) -->
+        @php
+            $guarantorPledge = $guarantorPledge ?? ($transaction->getLinkedGuarantorPledge());
+            if ($linkedPledge && $linkedPledge->is_guarantor_pledge) {
+                $linkedPledge = $transaction->getLinkedCompanions()->where('is_guarantor_pledge', false)->first();
+            }
+        @endphp
+        @if($linkedPledge || $guarantorPledge)
+            <!-- Multi-receipt selector tabs (چاپی هەموو پسوولەکان یان یەکێکیان) -->
             <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-700/80 shadow-inner">
                 <button type="button" onclick="setReceiptPrintMode('both')" id="btnModeBoth" class="px-3 py-1.5 text-xs font-black rounded-lg transition bg-indigo-600 text-white shadow-md flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>هەردوو پسوولە (۲ پەڕە)</span>
+                    <span>{{ $guarantorPledge ? 'هەر ٣ پسوولە (٣ پەڕە)' : 'هەردوو پسوولە (۲ پەڕە)' }}</span>
                 </button>
                 <button type="button" onclick="setReceiptPrintMode('main')" id="btnModeMain" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1">
                     <span>{{ $transaction->transactionType->name_kurdish ?? 'دەرهێنان' }} ({{ $transaction->receipt_37a_number }})</span>
                 </button>
+                @if($linkedPledge)
                 <button type="button" onclick="setReceiptPrintMode('pledge')" id="btnModePledge" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1">
                     <span>بەڵێننامە ({{ $linkedPledge->receipt_37a_number }})</span>
                 </button>
+                @endif
+                @if($guarantorPledge)
+                <button type="button" onclick="setReceiptPrintMode('guarantor')" id="btnModeGuarantor" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1">
+                    <span>بەڵێننامەی کەفیل ({{ $guarantorPledge->receipt_37a_number }})</span>
+                </button>
+                @endif
             </div>
         @endif
 
@@ -941,6 +954,130 @@
                 </section>
             @endif
 
+            @if($guarantorPledge)
+                @php
+                    $guarantorRasm = ($guarantorPledge->pay_amount_years ?? 0) + ($guarantorPledge->pay_inspection ?? 0);
+                    $guarantorHasFine = ($guarantorPledge->pay_fine > 0);
+                @endphp
+
+                <!-- SCREEN BADGE FOR SHEET 3 (GUARANTOR PLEDGE) -->
+                <div id="badgeSheetGuarantor" class="no-print w-full max-w-[160mm] mt-8 mb-2 flex items-center justify-between text-xs text-indigo-200 bg-indigo-950/70 border border-indigo-600/50 px-3.5 py-1.5 rounded-xl shadow">
+                    <span class="font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block animate-pulse"></span>
+                        پەڕەی ٣: پسوولەی ۳۷/أ بۆ بەڵێننامەی کەفیل (پاشکۆی دووەم)
+                    </span>
+                    <span class="font-mono text-indigo-300 font-bold">ژمارەی وەسڵ: {{ toKurdishDigits($guarantorPledge->receipt_37a_number ?? $guarantorPledge->barcode) }}</span>
+                </div>
+
+                <section id="receiptSheetGuarantor" class="sheet-container receipt-sheet-pledge">
+                    <div class="sheet-bg-template pointer-events-none select-none overflow-hidden" style="width: 160mm; height: 235mm;">
+                        <img src="{{ asset('images/receipt_37a_template.jpg') }}" alt="کڵێشەی پسوولە" class="w-full h-full object-fill pointer-events-none" />
+                    </div>
+
+                    <div class="sheet-ruler-grid"></div>
+
+                    <div class="printable-content-layer">
+                        <!-- 1. بارکۆد -->
+                        <div class="calibrated-field" data-fid="f-rcpt-barcode" style="top: 6mm; right: 8mm;">
+                            <svg id="paymentBarcodeSvgGuarantor" style="max-height: 11mm;"></svg>
+                        </div>
+
+                        <!-- 2. ژمارەی پسوولە -->
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-number" style="top: 21mm; left: 14mm; font-size: 15px;">
+                            {{ toKurdishDigits($guarantorPledge->receipt_37a_number ?? $guarantorPledge->barcode) }}
+                        </div>
+
+                        <!-- 3. بەرواری پسوولە -->
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-date" style="top: 32mm; left: 14mm; font-size: 13px;">
+                            {{ $guarantorPledge->paid_at ? $guarantorPledge->paid_at->format('d / m / Y') : date('d / m / Y') }}
+                        </div>
+
+                        <!-- 4. ناوی سیانی کەفیل -->
+                        <div class="calibrated-field font-black" data-fid="f-rcpt-name" style="top: 54.5mm; right: 46mm; font-size: 14.5px;">
+                            {{ $guarantorPledge->guarantor_name ?: $guarantorPledge->visitor_name }}
+                        </div>
+
+                        <!-- 5. بڕی پارەی ڕەسم -->
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" style="top: 76mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($guarantorRasm)) }}
+                        </div>
+                        <div class="calibrated-field font-black" data-fid="f-lbl-rasm" style="top: 76mm; right: 50mm; font-size: 13.5px;">
+                            ڕەسم:
+                        </div>
+
+                        @if($guarantorHasFine)
+                            <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" style="top: 86mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                                {{ toKurdishDigits(number_format($guarantorPledge->pay_fine)) }}
+                            </div>
+                            <div class="calibrated-field font-black" data-fid="f-lbl-fine" style="top: 86mm; right: 50mm; font-size: 13.5px;">
+                                سزا:
+                            </div>
+                        @endif
+
+                        <!-- 8. پوول -->
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" style="top: {{ $guarantorHasFine ? '96mm' : '86mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($guarantorPledge->pay_stamp)) }}
+                        </div>
+                        <div class="calibrated-field font-black" data-fid="f-lbl-stamp" style="top: {{ $guarantorHasFine ? '96mm' : '86mm' }}; right: 50mm; font-size: 13.5px;">
+                            پوول:
+                        </div>
+
+                        <!-- 10. فۆڕم -->
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" style="top: {{ $guarantorHasFine ? '106mm' : '96mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($guarantorPledge->pay_form)) }}
+                        </div>
+                        <div class="calibrated-field font-black" data-fid="f-lbl-form" style="top: {{ $guarantorHasFine ? '106mm' : '96mm' }}; right: 50mm; font-size: 13.5px;">
+                            فۆڕم:
+                        </div>
+
+                        <!-- 12. ووردەکاری: جۆری مامەڵە -->
+                        <div class="calibrated-field font-black" data-fid="f-dtl-txtype" style="top: 76mm; right: 66mm; font-size: 13.5px;">
+                            جۆری مامەڵە: <span>بەڵێننامەی کەفیل</span>
+                            <span class="mr-1 text-xs font-bold">(کەفیلی: {{ $guarantorPledge->visitor_name }} - دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</span>
+                        </div>
+
+                        <!-- 13. جۆری ئۆتۆمبێل -->
+                        <div class="calibrated-field font-bold" data-fid="f-dtl-carmake" style="top: {{ $guarantorHasFine ? '118mm' : '108mm' }}; right: 50mm; font-size: 13.5px;">
+                            جۆری ئۆتۆمبێل: <span>{{ $guarantorPledge->carMake->name_kurdish ?? '-' }}</span>
+                        </div>
+
+                        <!-- 14. ژمارەی تابلۆ -->
+                        <div class="calibrated-field font-black" data-fid="f-dtl-plate" style="top: {{ $guarantorHasFine ? '128mm' : '118mm' }}; right: 50mm; font-size: 13.5px;">
+                            ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($guarantorPledge->plate_number) }}</span>
+                            @if($guarantorPledge->plateType)
+                                <span class="text-xs font-bold">({{ $guarantorPledge->plateType->clean_kurdish_name ?? $guarantorPledge->plateType->name_kurdish }})</span>
+                            @endif
+                        </div>
+
+                        @if($guarantorPledge->chassis_number)
+                            <div class="calibrated-field font-bold font-mono" data-fid="f-dtl-chassis" style="top: {{ $guarantorHasFine ? '138mm' : '128mm' }}; right: 50mm; font-size: 12.5px;">
+                                ژمارەی شاسی: <span>{{ $guarantorPledge->chassis_number }}</span>
+                            </div>
+                        @endif
+
+                        <!-- 16. کۆی گشتی پارە -->
+                        <div class="calibrated-field font-black" data-fid="f-rcpt-total" style="top: 185mm; right: 26mm; font-size: 13.5px;">
+                            <strong class="font-mono text-base ml-2">{{ toKurdishDigits(number_format($guarantorPledge->total_pay)) }}</strong>
+                            ({{ numberToKurdishWords($guarantorPledge->total_pay) }} دیناری عێراقی)
+                        </div>
+
+                        <!-- 17-19. واژۆکان -->
+                        <div class="calibrated-field text-center font-black" data-fid="f-sign-cashier" style="top: 211mm; right: 8mm; min-width: 40mm; font-size: 12.5px;">
+                            <div>{{ $guarantorPledge->paid_by ?? auth()->user()?->name ?? 'کارمەندی خەزنە' }}</div>
+                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $guarantorPledge->paid_at ? $guarantorPledge->paid_at->format('d-m-Y') : date('d-m-Y') }}</div>
+                        </div>
+                        <div class="calibrated-field text-center font-black" data-fid="f-sign-auditor" style="top: 211mm; right: 60mm; min-width: 40mm; font-size: 12.5px;">
+                            <div>{{ $guarantorPledge->audited_by ?? 'کارمەندی وردبین' }}</div>
+                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $guarantorPledge->audited_at ? $guarantorPledge->audited_at->format('d-m-Y') : date('d-m-Y') }}</div>
+                        </div>
+                        <div class="calibrated-field text-center font-black" data-fid="f-sign-estimator" style="top: 211mm; right: 112mm; min-width: 40mm; font-size: 12.5px;">
+                            <div>{{ $guarantorPledge->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
+                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $guarantorPledge->inspected_at ? $guarantorPledge->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
+                        </div>
+                    </div>
+                </section>
+            @endif
+
         </main>
 
         <!-- ===================================================================== -->
@@ -1049,38 +1186,52 @@
         function setReceiptPrintMode(mode) {
             const sheetMain = document.getElementById('receiptSheet');
             const sheetPledge = document.getElementById('receiptSheetPledge');
+            const sheetGuarantor = document.getElementById('receiptSheetGuarantor');
             const badgeMain = document.getElementById('badgeSheetMain');
             const badgePledge = document.getElementById('badgeSheetPledge');
+            const badgeGuarantor = document.getElementById('badgeSheetGuarantor');
             const btnBoth = document.getElementById('btnModeBoth');
             const btnMain = document.getElementById('btnModeMain');
             const btnPledge = document.getElementById('btnModePledge');
+            const btnGuarantor = document.getElementById('btnModeGuarantor');
 
-            if (!sheetPledge) return;
+            if (!sheetPledge && !sheetGuarantor) return;
+
+            const show = (el, badge) => {
+                if (el) el.classList.remove('hidden', 'no-print-sheet');
+                if (badge) badge.classList.remove('hidden');
+            };
+            const hide = (el, badge) => {
+                if (el) el.classList.add('hidden', 'no-print-sheet');
+                if (badge) badge.classList.add('hidden');
+            };
+            const inactiveCls = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1';
+
+            if (btnBoth) btnBoth.className = inactiveCls;
+            if (btnMain) btnMain.className = inactiveCls;
+            if (btnPledge) btnPledge.className = inactiveCls;
+            if (btnGuarantor) btnGuarantor.className = inactiveCls;
 
             if (mode === 'both') {
-                sheetMain.classList.remove('hidden', 'no-print-sheet');
-                sheetPledge.classList.remove('hidden', 'no-print-sheet');
-                if (badgeMain) badgeMain.classList.remove('hidden');
-                if (badgePledge) badgePledge.classList.remove('hidden');
+                show(sheetMain, badgeMain);
+                show(sheetPledge, badgePledge);
+                show(sheetGuarantor, badgeGuarantor);
                 if (btnBoth) btnBoth.className = 'px-3 py-1.5 text-xs font-black rounded-lg transition bg-indigo-600 text-white shadow-md flex items-center gap-1.5';
-                if (btnMain) btnMain.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1';
-                if (btnPledge) btnPledge.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1';
             } else if (mode === 'main') {
-                sheetMain.classList.remove('hidden', 'no-print-sheet');
-                sheetPledge.classList.add('hidden', 'no-print-sheet');
-                if (badgeMain) badgeMain.classList.remove('hidden');
-                if (badgePledge) badgePledge.classList.add('hidden');
-                if (btnBoth) btnBoth.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1.5';
+                show(sheetMain, badgeMain);
+                hide(sheetPledge, badgePledge);
+                hide(sheetGuarantor, badgeGuarantor);
                 if (btnMain) btnMain.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition bg-emerald-600 text-white shadow-md flex items-center gap-1';
-                if (btnPledge) btnPledge.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1';
             } else if (mode === 'pledge') {
-                sheetMain.classList.add('hidden', 'no-print-sheet');
-                sheetPledge.classList.remove('hidden', 'no-print-sheet');
-                if (badgeMain) badgeMain.classList.add('hidden');
-                if (badgePledge) badgePledge.classList.remove('hidden');
-                if (btnBoth) btnBoth.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1.5';
-                if (btnMain) btnMain.className = 'px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1';
+                hide(sheetMain, badgeMain);
+                show(sheetPledge, badgePledge);
+                hide(sheetGuarantor, badgeGuarantor);
                 if (btnPledge) btnPledge.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition bg-amber-600 text-white shadow-md flex items-center gap-1';
+            } else if (mode === 'guarantor') {
+                hide(sheetMain, badgeMain);
+                hide(sheetPledge, badgePledge);
+                show(sheetGuarantor, badgeGuarantor);
+                if (btnGuarantor) btnGuarantor.className = 'px-2.5 py-1.5 text-xs font-black rounded-lg transition bg-indigo-600 text-white shadow-md flex items-center gap-1';
             }
         }
 
@@ -1100,6 +1251,20 @@
 
                 @if($linkedPledge)
                 JsBarcode("#paymentBarcodeSvgPledge", "{{ $linkedPledge->barcode }}", {
+                    format: "CODE128",
+                    lineColor: "#000",
+                    width: 1.5,
+                    height: 28,
+                    displayValue: true,
+                    fontSize: 10,
+                    fontOptions: "bold",
+                    font: "Vazirmatn",
+                    textMargin: 1
+                });
+                @endif
+
+                @if($guarantorPledge)
+                JsBarcode("#paymentBarcodeSvgGuarantor", "{{ $guarantorPledge->barcode }}", {
                     format: "CODE128",
                     lineColor: "#000",
                     width: 1.5,

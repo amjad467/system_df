@@ -95,9 +95,15 @@
 
     @php
         $mode = $mode ?? 'both';
+        $guarantorPledge = $transaction->getLinkedGuarantorPledge();
+        if ($linkedPledge && $linkedPledge->is_guarantor_pledge) {
+            $linkedPledge = $transaction->getLinkedCompanions()->where('is_guarantor_pledge', false)->first();
+        }
         $hasLinked = !empty($linkedPledge);
+        $hasGuarantor = !empty($guarantorPledge);
         $showMain = ($mode === 'both' || $mode === 'main');
         $showPledge = ($hasLinked && ($mode === 'both' || $mode === 'pledge'));
+        $showGuarantor = ($hasGuarantor && ($mode === 'both' || $mode === 'guarantor'));
     @endphp
 
     <!-- ========================================================================= -->
@@ -113,21 +119,29 @@
 
         <!-- Custom Slot: Tabs & Orientation Switcher -->
         <div class="flex items-center gap-2 flex-wrap">
-            @if($hasLinked)
+            @if($hasLinked || $hasGuarantor)
                 <!-- Mode Switcher Tabs -->
                 <div class="bg-slate-950 p-0.5 rounded-xl border border-slate-800 flex items-center gap-1 text-[11px] font-bold">
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'both']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'both' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
-                        هەردوو پەڕە (۲)
+                        {{ $hasGuarantor ? 'هەموو پەڕەکان (٣)' : 'هەردوو پەڕە (۲)' }}
                     </a>
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'main']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'main' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
-                        تەنها دەرهێنان
+                        تەنها دەفتەر
                     </a>
+                    @if($hasLinked)
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'pledge' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
-                        تەنها بەڵێننامە
+                        بەڵێننامەی دەفتەر
                     </a>
+                    @endif
+                    @if($hasGuarantor)
+                    <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'guarantor']) }}" 
+                       class="px-2.5 py-1 rounded-lg transition {{ $mode === 'guarantor' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
+                        بەڵێننامەی کەفیل
+                    </a>
+                    @endif
                 </div>
             @endif
 
@@ -391,6 +405,17 @@
                 </div>
             @endif
 
+            <!-- Guarantor Details Note on Main Inspection Sheet -->
+            @if($transaction->has_guarantor || !empty($transaction->guarantor_name))
+                <div class="border-2 border-black p-2 my-1.5 bg-indigo-50 text-xs font-bold text-black leading-relaxed text-right">
+                    <span class="font-black underline">زانیاری کەسی کەفیل (دانیشتووی هاووڵاتی: {{ $transaction->citizen_country ?: '-' }}):</span>
+                    <span class="mr-2">ناوی کەفیل: <strong class="font-black">{{ $transaction->guarantor_name ?: '-' }}</strong></span>
+                    <span class="mr-2">| ناسنامە: <strong class="font-mono font-black">{{ $transaction->guarantor_passport_number ?: '-' }}</strong></span>
+                    <span class="mr-2">| مۆبایل: <strong class="font-mono font-black" dir="ltr">{{ $transaction->guarantor_phone ?: '-' }}</strong></span>
+                    <span class="mr-2">| ناونیشان: <strong>{{ $transaction->guarantor_address ?: '-' }}</strong></span>
+                </div>
+            @endif
+
             <!-- Bottom Signatures Section -->
             <div class="grid grid-cols-2 gap-12 pt-6 text-center text-base font-black border-t-2 border-black mt-auto">
                 <!-- Left Signature: Estimator (خەمڵێنەر) -->
@@ -601,6 +626,123 @@
         </div>
         @endif
 
+        <!-- ========================================================================= -->
+        <!-- SHEET 3: GUARANTOR PLEDGE INSPECTION SHEET (پەڕەی سێیەم: بەڵێننامەی کەفیل) -->
+        <!-- ========================================================================= -->
+        @if($showGuarantor)
+        <div id="receiptSheetGuarantor" class="sheet-container studio-printable-target">
+            <div>
+                <div class="header-bg border-2 border-black px-3 py-1.5 mb-2 flex items-center justify-between text-black">
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span class="font-extrabold text-sm text-gray-900">به‌روار:</span>
+                        <div class="bg-white border-2 border-black px-3 py-0.5 font-mono font-black text-sm text-center min-w-[125px]">
+                            {{ $guarantorPledge->transaction_date ? $guarantorPledge->transaction_date->format('Y-m-d') : date('Y-m-d') }}
+                        </div>
+                    </div>
+
+                    <div class="text-center space-y-1">
+                        <h1 class="text-lg font-black tracking-wide text-black leading-none">پسولەی کەشف و خەمڵاندن</h1>
+                        <div class="bg-indigo-100 border-2 border-black px-6 py-0.5 inline-block font-black text-sm text-black shadow-sm leading-tight">
+                            بەڵێننامەی کەفیل (هاوپێچی دەرهێنان)
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <h2 class="text-sm font-black text-gray-900">به‌ڕێوه‌به‌رایه‌تی گومرگی سلێمانی</h2>
+                    </div>
+                </div>
+
+                <div class="flex justify-end mb-2">
+                    <div class="border-2 border-black px-2 py-1 bg-white text-center inline-block min-w-[220px]">
+                        <svg id="barcodeSvgGuarantor" class="mx-auto" style="height: 36px;"></svg>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-5 items-start">
+                    <div class="col-span-6 space-y-2">
+                        <div class="space-y-1.5">
+                            @if($guarantorPledge->pay_form > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="gray-label-bg border-2 border-black px-4 py-1 text-center min-w-[110px] text-black font-extrabold">فۆرم</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[140px] text-black">
+                                        {{ number_format($guarantorPledge->pay_form) }}
+                                    </div>
+                                </div>
+                            @endif
+                            @if($guarantorPledge->pay_stamp > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="gray-label-bg border-2 border-black px-4 py-1 text-center min-w-[110px] text-black font-extrabold">پوول</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[140px] text-black">
+                                        {{ number_format($guarantorPledge->pay_stamp) }}
+                                    </div>
+                                </div>
+                            @endif
+                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-black pt-1">
+                                <div class="header-bg border-2 border-black px-4 py-1.5 text-center min-w-[110px] text-black text-sm font-black">کۆی گشتی</div>
+                                <div class="bg-white border-2 border-black px-4 py-1.5 text-center font-mono font-black text-base min-w-[140px] text-black">
+                                    {{ number_format($guarantorPledge->total_pay) }} د.ع
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-2 border-black p-2 bg-gray-50 text-xs font-black text-black">
+                            {{ \App\Services\KurdishNumberToWords::convert($guarantorPledge->total_pay) }}
+                        </div>
+                    </div>
+
+                    <div class="col-span-6">
+                        <table class="w-full border-collapse text-xs font-bold text-black">
+                            <tbody>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold w-1/3">جۆری مامەڵە</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black text-indigo-900">بەڵێننامەی کەفیل</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ناوی کەفیل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black">{{ $guarantorPledge->guarantor_name ?: $transaction->guarantor_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ناسنامە و مۆبایلی کەفیل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-mono font-bold">{{ $guarantorPledge->guarantor_passport_number ?: $transaction->guarantor_passport_number }} | {{ $guarantorPledge->guarantor_phone ?: $transaction->guarantor_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ناوی هاووڵاتی (دانیشتووی)</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black">{{ $guarantorPledge->visitor_name }} ({{ $guarantorPledge->citizen_country ?: $transaction->citizen_country }})</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ژمارەی ئۆتۆمبێل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-mono font-black">{{ $guarantorPledge->plate_number }} ({{ $guarantorPledge->plateType->name_kurdish ?? 'تایبەت' }})</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">جۆری ئۆتۆمبێل / شاسی</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-bold">{{ $guarantorPledge->carMake->name_kurdish ?? '' }} - <span class="font-mono">{{ $guarantorPledge->chassis_number }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-12 pt-6 text-center text-base font-black border-t-2 border-black mt-auto">
+                <div class="space-y-2 flex flex-col items-center">
+                    <p class="text-lg text-gray-900 font-black">خەمڵێنەر</p>
+                    <div class="bg-white border-2 border-black px-8 py-1.5 font-black text-center min-w-[220px] text-gray-900 text-base">
+                        {{ $guarantorPledge->inspected_by ?? ($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله')) }}
+                    </div>
+                    <div class="bg-white border-2 border-black px-6 py-1 font-mono font-black text-center min-w-[160px] text-gray-900 text-base">
+                        {{ $guarantorPledge->inspected_at ? $guarantorPledge->inspected_at->format('Y-m-d') : date('Y-m-d') }}
+                    </div>
+                </div>
+
+                <div class="space-y-2 flex flex-col items-center">
+                    <p class="text-lg text-gray-900 font-black">ووردبین</p>
+                    <div class="bg-white border-2 border-black px-6 py-1.5 font-mono font-black text-center min-w-[180px] text-gray-900 text-base mt-10">
+                        {{ $guarantorPledge->audited_at ? $guarantorPledge->audited_at->format('Y-m-d') : ($guarantorPledge->is_audited ? date('Y-m-d') : ' ') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
     </div>
 
     <script>
@@ -658,6 +800,22 @@
             @if($showPledge)
             if (document.getElementById("barcodeSvgPledge")) {
                 JsBarcode("#barcodeSvgPledge", "{{ $linkedPledge->barcode }}", {
+                    format: "CODE128",
+                    lineColor: "#000",
+                    width: 2.0,
+                    height: 36,
+                    displayValue: true,
+                    fontSize: 12,
+                    fontOptions: "bold",
+                    font: "Vazirmatn",
+                    textMargin: 1
+                });
+            }
+            @endif
+
+            @if($showGuarantor)
+            if (document.getElementById("barcodeSvgGuarantor")) {
+                JsBarcode("#barcodeSvgGuarantor", "{{ $guarantorPledge->barcode }}", {
                     format: "CODE128",
                     lineColor: "#000",
                     width: 2.0,
