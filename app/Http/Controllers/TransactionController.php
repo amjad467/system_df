@@ -2495,12 +2495,14 @@ class TransactionController extends Controller
 
         AuditLogger::log('وەرگرتنی پارە و بڕینی وەسڵ', Transaction::class, $transaction->id, "وەسڵی ۳۷/أ: {$receiptNum} - کۆی پارە: {$transaction->total_pay} د.ع");
 
-        // Sequential/Dual payment for linked companion pledge if Booklet Issue
+        $singleUnified = $request->boolean('single_unified_receipt');
+
+        // Sequential/Dual/Unified payment for linked companion pledge if Booklet Issue
         $linkedPaidInfo = '';
-        if ($linked && !$linked->is_paid && $request->filled('linked_receipt_37a_number')) {
-            $linkedReceiptNum = trim($request->linked_receipt_37a_number);
-            $blockedLinked = BlockedReceiptNumber::where('receipt_number', $linkedReceiptNum)->first();
-            $existingLinked = Transaction::where('receipt_37a_number', $linkedReceiptNum)->where('id', '!=', $linked->id)->first();
+        if ($linked && !$linked->is_paid && ($singleUnified || $request->filled('linked_receipt_37a_number'))) {
+            $linkedReceiptNum = $singleUnified ? $receiptNum : trim($request->linked_receipt_37a_number);
+            $blockedLinked = $singleUnified ? null : BlockedReceiptNumber::where('receipt_number', $linkedReceiptNum)->first();
+            $existingLinked = $singleUnified ? null : Transaction::where('receipt_37a_number', $linkedReceiptNum)->where('id', '!=', $linked->id)->first();
 
             if (!$blockedLinked && !$existingLinked) {
                 $linked->update([
@@ -2520,11 +2522,11 @@ class TransactionController extends Controller
             }
         }
 
-        // Sequential payment for 2nd linked pledge (Guarantor Pledge / بەڵێننامەی کەفیل) if present
-        if ($guarantorLinked && !$guarantorLinked->is_paid && $request->filled('guarantor_receipt_37a_number')) {
-            $guarantorReceiptNum = trim($request->guarantor_receipt_37a_number);
-            $blockedGuarantor = BlockedReceiptNumber::where('receipt_number', $guarantorReceiptNum)->first();
-            $existingGuarantor = Transaction::where('receipt_37a_number', $guarantorReceiptNum)->where('id', '!=', $guarantorLinked->id)->first();
+        // Sequential/Unified payment for 2nd linked pledge (Guarantor Pledge / بەڵێننامەی کەفیل) if present
+        if ($guarantorLinked && !$guarantorLinked->is_paid && ($singleUnified || $request->filled('guarantor_receipt_37a_number'))) {
+            $guarantorReceiptNum = $singleUnified ? $receiptNum : trim($request->guarantor_receipt_37a_number);
+            $blockedGuarantor = $singleUnified ? null : BlockedReceiptNumber::where('receipt_number', $guarantorReceiptNum)->first();
+            $existingGuarantor = $singleUnified ? null : Transaction::where('receipt_37a_number', $guarantorReceiptNum)->where('id', '!=', $guarantorLinked->id)->first();
 
             if (!$blockedGuarantor && !$existingGuarantor) {
                 $guarantorLinked->update([
@@ -2554,6 +2556,8 @@ class TransactionController extends Controller
 
         if ($request->filled('payment_print_choice')) {
             session()->flash('payment_print_choice', $request->input('payment_print_choice'));
+        } elseif ($singleUnified) {
+            session()->flash('payment_print_choice', 'unified');
         }
         session()->flash('payment_completed_prompt_receipt', true);
 

@@ -104,6 +104,7 @@
         $showMain = ($mode === 'both' || $mode === 'main');
         $showPledge = ($hasLinked && ($mode === 'both' || $mode === 'pledge'));
         $showGuarantor = ($hasGuarantor && ($mode === 'both' || $mode === 'guarantor'));
+        $showUnified = (($hasLinked || $hasGuarantor) && $mode === 'unified');
     @endphp
 
     <!-- ========================================================================= -->
@@ -142,6 +143,10 @@
                         بەڵێننامەی کەفیل
                     </a>
                     @endif
+                    <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'unified']) }}" 
+                       class="px-2.5 py-1 rounded-lg transition {{ $mode === 'unified' ? 'bg-emerald-600 text-white shadow font-black' : 'text-emerald-300 hover:text-white' }}">
+                        یەکگرتوو (١ پەڕە)
+                    </a>
                 </div>
             @endif
 
@@ -743,6 +748,200 @@
         </div>
         @endif
 
+        <!-- ========================================================================= -->
+        <!-- SHEET 4 (OPTIONAL): UNIFIED 1-PAGE INSPECTION SHEET (تەخمینی یەکگرتوو)     -->
+        <!-- ========================================================================= -->
+        @if($showUnified)
+        @php
+            $uCount = 1 + ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
+            $uRasm = (float)$transaction->pay_amount_years;
+            $uInspect = (float)$transaction->pay_inspection;
+            $uFine = (float)$transaction->pay_fine + ($linkedPledge ? (float)$linkedPledge->pay_fine : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_fine : 0);
+            $uStamp = (float)$transaction->pay_stamp + ($linkedPledge ? (float)$linkedPledge->pay_stamp : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_stamp : 0);
+            $uForm = (float)$transaction->pay_form + ($linkedPledge ? (float)$linkedPledge->pay_form : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_form : 0);
+            $uTotal = $uRasm + $uInspect + $uFine + $uStamp + $uForm;
+        @endphp
+        <div id="receiptSheetUnified" class="sheet-container studio-printable-target">
+            <div>
+                <div class="header-bg border-2 border-black px-3 py-1.5 mb-2 flex items-center justify-between text-black">
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span class="font-extrabold text-sm text-gray-900">به‌روار:</span>
+                        <div class="bg-white border-2 border-black px-3 py-0.5 font-mono font-black text-sm text-center min-w-[125px]">
+                            {{ $transaction->transaction_date ? $transaction->transaction_date->format('Y-m-d') : date('Y-m-d') }}
+                        </div>
+                    </div>
+
+                    <div class="text-center space-y-1">
+                        <h1 class="text-lg font-black tracking-wide text-black leading-none">پسولەی کەشف و خەمڵاندن</h1>
+                        <div class="bg-white border-2 border-black px-5 py-0.5 inline-block font-black text-xs sm:text-sm text-black shadow-sm leading-tight">
+                            دەرهێنانی دەفتەر + بەڵێننامەی دەفتەر{{ $hasGuarantor ? ' + بەڵێننامەی کەفیل' : '' }}
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <h2 class="text-sm font-black text-gray-900">به‌ڕێوه‌به‌رایه‌تی گومرگی سلێمانی</h2>
+                    </div>
+                </div>
+
+                <!-- Barcodes Row -->
+                <div class="flex justify-end gap-2 mb-2 flex-wrap">
+                    <div class="border-2 border-black px-2 py-1 bg-white text-center inline-block min-w-[170px]">
+                        <div class="text-[9px] font-black text-gray-700">دەفتەر</div>
+                        <svg id="barcodeSvgUnifiedMain" class="mx-auto" style="height: 32px;"></svg>
+                    </div>
+                    @if($hasLinked)
+                    <div class="border-2 border-black px-2 py-1 bg-amber-50 text-center inline-block min-w-[170px]">
+                        <div class="text-[9px] font-black text-gray-700">بەڵێننامەی دەفتەر</div>
+                        <svg id="barcodeSvgUnifiedPledge" class="mx-auto" style="height: 32px;"></svg>
+                    </div>
+                    @endif
+                    @if($hasGuarantor)
+                    <div class="border-2 border-black px-2 py-1 bg-indigo-50 text-center inline-block min-w-[170px]">
+                        <div class="text-[9px] font-black text-gray-700">بەڵێننامەی کەفیل</div>
+                        <svg id="barcodeSvgUnifiedGuarantor" class="mx-auto" style="height: 32px;"></svg>
+                    </div>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-12 gap-5 items-start">
+                    <!-- LEFT COLUMN: Duration Box & Combined Fees -->
+                    <div class="col-span-6 space-y-2">
+                        @if($transaction->isFullBookletForm() && $transaction->start_date && $transaction->end_date)
+                            <div class="space-y-1 text-xs font-bold text-gray-900 bg-gray-50 border-2 border-black p-1.5 rounded-sm">
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse">
+                                    <span class="min-w-[90px] text-left font-extrabold">تیبینى بۆ ماوهى:</span>
+                                    <div class="bg-white border-2 border-black px-2.5 py-0.5 font-mono font-black text-center min-w-[36px]">{{ $transaction->num_years ?? 1 }}</div>
+                                    <span class="font-extrabold">ساڵ</span>
+                                </div>
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse">
+                                    <span class="min-w-[90px] text-left font-extrabold">له به‌روارى:</span>
+                                    <div class="bg-white border-2 border-black px-2.5 py-0.5 font-mono font-black text-center min-w-[120px]">{{ \Carbon\Carbon::parse($transaction->start_date)->format('Y-m-d') }}</div>
+                                </div>
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse">
+                                    <span class="min-w-[90px] text-left font-extrabold">بۆ به‌روارى:</span>
+                                    <div class="bg-white border-2 border-black px-2.5 py-0.5 font-mono font-black text-center min-w-[120px]">{{ \Carbon\Carbon::parse($transaction->end_date)->format('Y-m-d') }}</div>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="space-y-1">
+                            @if($uRasm > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">رسم (١ دەفتەر)</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uRasm) }}</div>
+                                </div>
+                            @endif
+                            @if($uInspect > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">اجورکشف (١ دانە)</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uInspect) }}</div>
+                                </div>
+                            @endif
+                            @if($uFine > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">سزا</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uFine) }}</div>
+                                </div>
+                            @endif
+                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                <div class="bg-amber-50 border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">پول ({{ $uCount }} دانە)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uStamp) }}</div>
+                            </div>
+                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                <div class="bg-indigo-50 border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">فۆرم ({{ $uCount }} دانە)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uForm) }}</div>
+                            </div>
+                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-black pt-1">
+                                <div class="gray-label-bg border-2 border-black px-3 py-1.5 text-center min-w-[155px] text-black font-black text-sm">کۆی گشتی</div>
+                                <div class="bg-white border-2 border-black px-4 py-1.5 text-center font-mono font-black text-base min-w-[130px] text-black">{{ number_format($uTotal) }}</div>
+                            </div>
+                            <div class="border-2 border-black bg-emerald-50 px-2 py-1.5 rounded-sm">
+                                <span class="text-[10px] font-bold text-gray-700 block leading-tight">کۆی گشتی بەپیت:</span>
+                                <strong class="text-black font-black text-xs leading-snug block">{{ \App\Services\KurdishNumberToWords::convert($uTotal) }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Vehicle, Citizen & Guarantor Table -->
+                    <div class="col-span-6">
+                        <table class="w-full border-collapse text-xs font-bold">
+                            <tbody>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 w-1/3 text-center font-extrabold">جۆری مامەڵە</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black">دەرهێنانی دەفتەر + {{ $uCount - 1 }} بەڵێننامە</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ناوی هاووڵاتی</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black text-sm">
+                                        {{ $transaction->visitor_name }} @if($transaction->citizen_country) ({{ $transaction->citizen_country }}) @endif
+                                        @if($transaction->visitor_name_eng)
+                                            <span class="block text-[11px] font-bold text-gray-700">({{ $transaction->visitor_name_eng }})</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @if($transaction->phone_number)
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ژمارەی مۆبایل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-mono font-bold">{{ $transaction->phone_number }}</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ژمارەی ئۆتۆمبێل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center">
+                                        <div class="flex items-center justify-between px-2">
+                                            <span class="font-mono font-black text-base">{{ $transaction->plate_number }}</span>
+                                            <span class="border border-black px-2 py-0.2 text-[10px] font-black bg-white">{{ $transaction->plateType->name_kurdish ?? 'تایبەت' }}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">جۆری ئۆتۆمبێل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-bold">{{ $transaction->carMake->name_kurdish ?? '' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">شاسی</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-mono font-black uppercase text-xs">{{ $transaction->chassis_number }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">مۆدێل و ڕەنگ</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-bold">{{ $transaction->model_year }} - {{ $transaction->carColor->name_kurdish ?? '' }}</td>
+                                </tr>
+                                @if($transaction->has_guarantor || !empty($transaction->guarantor_name))
+                                <tr class="bg-indigo-50">
+                                    <td class="black-cell-border py-1 px-2 text-center font-extrabold">کەسی کەفیل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black">
+                                        {{ $transaction->guarantor_name ?: '-' }}
+                                        <span class="block text-[10px] font-mono text-gray-800">ناسنامە: {{ $transaction->guarantor_passport_number ?: '-' }} | مۆبایل: {{ $transaction->guarantor_phone ?: '-' }}</span>
+                                    </td>
+                                </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-12 pt-5 text-center text-base font-black border-t-2 border-black mt-auto">
+                <div class="space-y-2 flex flex-col items-center">
+                    <p class="text-lg text-gray-900 font-black">خەمڵێنەر</p>
+                    <div class="bg-white border-2 border-black px-8 py-1.5 font-black text-center min-w-[220px] text-gray-900 text-base">
+                        {{ $transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله') }}
+                    </div>
+                    <div class="bg-white border-2 border-black px-6 py-1 font-mono font-black text-center min-w-[160px] text-gray-900 text-base">
+                        {{ $transaction->inspected_at ? $transaction->inspected_at->format('Y-m-d') : date('Y-m-d') }}
+                    </div>
+                </div>
+
+                <div class="space-y-2 flex flex-col items-center">
+                    <p class="text-lg text-gray-900 font-black">ووردبین</p>
+                    <div class="bg-white border-2 border-black px-6 py-1.5 font-mono font-black text-center min-w-[180px] text-gray-900 text-base mt-10">
+                        {{ $transaction->audited_at ? $transaction->audited_at->format('Y-m-d') : ($transaction->is_audited ? date('Y-m-d') : ' ') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
     </div>
 
     <script>
@@ -827,6 +1026,28 @@
                     textMargin: 1
                 });
             }
+            @endif
+
+            @if($showUnified)
+            if (document.getElementById("barcodeSvgUnifiedMain")) {
+                JsBarcode("#barcodeSvgUnifiedMain", "{{ $transaction->barcode }}", {
+                    format: "CODE128", lineColor: "#000", width: 1.7, height: 32, displayValue: true, fontSize: 11, fontOptions: "bold", font: "Vazirmatn", textMargin: 1
+                });
+            }
+            @if($hasLinked)
+            if (document.getElementById("barcodeSvgUnifiedPledge")) {
+                JsBarcode("#barcodeSvgUnifiedPledge", "{{ $linkedPledge->barcode }}", {
+                    format: "CODE128", lineColor: "#000", width: 1.7, height: 32, displayValue: true, fontSize: 11, fontOptions: "bold", font: "Vazirmatn", textMargin: 1
+                });
+            }
+            @endif
+            @if($hasGuarantor)
+            if (document.getElementById("barcodeSvgUnifiedGuarantor")) {
+                JsBarcode("#barcodeSvgUnifiedGuarantor", "{{ $guarantorPledge->barcode }}", {
+                    format: "CODE128", lineColor: "#000", width: 1.7, height: 32, displayValue: true, fontSize: 11, fontOptions: "bold", font: "Vazirmatn", textMargin: 1
+                });
+            }
+            @endif
             @endif
         });
     </script>

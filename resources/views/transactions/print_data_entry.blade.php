@@ -6,11 +6,11 @@
 
     if ($linked) {
         if ((int)$transaction->transaction_type_id === 6) {
-            $pledgeTx = $transaction;
             $bookletTx = $linked;
+            $pledgeTx = $bookletTx->getLinkedCompanions()->where('is_guarantor_pledge', false)->first() ?? $transaction;
         } else {
             $bookletTx = $transaction;
-            $pledgeTx = $linked;
+            $pledgeTx = $bookletTx->getLinkedCompanions()->where('is_guarantor_pledge', false)->first() ?? $linked;
         }
     } else {
         $bookletTx = $transaction;
@@ -18,6 +18,7 @@
     }
 
     $mainTx = $bookletTx ?? $transaction;
+    $gPledge = $guarantorPledge ?? ($bookletTx?->getLinkedGuarantorPledge());
 @endphp
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
@@ -132,7 +133,7 @@
         <!-- BARCODES SECTION: Side-by-side barcodes with titles above each -->
         <div class="border-2 border-black p-2.5 bg-slate-50 rounded-sm">
             @if($pledgeTx)
-                <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="grid {{ $gPledge ? 'grid-cols-3' : 'grid-cols-2' }} gap-3 text-center">
                     <!-- Barcode 1: Booklet Issue -->
                     <div class="bg-white border-2 border-black p-2 rounded flex flex-col items-center justify-between">
                         <div class="w-full bg-blue-700 text-white text-xs font-black py-1 px-2 rounded mb-1 flex items-center justify-center gap-1">
@@ -146,10 +147,21 @@
                     <div class="bg-white border-2 border-black p-2 rounded flex flex-col items-center justify-between">
                         <div class="w-full bg-amber-600 text-white text-xs font-black py-1 px-2 rounded mb-1 flex items-center justify-center gap-1">
                             <span>جۆری مامەڵە:</span>
-                            <span class="text-white font-black">بەڵێننامەی یاسایی</span>
+                            <span class="text-white font-black">بەڵێننامەی دەفتەر</span>
                         </div>
                         <svg id="barcodeSvgPledge" class="h-20 w-full max-w-[340px]"></svg>
                     </div>
+
+                    @if($gPledge)
+                    <!-- Barcode 3: Guarantor Pledge -->
+                    <div class="bg-white border-2 border-black p-2 rounded flex flex-col items-center justify-between">
+                        <div class="w-full bg-indigo-700 text-white text-xs font-black py-1 px-2 rounded mb-1 flex items-center justify-center gap-1">
+                            <span>جۆری مامەڵە:</span>
+                            <span class="text-white font-black">بەڵێننامەی کەفیل</span>
+                        </div>
+                        <svg id="barcodeSvgGuarantor" class="h-20 w-full max-w-[340px]"></svg>
+                    </div>
+                    @endif
                 </div>
             @else
                 <!-- Single Barcode for Standalone Transaction -->
@@ -230,13 +242,16 @@
                         <td class="black-cell-border gray-label-bg p-1.5">بڕی رسومات و خەرجی:</td>
                         <td class="black-cell-border p-1.5 font-mono font-black text-xs">
                             @if($pledgeTx)
-                                @php $gPledge = $guarantorPledge ?? ($bookletTx?->getLinkedGuarantorPledge()); @endphp
+                                @php
+                                    $sumStamp = (float)$bookletTx->pay_stamp + (float)$pledgeTx->pay_stamp + ($gPledge ? (float)$gPledge->pay_stamp : 0);
+                                    $sumForm = (float)$bookletTx->pay_form + (float)$pledgeTx->pay_form + ($gPledge ? (float)$gPledge->pay_form : 0);
+                                    $itemCount = $gPledge ? 3 : 2;
+                                @endphp
                                 <div class="flex items-center justify-between text-[11px] flex-wrap gap-1">
-                                    <span>دەفتەر: {{ number_format($bookletTx->total_pay) }} د.ع</span>
-                                    <span>بەڵێننامە: {{ number_format($pledgeTx->total_pay) }} د.ع</span>
-                                    @if($gPledge)
-                                        <span>کەفیل: {{ number_format($gPledge->total_pay) }} د.ع</span>
-                                    @endif
+                                    <span>١ ڕەسم: {{ number_format($bookletTx->pay_amount_years) }}</span>
+                                    <span>١ کەشف: {{ number_format($bookletTx->pay_inspection) }}</span>
+                                    <span>{{ $itemCount }} پوول: {{ number_format($sumStamp) }}</span>
+                                    <span>{{ $itemCount }} فۆڕم: {{ number_format($sumForm) }}</span>
                                 </div>
                                 <div class="text-sm font-black text-blue-900 pt-0.5 border-t border-gray-300 mt-0.5">
                                     کۆی گشتی: {{ number_format($bookletTx->total_pay + $pledgeTx->total_pay + ($gPledge ? $gPledge->total_pay : 0)) }} دینار
@@ -445,6 +460,21 @@
                         textMargin: 3
                     });
                 }
+                @if($gPledge)
+                if (document.querySelector("#barcodeSvgGuarantor")) {
+                    JsBarcode("#barcodeSvgGuarantor", "{{ $gPledge->barcode }}", {
+                        format: "CODE128",
+                        lineColor: "#000",
+                        width: 2.3,
+                        height: 54,
+                        displayValue: true,
+                        fontSize: 14,
+                        fontOptions: "bold",
+                        font: "Vazirmatn",
+                        textMargin: 3
+                    });
+                }
+                @endif
             @else
                 if (document.querySelector("#barcodeSvgMain")) {
                     JsBarcode("#barcodeSvgMain", "{{ $transaction->barcode }}", {
