@@ -34,11 +34,11 @@ class FeeCalculatorService
             $endDate = $customEndDate ? Carbon::parse($customEndDate) : null;
         }
 
-        // Pledge Form (Type 6): Fee from database settings (default 4,000 stamp + 4,000 form = 8,000)
+        // Pledge Form (Type 6): Fee from database settings (default 4,000 stamp + 5,000 form = 9,000)
         if ($transactionTypeId == 6 || ($txType && str_contains($txType->name_kurdish, 'بەڵێننامە'))) {
             $payYears = 0;
             $stamp = $txType ? (float)$txType->stamp_pay : 4000;
-            $form = $txType ? (float)$txType->form_pay : 4000;
+            $form = $txType ? (float)$txType->form_pay : 5000;
             $fine = $txType ? (float)$txType->fine_pay : 0;
             $inspection = 0;
             $startDate = null;
@@ -119,7 +119,7 @@ class FeeCalculatorService
 
                 case 6: // Pledge Form
                     $stamp = 4000;
-                    $form = 4000;
+                    $form = 5000;
                     $fine = 0;
                     $inspection = 0;
                     $payYears = 0;
