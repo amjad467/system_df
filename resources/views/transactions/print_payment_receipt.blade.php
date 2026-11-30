@@ -1169,7 +1169,7 @@
 
                         <!-- 12. ووردەکاری: جۆری مامەڵە و پێکهاتە -->
                         <div class="calibrated-field font-black" data-fid="f-dtl-txtype" style="top: 76mm; right: 72mm; font-size: 12.5px; max-width: 80mm;">
-                            <div>جۆری مامەڵە: {{ $transaction->transactionType->name_kurdish ?? 'دەرهێنانی دەفتەر' }}@if($linkedPledge) + بەڵێننامە@endif@if($guarantorPledge) + بەڵێننامەی کەفیل@endif</div>
+                            <div>جۆری مامەڵە: {{ $transaction->transactionType->name_kurdish ?? 'دەرهێنانی دەفتەر' }}@if($linkedPledge) + بەڵێننامە @endif @if($guarantorPledge) + بەڵێننامەی کەفیل @endif</div>
                             <div class="text-[11px] font-bold mt-1">
                                 ١ ڕەسم ({{ toKurdishDigits(number_format($transaction->pay_amount_years ?? 0)) }}) + ١ کەشف ({{ toKurdishDigits(number_format($transaction->pay_inspection ?? 0)) }}) + {{ toKurdishDigits($uCount) }} پوول + {{ toKurdishDigits($uCount) }} فۆڕم
                             </div>
