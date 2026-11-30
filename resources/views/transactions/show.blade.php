@@ -319,6 +319,13 @@
                                 <i class="fa-solid fa-file-contract text-amber-400 w-4 text-center"></i>
                                 <span>چاپی بەڵێننامەی یاسایی</span>
                             </a>
+                            @if($guarantorPledge)
+                                <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" 
+                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-indigo-300 font-bold hover:bg-slate-800 hover:text-white transition">
+                                    <i class="fa-solid fa-user-shield text-indigo-400 w-4 text-center"></i>
+                                    <span>چاپی بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }})</span>
+                                </a>
+                            @endif
                         @endif
                     </div>
 
@@ -1196,6 +1203,11 @@
                             <i class="fa-solid fa-file-contract"></i> چاپی بەڵێننامەی یاسایی
                         </a>
                     @endif
+                    @if($guarantorPledge)
+                        <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-user-shield"></i> چاپی بەڵێننامەی کەفیل
+                        </a>
+                    @endif
                 </div>
 
             </div>
@@ -1411,6 +1423,11 @@
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-lg shadow-amber-600/30 transition flex items-center gap-1.5" title="چاپی بەڵێننامەی یاسایی لەلایەن فەرمانبەری یاسایی">
                             <i class="fa-solid fa-file-contract text-amber-200"></i> چاپی بەڵێننامەی یاسایی
                         </a>
+                        @if($guarantorPledge)
+                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-1.5" title="چاپی بەڵێننامەی کەفیل لەلایەن فەرمانبەری یاسایی">
+                                <i class="fa-solid fa-user-shield text-indigo-200"></i> چاپی بەڵێننامەی کەفیل
+                            </a>
+                        @endif
                     @endif
 
                     <!-- Step 2: Inspection (Inspector / Admin) -->
