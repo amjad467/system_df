@@ -265,34 +265,32 @@
                 </div>
             @endif
 
-            <!-- Legal Officer Signature Block (لای چەپ بەبێ یاساناس پێش ڕێکخەر) -->
+            <!-- Legal Officer Signature Block (لای چەپ - تەنها ڕێکخەر و بەروار) -->
             <div class="pt-8 pb-3 px-2 flex items-end justify-end">
-                <div class="text-center font-black space-y-1 min-w-[230px]">
+                <div class="text-center font-black space-y-2 min-w-[230px]">
                     <p class="text-base font-extrabold text-gray-800">ڕێکخەر:</p>
-                    <p class="text-lg font-black text-black">{{ $legalOfficerName }}</p>
-                    <p class="text-xs font-bold text-gray-600">هۆبەی یاسایی بەڕێوەبەرایەتی گومرگ</p>
-                    <p class="pt-1">
-                        <span dir="ltr" class="inline-block font-mono text-sm font-bold">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
+                    <p class="pt-3">
+                        <span dir="ltr" class="inline-block font-mono text-base font-extrabold text-black">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
                     </p>
-                </div>
-            </div>
-
-            <!-- Lower Barcode Section (لە خوارەوە نزیک فوتر) -->
-            <div class="mt-auto pt-12 pb-1 text-center space-y-1">
-                <svg id="pledgeBarcodeSvg" class="max-h-12 mx-auto"></svg>
-                <div class="font-mono text-xs font-bold text-center tracking-widest">
-                    * {{ $transaction->barcode }} *
                 </div>
             </div>
         </div>
 
-        <!-- Footer Address & Date -->
-        <div class="pt-3 border-t-2 border-black flex items-center justify-between text-xs font-bold text-gray-800 relative z-10">
-            <div class="border border-gray-400 px-3 py-0.5 text-center font-mono text-[11px]">
-                {{ date('Y-m-d') }}
+        <!-- Footer: Barcode + Address & Date -->
+        <div class="relative z-10 mt-auto space-y-2">
+            <div class="pb-1 text-center space-y-0.5">
+                <svg id="pledgeBarcodeSvg" class="max-h-11 mx-auto"></svg>
+                <div class="font-mono text-xs font-bold text-center tracking-widest">
+                    * {{ $transaction->barcode }} *
+                </div>
             </div>
-            <div>
-                حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری
+            <div class="pt-2.5 border-t-2 border-black flex items-center justify-between text-xs font-bold text-gray-800">
+                <div class="border border-gray-400 px-3 py-0.5 text-center font-mono text-[11px]">
+                    {{ date('Y-m-d') }}
+                </div>
+                <div>
+                    حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری
+                </div>
             </div>
         </div>
 
