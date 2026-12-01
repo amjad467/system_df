@@ -305,7 +305,6 @@
                 ئاساییەکان ({{ $normalExpiredCount ?? 0 }})
             </a>
         </div>
-        </div>
 
         <!-- Batch Dispatch Actions -->
         <div class="flex items-center gap-2 flex-wrap">
