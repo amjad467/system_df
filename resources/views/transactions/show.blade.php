@@ -538,202 +538,223 @@
     @endif
 
     <!-- ========================================================================= -->
-    <!-- 2. EXECUTIVE CUSTOMS DOSSIER (ناسنامەی فەرمی و دەستەڵاتداری مامەڵە)           -->
+    <!-- 2. EXECUTIVE CUSTOMS DOSSIER (ناسنامەی فەرمی و ڕێکخراوی مامەڵە)            -->
     <!-- ========================================================================= -->
-    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl shadow-xl overflow-hidden relative backdrop-blur-xl">
-        
+    <div class="bg-slate-900/95 border border-slate-700/70 rounded-2xl shadow-2xl overflow-hidden relative backdrop-blur-xl">
+
         <!-- A. LUXURY ACCENT TOP BAR -->
-        <div class="h-1 w-full bg-gradient-to-r {{ $typeTheme['accentGradient'] ?? 'from-indigo-500 via-sky-400 to-indigo-600' }}"></div>
+        <div class="h-1.5 w-full bg-gradient-to-r {{ $typeTheme['accentGradient'] ?? 'from-indigo-500 via-sky-400 to-indigo-600' }}"></div>
 
-        <!-- B. CARD HEADER: STATUS & TRANSACTION METADATA STRIP -->
-        <div class="px-4 py-2 sm:px-5 bg-slate-950/70 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- B. EXECUTIVE HEADER STRIP: TYPE, STAGE & METADATA -->
+        <div class="px-4 py-3 sm:px-5 bg-slate-950/80 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
             <!-- Right: Transaction Type & Current Stage -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <!-- Transaction Type Pill (Large & Clear) -->
-                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black border-2 shadow-md {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40' }}">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-black border {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40' }} shadow-sm">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-400' }} text-sm"></i>
-                    <span>جۆری مامەڵە: {{ $typeName }}</span>
-                    <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-black/30">#{{ $transaction->transaction_type_id }}</span>
-                </span>
+                    <span>{{ $typeName }}</span>
+                    <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-black/30 opacity-90">#{{ $transaction->transaction_type_id }}</span>
+                </div>
 
-                <!-- Workflow Stage Pill -->
                 @if($transaction->is_returned)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-lg animate-pulse">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-xl animate-pulse">
                         <i class="fa-solid fa-triangle-exclamation text-xs"></i>
                         <span>گەڕێنراوەتەوە (Returned)</span>
                     </span>
                 @elseif($transaction->is_cancelled)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-lg">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-xl">
                         <i class="fa-solid fa-ban text-xs"></i>
                         <span>مامەڵەی پووچەڵکراوە</span>
                     </span>
                 @elseif($transaction->is_submitted)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold rounded-lg">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-bold rounded-xl">
                         <i class="fa-solid fa-circle-check text-xs"></i>
                         <span>تەواوکراو و ئەرشیفکراو</span>
                     </span>
                 @else
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-bold rounded-lg shadow-sm">
+                    <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-sky-500/10 text-sky-300 border border-sky-500/30 text-xs font-bold rounded-xl">
                         <span class="relative flex h-2 w-2">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
                         </span>
-                        <span>قۆناغی ئێستا: {{ $transaction->getCurrentStageName() }}</span>
+                        <span>{{ $transaction->getCurrentStageName() }}</span>
                     </span>
                 @endif
             </div>
 
-            <!-- Left: Quick Barcode & Date Metadata -->
-            <div class="flex items-center gap-2 text-xs">
+            <!-- Left: Parent Link, Date & Barcode -->
+            <div class="flex items-center gap-2 flex-wrap text-xs">
                 @if($transaction->parentTransaction)
                     <a href="{{ route('transactions.show', $transaction->parentTransaction->id) }}" 
-                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold transition text-[11px]">
+                       class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold transition text-[11px]">
                         <i class="fa-solid fa-link text-[10px]"></i>
                         <span>بنەڕەتی:</span>
                         <span class="font-mono text-white underline">{{ $transaction->parentTransaction->barcode }}</span>
                     </a>
                 @endif
 
-                <div class="flex items-center gap-2 text-slate-400 font-mono text-[11px] bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
-                    <i class="fa-regular fa-calendar text-slate-500"></i>
-                    <span>{{ $transaction->transaction_date ? $transaction->transaction_date->format('Y-m-d') : ($transaction->created_at ? $transaction->created_at->format('Y-m-d') : '-') }}</span>
-                    <span class="text-slate-600">•</span>
-                    <i class="fa-solid fa-barcode text-slate-500"></i>
-                    <span class="text-sky-400 font-bold select-all">{{ $transaction->barcode }}</span>
+                <div class="inline-flex items-center divide-x divide-x-reverse divide-slate-700/80 bg-slate-900/90 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 text-slate-300 font-mono text-[11px]">
+                        <i class="fa-regular fa-calendar text-slate-400 text-[10px]"></i>
+                        <span>{{ $transaction->transaction_date ? $transaction->transaction_date->format('Y-m-d') : ($transaction->created_at ? $transaction->created_at->format('Y-m-d') : '-') }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 bg-sky-950/30 text-sky-400 font-mono font-bold text-[11px]">
+                        <i class="fa-solid fa-barcode text-sky-500/80 text-[10px]"></i>
+                        <span class="select-all">{{ $transaction->barcode }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- C. CARD MAIN CONTENT: 3 BALANCED COMPACT PANELS -->
-        <div class="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch relative">
-            
-            <!-- Ambient subtle background lighting -->
+        <!-- C. MAIN CONTENT: 3 STRUCTURED EXECUTIVE PANELS -->
+        <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch relative">
+
+            <!-- Subtle Ambient Glow -->
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- PANEL 1: CITIZEN DOSSIER (5 Cols) -->
-            <div class="lg:col-span-5 flex flex-col justify-between p-3 sm:p-3.5 rounded-xl bg-slate-950/50 border border-slate-800/70 shadow-sm space-y-2">
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-bold text-sky-400/90 flex items-center gap-1.5 uppercase tracking-wider">
-                            <i class="fa-solid fa-id-card text-xs"></i>
-                            <span>خاوەن مامەڵە / هاووڵاتی</span>
+            <div class="lg:col-span-5 flex flex-col justify-between rounded-xl bg-slate-950/60 border border-slate-800/90 overflow-hidden shadow-sm">
+                <!-- Panel Title & Name Header -->
+                <div class="p-4 pb-3 border-b border-slate-800/70 bg-gradient-to-l from-slate-900/70 to-transparent">
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-sky-400 mb-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center">
+                            <i class="fa-solid fa-user-tie text-[11px]"></i>
                         </span>
+                        <span>خاوەن مامەڵە / هاووڵاتی</span>
                     </div>
 
-                    <!-- Citizen Name -->
-                    <h1 class="text-lg sm:text-xl font-black text-white tracking-wide leading-tight">
+                    <h1 class="text-lg sm:text-xl font-black text-white leading-snug">
                         {{ $transaction->visitor_name }}
                     </h1>
-                    
-                    <!-- English Name -->
+
                     @if($transaction->visitor_name_eng)
-                        <div class="text-[11px] font-semibold text-slate-400 tracking-wider uppercase mt-0.5 flex items-center gap-1.5" dir="ltr">
-                            <span class="text-[10px] text-slate-500 font-mono">ENG:</span>
+                        <div class="text-[11px] font-semibold text-slate-400 tracking-wider uppercase mt-1 flex items-center gap-1.5" dir="ltr">
+                            <span class="text-[10px] text-slate-500 font-mono bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">ENG</span>
                             <span>{{ $transaction->visitor_name_eng }}</span>
                         </div>
                     @endif
                 </div>
 
-                <!-- Citizen Metadata Chips (Phone & Directorate) -->
-                <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                        @if($transaction->phone_number)
-                            <a href="tel:{{ $transaction->phone_number }}" 
-                               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold transition shadow-sm" dir="ltr" title="ژمارەی مۆبایل">
-                                <i class="fa-solid fa-phone text-[10px] text-emerald-400"></i>
-                                <span>{{ $transaction->phone_number }}</span>
-                            </a>
-                        @endif
-
-                        @if($transaction->trafficDirectorate)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 border border-slate-800 text-xs font-medium" title="بەڕێوەبەرایەتی هاتوچۆ">
-                                <i class="fa-solid fa-building-columns text-[10px] text-slate-400"></i>
-                                <span>{{ $transaction->trafficDirectorate->name_kurdish }}</span>
+                <!-- Structured Key-Value Info Rows -->
+                <div class="p-3.5 space-y-2 text-xs">
+                    @if($transaction->phone_number)
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800/70">
+                            <span class="text-slate-400 flex items-center gap-1.5 text-[11px]">
+                                <i class="fa-solid fa-phone text-emerald-400 text-[10px]"></i>
+                                <span>ژمارەی مۆبایل</span>
                             </span>
-                        @endif
-                    </div>
+                            <a href="tel:{{ $transaction->phone_number }}" class="font-mono font-bold text-emerald-300 hover:text-emerald-200 transition" dir="ltr">
+                                {{ $transaction->phone_number }}
+                            </a>
+                        </div>
+                    @endif
+
+                    @if($transaction->trafficDirectorate)
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800/70">
+                            <span class="text-slate-400 flex items-center gap-1.5 text-[11px] shrink-0">
+                                <i class="fa-solid fa-building-columns text-sky-400 text-[10px]"></i>
+                                <span>هاتوچۆ</span>
+                            </span>
+                            <span class="font-bold text-slate-200 text-left truncate">
+                                {{ $transaction->trafficDirectorate->name_kurdish }}
+                            </span>
+                        </div>
+                    @endif
 
                     @if($transaction->second_driver_name)
-                        <div class="flex items-center gap-1.5 text-xs bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300">
-                            <i class="fa-solid fa-user-group text-slate-400 text-xs"></i>
-                            <span class="text-slate-400 text-[11px]">شۆفێری دووەم:</span>
-                            <span class="font-bold text-slate-200">{{ $transaction->second_driver_name }}</span>
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800/70">
+                            <span class="text-slate-400 flex items-center gap-1.5 text-[11px] shrink-0">
+                                <i class="fa-solid fa-user-group text-indigo-400 text-[10px]"></i>
+                                <span>شۆفێری دووەم</span>
+                            </span>
+                            <span class="font-bold text-slate-200 text-left truncate">
+                                {{ $transaction->second_driver_name }}
+                            </span>
                         </div>
                     @endif
                 </div>
             </div>
 
             <!-- PANEL 2: VEHICLE IDENTITY SHOWCASE (4 Cols) -->
-            <div class="lg:col-span-4 flex flex-col items-center justify-between text-center p-3 sm:p-3.5 rounded-xl bg-slate-950/50 border border-slate-800/70 shadow-sm space-y-2">
-                <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1.5 self-start">
-                    <i class="fa-solid fa-car text-xs text-slate-400"></i>
-                    <span>ناسنامەی ئۆتۆمبێل</span>
-                </span>
-
-                <!-- Kurdistan License Plate in Perfectly Proportioned Medium Size -->
-                <div class="py-0.5 transform transition hover:scale-105 duration-200 drop-shadow-md">
-                    <x-vehicle-plate :plate="$transaction->plate_number" :type="$transaction->plateType" size="md" />
+            <div class="lg:col-span-4 flex flex-col justify-between rounded-xl bg-slate-950/60 border border-slate-800/90 p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold text-indigo-400 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center">
+                            <i class="fa-solid fa-car text-[11px]"></i>
+                        </span>
+                        <span>ناسنامەی ئۆتۆمبێل</span>
+                    </span>
                 </div>
 
-                <!-- Vehicle Model & Color Details -->
-                <div class="w-full space-y-1">
-                    <div class="text-xs sm:text-sm font-black text-white flex items-center justify-center gap-1.5 flex-wrap">
-                        <span>{{ $transaction->carMake->name_kurdish ?? '-' }}</span>
+                <!-- License Plate Showcase -->
+                <div class="my-auto py-3 px-2 rounded-xl bg-slate-900/50 border border-slate-800/60 flex items-center justify-center">
+                    <div class="transform transition hover:scale-105 duration-200 drop-shadow-md">
+                        <x-vehicle-plate :plate="$transaction->plate_number" :type="$transaction->plateType" size="md" />
+                    </div>
+                </div>
+
+                <!-- Vehicle Make, Model Year, Color & VIN -->
+                <div class="mt-3 pt-3 border-t border-slate-800/70 space-y-2 text-center">
+                    <div class="text-sm font-black text-white">
+                        {{ $transaction->carMake->name_kurdish ?? '-' }}
+                    </div>
+
+                    <div class="flex items-center justify-center gap-1.5 flex-wrap">
                         @if($transaction->model_year)
-                            <span class="font-mono text-slate-300 text-xs px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
-                                {{ $transaction->model_year }}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300 font-bold">
+                                <span class="text-slate-500">مۆدێل:</span>
+                                <span class="font-mono text-white">{{ $transaction->model_year }}</span>
                             </span>
                         @endif
+
                         @if($transaction->carColor)
-                            <span class="text-xs text-sky-400 font-bold px-2 py-0.5 rounded bg-sky-950/40 border border-sky-800/40">
-                                {{ $transaction->carColor->name_kurdish }}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-sky-950/40 border border-sky-800/40 text-[11px] text-sky-300 font-bold">
+                                <span class="text-sky-500/80">ڕەنگ:</span>
+                                <span>{{ $transaction->carColor->name_kurdish }}</span>
                             </span>
                         @endif
                     </div>
 
-                    <!-- VIN Number Badge -->
                     @if($transaction->chassis_number && $transaction->chassis_number !== '-')
-                        <div class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-900 px-2.5 py-0.5 rounded-lg border border-slate-800 text-slate-300" dir="ltr" title="ژمارەی شاسی (VIN)">
-                            <span class="text-slate-500 text-[10px] font-bold">VIN:</span>
+                        <div class="inline-flex items-center justify-center gap-1.5 text-[11px] font-mono bg-slate-900/90 px-3 py-1 rounded-lg border border-slate-800 text-slate-300 w-full" dir="ltr" title="ژمارەی شاسی (VIN)">
+                            <span class="text-slate-500 font-bold">VIN:</span>
                             <span class="text-sky-300 font-bold uppercase tracking-wider select-all">{{ $transaction->chassis_number }}</span>
                         </div>
                     @endif
                 </div>
             </div>
 
-            <!-- PANEL 3: FINANCIALS & DOSSIER STATUS (3 Cols - Compact & Unified) -->
-            <div class="lg:col-span-3 flex flex-col justify-between p-3 sm:p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 shadow-sm space-y-2">
-                
-                <!-- Amount & Payment Status -->
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">کۆی بڕی رسومات:</span>
+            <!-- PANEL 3: FINANCIALS & OFFICIAL NUMBERS (3 Cols) -->
+            <div class="lg:col-span-3 flex flex-col justify-between rounded-xl bg-slate-950/60 border border-slate-800/90 overflow-hidden shadow-sm">
+                <!-- Financial Highlight Box -->
+                <div class="p-3.5 bg-gradient-to-b from-emerald-950/30 to-transparent border-b border-slate-800/80">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[11px] font-bold text-slate-400">کۆی بڕی رسومات</span>
                         @if($transaction->is_paid)
-                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-md border border-emerald-500/30">
                                 <i class="fa-solid fa-check text-[9px]"></i> وەرگیراوە
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/30">
                                 <i class="fa-regular fa-clock text-[9px]"></i> نەدراوە
                             </span>
                         @endif
                     </div>
 
-                    <div class="flex items-baseline justify-between py-0.5">
-                        <span class="text-xl sm:text-2xl font-black font-mono text-emerald-400">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-2xl font-black font-mono text-emerald-400 tracking-tight">
                             {{ number_format($transaction->total_pay) }}
                         </span>
                         <span class="text-xs font-bold text-slate-400">دینار</span>
                     </div>
                 </div>
 
-                <!-- Structured Details: Receipt, Booklet, Boxfile -->
-                <div class="space-y-1.5 pt-2 border-t border-slate-800/80 text-xs">
+                <!-- Structured Official References -->
+                <div class="p-3.5 space-y-2 text-xs">
                     <!-- وەسڵی 37/أ -->
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] text-slate-400">وەسڵی ۳۷/أ:</span>
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800/70">
+                        <span class="text-[11px] text-slate-400">وەسڵی ۳۷/أ</span>
                         @if($transaction->receipt_37a_number)
-                            <span class="font-mono font-black text-white bg-emerald-950 px-2 py-0.5 rounded border border-emerald-600 text-[11px]">
+                            <span class="font-mono font-black text-white bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-600/60 text-[11px]">
                                 {{ $transaction->receipt_37a_number }}
                             </span>
                         @else
@@ -742,53 +763,52 @@
                     </div>
 
                     <!-- دەفتەری گەشتیاری -->
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-400 text-[11px] flex items-center gap-1">
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800/70">
+                        <span class="text-slate-400 text-[11px] flex items-center gap-1.5">
                             <i class="fa-solid fa-passport text-indigo-400 text-[10px]"></i>
-                            <span>دەفتەری گەشتیاری:</span>
+                            <span>دەفتەر</span>
                         </span>
                         @if($transaction->booklet_number)
                             <span class="font-mono font-black text-indigo-300 bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-700/60 text-[11px]">
                                 {{ $transaction->booklet_number }}
                             </span>
                         @else
-                            <span class="text-slate-500 text-[11px]">چاوەڕوانە</span>
+                            <span class="text-slate-400 text-[11px] font-semibold">چاوەڕوانە</span>
                         @endif
                     </div>
 
                     <!-- شوێنی بۆکس -->
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/50">
-                        <span class="text-slate-400 text-[11px] flex items-center gap-1">
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800/70">
+                        <span class="text-slate-400 text-[11px] flex items-center gap-1.5">
                             <i class="fa-solid fa-box-archive text-amber-400 text-[10px]"></i>
-                            <span>شوێنی بۆکس:</span>
+                            <span>شوێنی بۆکس</span>
                         </span>
-                        <div class="font-mono text-[11px]">
+                        <div class="text-[11px]">
                             @if($transaction->NO_boxfile)
-                                <span class="font-bold text-sky-400">ب: {{ $transaction->NO_boxfile }}</span>
+                                <span class="font-mono font-bold text-sky-400">ب: {{ $transaction->NO_boxfile }}</span>
                             @endif
                             @if($transaction->NO_boxfile_puchal)
-                                <span class="font-bold text-rose-400 mr-1">(پ: {{ $transaction->NO_boxfile_puchal }})</span>
+                                <span class="font-mono font-bold text-rose-400 mr-1">(پ: {{ $transaction->NO_boxfile_puchal }})</span>
                             @endif
                             @if(!$transaction->NO_boxfile && !$transaction->NO_boxfile_puchal)
-                                <span class="text-slate-500 text-[11px]">تۆمار نەکراوە</span>
+                                <span class="text-slate-400 font-semibold">تۆمار نەکراوە</span>
                             @endif
                         </div>
                     </div>
                 </div>
-
             </div>
 
         </div>
 
         <!-- D. RELATED TRANSACTIONS TRAY (IF ANY) -->
         @if($transaction->relatedTransactions->count() > 0)
-            <div class="px-4 py-2 bg-slate-950/70 border-t border-slate-800/80 flex items-center flex-wrap gap-2 text-xs">
+            <div class="px-4 py-2.5 sm:px-5 bg-slate-950/80 border-t border-slate-800/90 flex items-center flex-wrap gap-2 text-xs">
                 <span class="text-[11px] font-bold text-sky-400 flex items-center gap-1.5 shrink-0">
                     <i class="fa-solid fa-network-wired text-[10px]"></i>
                     <span>مامەڵە پەیوەندیدارەکان:</span>
                 </span>
                 @foreach($transaction->relatedTransactions as $rel)
-                    <a href="{{ route('transactions.show', $rel->id) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/50 rounded-lg text-sky-300 hover:text-white transition shadow-sm text-xs">
+                    <a href="{{ route('transactions.show', $rel->id) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-500/50 rounded-lg text-sky-300 hover:text-white transition shadow-sm text-[11px]">
                         <span class="font-mono font-black">{{ $rel->barcode }}</span>
                         <span class="text-slate-300">({{ $rel->transactionType->name_kurdish ?? 'مامەڵە' }})</span>
                         <i class="fa-solid fa-arrow-left text-[9px] text-slate-400"></i>
