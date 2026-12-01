@@ -81,6 +81,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/transactions/{transaction}/complete-booklet', [TransactionController::class, 'completeBooklet'])->name('transactions.complete_booklet');
     Route::post('/transactions/{transaction}/submit', [TransactionController::class, 'submitArchive'])->name('transactions.submit');
     Route::post('/transactions/{transaction}/cancel', [TransactionController::class, 'cancel'])->name('transactions.cancel');
+Route::post('/transactions/{transaction}/correct-official-numbers', [TransactionController::class, 'correctOfficialNumbers'])->name('transactions.correct_official_numbers');
 
     Route::post('/transactions/{transaction}/return', [TransactionController::class, 'returnTransaction'])->name('transactions.return');
     Route::post('/transactions/{transaction}/revert-inspection', [TransactionController::class, 'revertInspection'])->name('transactions.revert_inspection');

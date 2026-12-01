@@ -3073,9 +3073,159 @@ class TransactionController extends Controller
         return redirect()->route('transactions.show', $transaction->id)->with('success', $msg);
     }
 
+    public function correctOfficialNumbers(Request $request, Transaction $transaction)
+    {
+        if (!auth()->check() || !auth()->user()->isAdmin()) {
+            return redirect()->back()->with('error', 'تەنها ئەدمین دەسەڵاتی ڕاستکردنەوەی ژمارەی فەرمی وەسڵ و دەفتەری هەیە.');
+        }
+
+        $request->validate([
+            'correction_reason' => 'required|string|min:3|max:500',
+            'new_receipt_37a_number' => 'nullable|string|max:100',
+            'new_pledge_receipt_37a_number' => 'nullable|string|max:100',
+            'new_booklet_number' => 'nullable|string|max:100',
+            'block_old_receipt' => 'nullable|boolean',
+        ]);
+
+        // Normalize to booklet if accessed from a companion pledge
+        $mainTx = $transaction;
+        if ((int)$transaction->transaction_type_id === 6 && $transaction->parent_transaction_id) {
+            $parent = $transaction->parentTransaction;
+            if ($parent) {
+                $mainTx = $parent;
+            }
+        }
+
+        $linkedPledge = $mainTx->getLinkedCompanions()->where('is_guarantor_pledge', false)->first();
+        $guarantorPledge = $mainTx->getLinkedGuarantorPledge();
+
+        $reason = trim($request->correction_reason);
+        $blockOld = $request->boolean('block_old_receipt');
+        $newReceipt = $request->filled('new_receipt_37a_number') ? trim($request->new_receipt_37a_number) : null;
+        $newPledgeReceipt = $request->filled('new_pledge_receipt_37a_number') ? trim($request->new_pledge_receipt_37a_number) : null;
+        $newBooklet = $request->filled('new_booklet_number') ? trim($request->new_booklet_number) : null;
+
+        if ($newReceipt === null && $newPledgeReceipt === null && $newBooklet === null) {
+            return redirect()->back()->with('error', 'هیچ ژمارەیەکی نوێ دیاری نەکراوە بۆ ڕاستکردنەوە.');
+        }
+
+        $changes = [];
+
+        try {
+            DB::transaction(function () use ($mainTx, $linkedPledge, $guarantorPledge, $reason, $blockOld, $newReceipt, $newPledgeReceipt, $newBooklet, &$changes) {
+                // 1. Correct Main 37/A Receipt Number
+                if ($newReceipt !== null && $newReceipt !== (string)$mainTx->receipt_37a_number) {
+                    $blocked = BlockedReceiptNumber::where('receipt_number', $newReceipt)->first();
+                    if ($blocked) {
+                        throw new \RuntimeException("ژمارەی وەسڵی ({$newReceipt}) پووچەڵکراوە و ڕێگەپێدراو نییە بەکاربهێنرێتەوە.");
+                    }
+                    $allowedIds = array_filter([$mainTx->id, $linkedPledge?->id, $guarantorPledge?->id]);
+                    $existing = Transaction::where('receipt_37a_number', $newReceipt)
+                        ->whereNotIn('id', $allowedIds)
+                        ->first();
+                    if ($existing) {
+                        throw new \RuntimeException("ژمارەی وەسڵی ({$newReceipt}) پێشتر بۆ مامەڵەی ({$existing->visitor_name} - {$existing->barcode}) تۆمارکراوە.");
+                    }
+
+                    $oldReceipt = $mainTx->receipt_37a_number;
+                    if ($blockOld && !empty($oldReceipt)) {
+                        BlockedReceiptNumber::firstOrCreate(
+                            ['receipt_number' => $oldReceipt],
+                            [
+                                'cancellation_reason' => "ڕاستکردنەوەی ژمارەی وەسڵ (گۆڕدرا بۆ {$newReceipt}): {$reason}",
+                                'blocked_by' => auth()->user()?->name ?? 'ئەدمین',
+                                'transaction_id' => $mainTx->id,
+                            ]
+                        );
+                    }
+
+                    $mainTx->update([
+                        'receipt_37a_number' => $newReceipt,
+                        'is_paid' => true,
+                        'paid_at' => $mainTx->paid_at ?? now(),
+                        'paid_by' => $mainTx->paid_by ?? (auth()->user()?->name ?? 'ئەدمین'),
+                    ]);
+                    $changes[] = "وەسڵی سەرەکی: (" . ($oldReceipt ?: 'بەتاڵ') . " -> {$newReceipt})";
+                }
+
+                // 2. Correct Combined Pledges 37/A Receipt Number
+                $pledges = collect([$linkedPledge, $guarantorPledge])->filter();
+                if ($newPledgeReceipt !== null && $pledges->isNotEmpty()) {
+                    $oldPledgeReceipt = $pledges->first()->receipt_37a_number;
+                    if ($newPledgeReceipt !== (string)$oldPledgeReceipt) {
+                        $blockedP = BlockedReceiptNumber::where('receipt_number', $newPledgeReceipt)->first();
+                        if ($blockedP) {
+                            throw new \RuntimeException("ژمارەی وەسڵی بەڵێننامە ({$newPledgeReceipt}) پووچەڵکراوە و بەکارنایەتەوە.");
+                        }
+                        $allowedIds = array_filter([$mainTx->id, $linkedPledge?->id, $guarantorPledge?->id]);
+                        $existingP = Transaction::where('receipt_37a_number', $newPledgeReceipt)
+                            ->whereNotIn('id', $allowedIds)
+                            ->first();
+                        if ($existingP) {
+                            throw new \RuntimeException("ژمارەی وەسڵی ({$newPledgeReceipt}) پێشتر بۆ مامەڵەی ({$existingP->visitor_name} - {$existingP->barcode}) تۆمارکراوە.");
+                        }
+
+                        if ($blockOld && !empty($oldPledgeReceipt)) {
+                            BlockedReceiptNumber::firstOrCreate(
+                                ['receipt_number' => $oldPledgeReceipt],
+                                [
+                                    'cancellation_reason' => "ڕاستکردنەوەی ژمارەی وەسڵی بەڵێننامە (گۆڕدرا بۆ {$newPledgeReceipt}): {$reason}",
+                                    'blocked_by' => auth()->user()?->name ?? 'ئەدمین',
+                                    'transaction_id' => $pledges->first()->id,
+                                ]
+                            );
+                        }
+
+                        foreach ($pledges as $pTx) {
+                            $pTx->update([
+                                'receipt_37a_number' => $newPledgeReceipt,
+                                'is_paid' => true,
+                                'paid_at' => $pTx->paid_at ?? now(),
+                                'paid_by' => $pTx->paid_by ?? (auth()->user()?->name ?? 'ئەدمین'),
+                            ]);
+                        }
+                        $changes[] = "وەسڵی بەڵێننامەکان: (" . ($oldPledgeReceipt ?: 'بەتاڵ') . " -> {$newPledgeReceipt})";
+                    }
+                }
+
+                // 3. Correct Booklet Number
+                if ($newBooklet !== null && $newBooklet !== (string)$mainTx->booklet_number) {
+                    $existingBooklet = Transaction::where('booklet_number', $newBooklet)
+                        ->where('id', '!=', $mainTx->id)
+                        ->first();
+                    if ($existingBooklet) {
+                        throw new \RuntimeException("ژمارەی دەفتەر ({$newBooklet}) پێشتر بۆ مامەڵەی ({$existingBooklet->visitor_name} - {$existingBooklet->barcode}) تۆمارکراوە.");
+                    }
+
+                    $oldBooklet = $mainTx->booklet_number;
+                    $mainTx->update([
+                        'booklet_number' => $newBooklet,
+                        'is_booklet_completed' => true,
+                        'booklet_completed_at' => $mainTx->booklet_completed_at ?? now(),
+                        'booklet_completed_by' => $mainTx->booklet_completed_by ?? (auth()->user()?->name ?? 'ئەدمین'),
+                    ]);
+                    $changes[] = "ژمارەی دەفتەر: (" . ($oldBooklet ?: 'بەتاڵ') . " -> {$newBooklet})";
+                }
+
+                if (!empty($changes)) {
+                    $summary = implode(' | ', $changes) . " | هۆکار: {$reason}" . ($blockOld ? ' [ژمارە کۆنەکە پووچەڵکرا]' : '');
+                    AuditLogger::log('ڕاستکردنەوەی ژمارەی فەرمی وەسڵ/دەفتەر (ئەدمین)', Transaction::class, $mainTx->id, $summary);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        if (empty($changes)) {
+            return redirect()->back()->with('info', 'هیچ گۆڕانکارییەک ئەنجام نەدرا چونکە ژمارەکان هەمان ژمارەی پێشوو بوون.');
+        }
+
+        return redirect()->back()->with('success', 'ڕاستکردنەوەی ژمارە فەرمییەکان بە سەرکەوتوویی ئەنجامدرا و لە تۆماری چاودێریدا پاشەکەوتکرا: ' . implode(' | ', $changes));
+    }
+
     public function cancel(Request $request, Transaction $transaction)
     {
-        if (!auth()->check() || !auth()->user()->hasPermission('transactions.cancel')) {
+        if (!auth()->check() || (!auth()->user()->isAdmin() && !auth()->user()->hasPermission('transactions.cancel'))) {
             return redirect()->back()->with('error', 'دەسەڵاتی پووچەڵکردنەوەی مامەڵەت نییە بەپێی پێرمشنەکان.');
         }
 
@@ -3084,35 +3234,70 @@ class TransactionController extends Controller
             'no_nusraw_puchal' => 'nullable|string',
         ]);
 
-        if ($transaction->receipt_37a_number) {
-            BlockedReceiptNumber::firstOrCreate(
-                ['receipt_number' => $transaction->receipt_37a_number],
-                [
-                    'cancellation_reason' => $request->cancellation_reason,
-                    'blocked_by' => auth()->user()?->name ?? 'ئەدمین',
-                    'transaction_id' => $transaction->id,
-                ]
-            );
-        }
-
         // Ensure is_cancelled column exists on transactions table prior to update
         if (!\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'is_cancelled')) {
             try {
                 \Illuminate\Support\Facades\DB::statement('ALTER TABLE transactions ADD COLUMN is_cancelled INTEGER NOT NULL DEFAULT 0');
             } catch (\Throwable $e) {}
         }
-        $transaction->update([
-            'is_cancelled' => true,
-            'cancellation_code' => 'CNCL-' . strtoupper(Str::random(6)),
-            'cancellation_reason' => $request->cancellation_reason,
-            'no_nusraw_puchal' => $request->no_nusraw_puchal,
-            'cancelled_by' => auth()->user()?->name ?? 'بەکار‌هێنەر',
-            'cancelled_at' => now(),
-        ]);
 
-        AuditLogger::log('پووچەڵکردنەوەی مامەڵە', Transaction::class, $transaction->id, "هۆکار: {$request->cancellation_reason}");
+        $cancelAllLinked = $request->boolean('cancel_all_linked', true);
 
-        return redirect()->back()->with('success', 'مامەڵەکە بە سەرکەوتوویی پووچەڵکرایەوە.');
+        // Collect target transaction + all companion pledges (citizen + guarantor) when cancelling booklet
+        $rootTx = $transaction;
+        if ($cancelAllLinked && (int)$transaction->transaction_type_id === 6 && $transaction->parent_transaction_id) {
+            $parent = $transaction->parentTransaction;
+            if ($parent) {
+                $rootTx = $parent;
+            }
+        }
+
+        $targets = collect([$rootTx]);
+        if ($cancelAllLinked) {
+            $companions = $rootTx->getLinkedCompanions();
+            foreach ($companions as $comp) {
+                $targets->push($comp);
+            }
+        }
+        $targets = $targets->unique('id');
+
+        $cancelledBarcodes = [];
+        $blockedReceipts = [];
+        $batchCode = 'CNCL-' . strtoupper(Str::random(6));
+
+        DB::transaction(function () use ($targets, $request, $batchCode, &$cancelledBarcodes, &$blockedReceipts) {
+            foreach ($targets as $tx) {
+                if ($tx->receipt_37a_number) {
+                    BlockedReceiptNumber::firstOrCreate(
+                        ['receipt_number' => $tx->receipt_37a_number],
+                        [
+                            'cancellation_reason' => $request->cancellation_reason,
+                            'blocked_by' => auth()->user()?->name ?? 'ئەدمین',
+                            'transaction_id' => $tx->id,
+                        ]
+                    );
+                    $blockedReceipts[] = $tx->receipt_37a_number;
+                }
+
+                $tx->update([
+                    'is_cancelled' => true,
+                    'cancellation_code' => $batchCode,
+                    'cancellation_reason' => $request->cancellation_reason,
+                    'no_nusraw_puchal' => $request->no_nusraw_puchal,
+                    'cancelled_by' => auth()->user()?->name ?? 'بەکارهێنەر',
+                    'cancelled_at' => now(),
+                ]);
+                $cancelledBarcodes[] = $tx->barcode;
+            }
+        });
+
+        $details = "کۆدی پووچەڵکردنەوە: {$batchCode} | مامەڵەکان: " . implode(', ', $cancelledBarcodes) . " | هۆکار: {$request->cancellation_reason}";
+        if (!empty($blockedReceipts)) {
+            $details .= " | وەسڵە بلۆککراوەکان: " . implode(', ', array_unique($blockedReceipts));
+        }
+        AuditLogger::log('پووچەڵکردنەوەی گشتگیری مامەڵە', Transaction::class, $rootTx->id, $details);
+
+        return redirect()->back()->with('success', 'مامەڵەکە و هەموو پاشکۆکانی بە سەرکەوتوویی پووچەڵکرانەوە و وەسڵەکان پارێزران.');
     }
 
     public function printReceipt(Request $request, Transaction $transaction)

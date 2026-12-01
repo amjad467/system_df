@@ -119,7 +119,8 @@
 <div class="max-w-5xl mx-auto space-y-6 pb-24" x-data="{ 
     showPayModal: false, 
     showBookletModal: false, 
-    showCancelModal: false, 
+    showCancelModal: false,
+    showCorrectNumbersModal: false, 
     showReturnModal: false, 
     returnStage: '{{ $transaction->is_inspected ? 'audit' : 'inspection' }}', 
     showRevertModal: false,
@@ -1575,11 +1576,18 @@
                     @endif
                 </div>
 
-                <!-- Cancel Transaction Button - Admin ONLY (خاڵی ۳) -->
+                <!-- Admin Official Controls: Number Correction & Cascade Cancel -->
                 @if(auth()->check() && auth()->user()->isAdmin())
-                    <button @click="showCancelModal = true" class="px-3 py-2 bg-rose-950/60 hover:bg-rose-900 border border-rose-600/40 text-rose-300 text-xs font-bold rounded-xl transition flex items-center">
-                        <i class="fa-solid fa-ban ml-1.5"></i> پووچەڵکردنەوەی مامەڵە (ئەدمین)
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if($transaction->is_paid || $transaction->is_booklet_completed || ($hasCompanion && $pledgeTx?->is_paid))
+                            <button type="button" @click="showCorrectNumbersModal = true" class="px-3 py-2 bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-amber-300 text-xs font-bold rounded-xl transition flex items-center" title="ڕاستکردنەوەی ژمارەی وەسڵی ٣٧/أ یان ژمارەی دەفتەر بە تۆماری هۆکار">
+                                <i class="fa-solid fa-pen-ruler ml-1.5"></i> ڕاستکردنەوەی ژمارەی وەسڵ / دەفتەر
+                            </button>
+                        @endif
+                        <button @click="showCancelModal = true" class="px-3 py-2 bg-rose-950/60 hover:bg-rose-900 border border-rose-600/40 text-rose-300 text-xs font-bold rounded-xl transition flex items-center">
+                            <i class="fa-solid fa-ban ml-1.5"></i> پووچەڵکردنەوەی مامەڵە (ئەدمین)
+                        </button>
+                    </div>
                 @endif
             </div>
         @endif
@@ -2535,6 +2543,15 @@
 
             <form action="{{ route('transactions.cancel', $transaction->id) }}" method="POST" class="space-y-4">
                 @csrf
+                @if($hasCompanion || $guarantorPledge)
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 cursor-pointer">
+                    <input type="checkbox" name="cancel_all_linked" value="1" checked class="mt-0.5 w-4 h-4 rounded border-rose-500 text-rose-600 focus:ring-rose-500 bg-slate-900">
+                    <span class="text-xs text-rose-200 font-bold leading-relaxed">
+                        پووچەڵکردنەوەی گشتگیر (دەفتەر + بەڵێننامەی هاووڵاتی{{ $guarantorPledge ? ' + بەڵێننامەی کەفیل' : '' }} پێکەوە)
+                        <span class="block text-[10px] text-rose-300/80 font-normal mt-0.5">هەر وەسڵێکی ٣٧/أ بڕدرابێت بە شێوەی ئۆتۆماتیکی بلۆک دەکرێت و لە کۆی داهاتی ڕاپۆرتی حسابی لادەبرێت.</span>
+                    </span>
+                </label>
+                @endif
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">ژمارەی نووسراوی پووچەڵکردنەوەی گومرگ</label>
                     <input type="text" name="no_nusraw_puchal" placeholder="ژمارەی نووسراوی فەرمی" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
@@ -2546,6 +2563,84 @@
                 <div class="flex justify-end space-x-2 space-x-reverse pt-2">
                     <button type="button" @click="showCancelModal = false" class="px-4 py-2 bg-slate-800 text-slate-400 hover:text-slate-200 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
                     <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-lg">تەئکید و پووچەڵکردنەوە</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Admin Correct Official Numbers (ڕاستکردنەوەی ژمارەی وەسڵ و دەفتەر) -->
+    <div x-show="showCorrectNumbersModal" x-cloak class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-right">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h3 class="text-base font-black text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-ruler"></i>
+                    <span>ڕاستکردنەوەی ژمارەی فەرمی وەسڵ / دەفتەر (ئەدمین)</span>
+                </h3>
+                <button type="button" @click="showCorrectNumbersModal = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
+                ئەم بەشە بۆ ڕاستکردنەوەی هەڵەی تایپی ژمارەی وەسڵی ٣٧/أ یان ژمارەی دەفتەرە دوای چاپکردن، تا گەڕانی نێوان دوو ژمارە لە ڕاپۆرتەکاندا ١٠٠٪ دروست بێت. هەموو گۆڕانکارییەک بە ناوی ئەدمین و هۆکارەوە تۆمار دەکرێت.
+            </div>
+
+            <form action="{{ route('transactions.correct_official_numbers', $hasCompanion ? $bookletTx->id : $transaction->id) }}" method="POST" class="space-y-3.5">
+                @csrf
+                @php
+                    $corrMainTx = $hasCompanion ? $bookletTx : $transaction;
+                    $corrPledgeReceipt = $pledgeTx?->receipt_37a_number ?? $guarantorPledge?->receipt_37a_number;
+                @endphp
+
+                <div>
+                    <label class="block text-xs font-bold text-sky-300 mb-1">
+                        ژمارەی وەسڵی ٣٧/أ ({{ $hasCompanion ? 'دەرهێنانی دەفتەر' : $typeName }})
+                        <span class="text-[10px] text-slate-400 font-mono mr-1">ئێستا: {{ $corrMainTx->receipt_37a_number ?? 'نەبڕدراوە' }}</span>
+                    </label>
+                    <input type="text" name="new_receipt_37a_number" value="{{ $corrMainTx->receipt_37a_number }}" dir="ltr"
+                           placeholder="ژمارەی ڕاستی وەسڵی ٣٧/أ"
+                           class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-white font-mono">
+                </div>
+
+                @if($hasCompanion || $guarantorPledge)
+                <div>
+                    <label class="block text-xs font-bold text-amber-300 mb-1">
+                        ژمارەی وەسڵی ٣٧/أ (بەڵێننامەکان پێکەوە)
+                        <span class="text-[10px] text-slate-400 font-mono mr-1">ئێستا: {{ $corrPledgeReceipt ?? 'نەبڕدراوە' }}</span>
+                    </label>
+                    <input type="text" name="new_pledge_receipt_37a_number" value="{{ $corrPledgeReceipt }}" dir="ltr"
+                           placeholder="ژمارەی ڕاستی وەسڵی بەڵێننامەکان"
+                           class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-amber-200 font-mono">
+                </div>
+                @endif
+
+                @if($requiresBooklet)
+                <div>
+                    <label class="block text-xs font-bold text-indigo-300 mb-1">
+                        ژمارەی دەفتەر (Booklet No.)
+                        <span class="text-[10px] text-slate-400 font-mono mr-1">ئێستا: {{ $corrMainTx->booklet_number ?? 'نەدراوە' }}</span>
+                    </label>
+                    <input type="text" name="new_booklet_number" value="{{ $corrMainTx->booklet_number }}" dir="ltr"
+                           placeholder="ژمارەی ڕاستی دەفتەر"
+                           class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm text-indigo-200 font-mono">
+                </div>
+                @endif
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+                    <input type="checkbox" name="block_old_receipt" value="1" class="mt-0.5 w-4 h-4 rounded border-slate-600 text-amber-500 focus:ring-amber-500 bg-slate-900">
+                    <span class="text-[11px] text-slate-300 font-bold leading-relaxed">
+                        ژمارە کۆنەکەی وەسڵ بخرێتە لیستی پووچەڵکراوەکان (Blocked)
+                        <span class="block text-[10px] text-slate-400 font-normal">تەنها کاتێک چێکی بکە کە وەسڵە کۆنەکە تێکچووبێت و وەسڵێکی نوێت بڕیبێت (بۆ هەڵەی تایپ پێویست ناکات).</span>
+                    </span>
+                </label>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-200 mb-1">هۆکاری ڕاستکردنەوە (بۆ تۆماری چاودێری) *</label>
+                    <textarea name="correction_reason" required rows="2" placeholder="بۆ نموونە: هەڵەی تایپ لە چاپدا، بە قەڵەم و مۆر لەسەر کاغەز ڕاستکراوەتەوە..."
+                              class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm text-slate-100"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="showCorrectNumbersModal = false" class="px-4 py-2 bg-slate-800 text-slate-300 hover:text-white text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-lg">پاشەکەوتکردن و تۆماری چاودێری</button>
                 </div>
             </form>
         </div>

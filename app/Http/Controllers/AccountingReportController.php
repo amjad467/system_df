@@ -343,7 +343,7 @@ class AccountingReportController extends Controller
 
         foreach ($transactions as $tx) {
             $isCancelled = $tx->is_cancelled || !empty($tx->cancelled_at);
-            if ($isCancelled && (float)$tx->total_pay == 0) {
+            if ($isCancelled) {
                 $cancelledCount++;
             } else {
                 $paidCount++;
