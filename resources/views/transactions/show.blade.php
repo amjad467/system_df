@@ -136,6 +136,7 @@
     linkedReceipt: '',
     guarantorReceipt: '',
     singleUnifiedReceipt: false,
+    showExtraDetails: {{ (!$transaction->is_inspected || ($transaction->is_audited && !$transaction->is_paid)) ? 'false' : 'true' }},
     hasLinked: {{ ($hasCompanion && !$pledgeTx->is_paid) ? 'true' : 'false' }},
     hasGuarantorPledge: {{ ($guarantorPledge && !$guarantorPledge->is_paid) ? 'true' : 'false' }},
     printChoice: '{{ session('payment_print_choice', 'both') }}',
@@ -1584,9 +1585,18 @@
         @endif
     </div>
 
-    <!-- Transaction Details Grid (Visible to all users) -->
-    <!-- Transaction Details Grid (Visible to all users & Auditor) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Academic Collapsible Toggle for Extra Details (شاراوە لە قۆناغی تەخمین و پارەدان، بە دوگمەی بینینی زانیاری زیاتر) -->
+    <div class="flex items-center justify-end">
+        <button type="button" @click="showExtraDetails = !showExtraDetails"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition shadow-sm"
+                :class="showExtraDetails ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700' : 'bg-sky-950/70 text-sky-300 border-sky-500/40 hover:bg-sky-900/70'">
+            <i class="fa-solid" :class="showExtraDetails ? 'fa-chevron-up' : 'fa-circle-info'"></i>
+            <span x-text="showExtraDetails ? 'شاردنەوەی زانیاری زیاتر' : 'بینینی زانیاری زیاتر (شۆفێر و نرخەکان)'"></span>
+        </button>
+    </div>
+
+    <!-- Transaction Details Grid (Collapsible in Inspection & Payment stages) -->
+    <div x-show="showExtraDetails" x-transition x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Vehicle & Drivers Card (Highlighted for Auditor) -->
         <div class="bg-slate-800/80 rounded-2xl p-6 shadow-xl space-y-4 transition {{ (auth()->user()->role === 'auditor' || $activeStep === 3) ? 'border-2 border-purple-500/80 ring-2 ring-purple-500/20' : 'border border-slate-700/80' }}">
             <h3 class="text-sm font-bold text-sky-400 border-b border-slate-700 pb-2 flex items-center justify-between">
