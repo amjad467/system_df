@@ -246,6 +246,36 @@ class BookletNoticeController extends Controller
     }
 
     /**
+     * Send a single notice (and optionally guarantor notice) via free WhatsApp API (Evolution API).
+     */
+    public function sendSingleApi(Request $request)
+    {
+        $this->authorizeAccess();
+
+        $validated = $request->validate([
+            'notice_id' => 'required|integer|exists:booklet_notices,id',
+            'include_guarantor' => 'nullable|boolean',
+        ]);
+
+        $notice = BookletNotice::with('transaction')->findOrFail($validated['notice_id']);
+        $res = \App\Services\WhatsAppService::sendText($notice->phone_number, $notice->message_text);
+
+        $guarantorSent = false;
+        if ($request->boolean('include_guarantor') && $notice->transaction && !empty($notice->transaction->guarantor_phone)) {
+            $tx = $notice->transaction;
+            $gMsg = "بەڕێز ({$tx->guarantor_name}) وەک کەفیلی هاووڵاتی ({$tx->visitor_name})، دەفتەری ئۆتۆمبێلی ژمارە ({$tx->plate_number}) ژمارە دەفتەر ({$tx->booklet_number}) لە بەرواری ({$tx->end_date?->format('Y-m-d')}) بەسەرچووە؛ تکایە بە زووترین کات پابەندبن بە گەڕاندنەوەی ئۆتۆمبێلەکە بۆ بەڕێوەبەرایەتی گومرگی سلێمانی.";
+            $gRes = \App\Services\WhatsAppService::sendText($tx->guarantor_phone, $gMsg);
+            $guarantorSent = $gRes['success'];
+        }
+
+        return response()->json([
+            'success' => $res['success'],
+            'error' => $res['error'],
+            'guarantor_sent' => $guarantorSent,
+        ]);
+    }
+
+    /**
      * AJAX endpoint to automatically select the next X (e.g. 100) unnotified expired booklets.
      */
     public function selectUnnotified(Request $request)

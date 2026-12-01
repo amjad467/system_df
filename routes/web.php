@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/reports/expired-booklets', [TransactionController::class, 'expiredBookletsReport'])->name('transactions.expired_booklets');
     Route::get('/transactions/reports/expired-booklets/batches', [BookletNoticeController::class, 'index'])->name('booklet_notices.index');
     Route::post('/transactions/reports/expired-booklets/batches', [BookletNoticeController::class, 'storeBatch'])->name('booklet_notices.store_batch');
+    Route::post('/transactions/reports/expired-booklets/send-api', [BookletNoticeController::class, 'sendSingleApi'])->name('booklet_notices.send_api');
     Route::get('/transactions/reports/expired-booklets/select-unnotified', [BookletNoticeController::class, 'selectUnnotified'])->name('booklet_notices.select_unnotified');
     Route::get('/transactions/reports/expired-booklets/batches/{batch}/print-no-shows', [BookletNoticeController::class, 'printNoShows'])->name('booklet_notices.print_no_shows');
     Route::post('/transactions/reports/expired-booklets/sync-attendance', [BookletNoticeController::class, 'syncAttendance'])->name('booklet_notices.sync');
@@ -158,6 +159,11 @@ Route::post('/transactions/{transaction}/correct-official-numbers', [Transaction
     Route::get('/settings/backup/download', [SettingsController::class, 'backupDownload'])->name('settings.backup.download');
     Route::get('/settings/pricing', [SettingsController::class, 'pricing'])->name('settings.pricing');
     Route::post('/settings/pricing', [SettingsController::class, 'updatePricing'])->name('settings.pricing.update');
+    Route::post('/settings/whatsapp', [SettingsController::class, 'updateWhatsapp'])->name('settings.whatsapp.update');
+    Route::get('/settings/whatsapp/status', [SettingsController::class, 'whatsappStatus'])->name('settings.whatsapp.status');
+    Route::post('/settings/whatsapp/qr', [SettingsController::class, 'whatsappQr'])->name('settings.whatsapp.qr');
+    Route::post('/settings/whatsapp/logout', [SettingsController::class, 'whatsappLogout'])->name('settings.whatsapp.logout');
+    Route::post('/settings/whatsapp/test', [SettingsController::class, 'whatsappTest'])->name('settings.whatsapp.test');
     Route::get('/settings/lookups', [SettingsController::class, 'lookups'])->name('settings.lookups');
 
     // Permissions Matrix & Access Control (Admin ONLY)

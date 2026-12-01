@@ -207,5 +207,146 @@
             </div>
         </div>
     </form>
+
+    <!-- ==========================================
+         SECTION 3: FREE WHATSAPP API (Evolution API / QR Code)
+         ========================================== -->
+    @if(auth()->user()->isAdmin())
+    <div class="bg-slate-800/80 border border-emerald-500/40 rounded-2xl shadow-xl p-6 space-y-5" x-data="{
+        waStatus: '...',
+        waConnected: false,
+        waError: '',
+        qrBase64: '',
+        loadingQr: false,
+        testPhone: '',
+        testMsg: '',
+        async checkStatus() {
+            this.waError = '';
+            try {
+                let r = await fetch('{{ route('settings.whatsapp.status') }}', { headers: { 'Accept': 'application/json' } });
+                let d = await r.json();
+                this.waConnected = Boolean(d.connected);
+                this.waStatus = d.connected ? 'پەیوەستە (Connected)' : (d.state || 'پەیوەست نییە');
+                if (d.error) this.waError = d.error;
+            } catch(e) { this.waError = 'هەڵە لە پشکنینی دۆخ'; }
+        },
+        async loadQr() {
+            this.loadingQr = true;
+            this.waError = '';
+            this.qrBase64 = '';
+            try {
+                let r = await fetch('{{ route('settings.whatsapp.qr') }}', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+                });
+                let d = await r.json();
+                if (d.connected) {
+                    this.waConnected = true;
+                    this.waStatus = 'پەیوەستە (Connected)';
+                } else if (d.base64) {
+                    this.qrBase64 = d.base64;
+                } else if (d.error) {
+                    this.waError = d.error;
+                }
+            } catch(e) { this.waError = 'هەڵە لە دروستکردنی QR Code'; }
+            this.loadingQr = false;
+        },
+        async logoutWa() {
+            if (!confirm('ئایا دڵنیایت لە پچڕاندنی ژمارەی ئێستا بۆ ئەوەی ژمارەیەکی تر سکان بکەیت؟')) return;
+            let r = await fetch('{{ route('settings.whatsapp.logout') }}', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+            });
+            let d = await r.json();
+            alert(d.message || 'تەواو');
+            this.waConnected = false;
+            this.qrBase64 = '';
+            this.checkStatus();
+        },
+        async sendTest() {
+            if (!this.testPhone) return alert('ژمارەی مۆبایل بنووسە');
+            this.testMsg = 'خەریکی ناردنە...';
+            let r = await fetch('{{ route('settings.whatsapp.test') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                body: JSON.stringify({ phone: this.testPhone })
+            });
+            let d = await r.json();
+            this.testMsg = d.success ? '✅ نامەکە بە سەرکەوتوویی نێردرا!' : ('❌ ' + (d.error || 'هەڵە'));
+        }
+    }" x-init="checkStatus()">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700 pb-3">
+            <div>
+                <h3 class="text-base font-black text-emerald-400 flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>بەستنەوەی واتسئەپی بێ‌بەرامبەر (ناردنی ئۆتۆماتیکی وەجبە)</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">بۆ ناردنی دەیان نامە بە یەک کلیک بەبێ کردنەوەی پەنجەرە — لە هەر کاتدا دەتوانیت ژمارەکە بگۆڕیت.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black border"
+                      :class="waConnected ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'"
+                      x-text="waStatus"></span>
+                <button type="button" @click="checkStatus()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs text-white font-bold">نوێکردنەوە</button>
+            </div>
+        </div>
+
+        <form action="{{ route('settings.whatsapp.update') }}" method="POST" class="space-y-4">
+            @csrf
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-900/80 border border-slate-700 cursor-pointer">
+                <input type="checkbox" name="whatsapp_enabled" value="1" {{ ($whatsappConfig['enabled'] ?? false) ? 'checked' : '' }} class="w-4 h-4 rounded border-emerald-500 text-emerald-500 bg-slate-950">
+                <span class="text-xs font-black text-white">چالاککردنی ناردنی ئۆتۆماتیکی لە ڕێگەی WhatsApp API</span>
+            </label>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">ناونیشانی سێرڤەر (API URL)</label>
+                    <input type="text" name="whatsapp_api_url" value="{{ $whatsappConfig['api_url'] ?? 'http://127.0.0.1:8080' }}" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">کلیلی نهێنی (API Key)</label>
+                    <input type="text" name="whatsapp_api_key" value="{{ $whatsappConfig['api_key'] ?? 'customs_secret_key_2026' }}" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">ناوی دانیشتن (Instance Name)</label>
+                    <input type="text" name="whatsapp_instance_name" value="{{ $whatsappConfig['instance'] ?? 'customs_bot' }}" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" @click="loadQr()" :disabled="loadingQr" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span x-text="loadingQr ? 'ئامادەکردن...' : 'پیشاندانی QR Code بۆ بەستنەوە'"></span>
+                    </button>
+                    <button type="button" @click="logoutWa()" class="px-4 py-2 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>پچڕاندن / گۆڕینی ژمارە</span>
+                    </button>
+                </div>
+                <button type="submit" class="px-6 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition">
+                    پاشەکەوتکردنی ڕێکخستنی WhatsApp
+                </button>
+            </div>
+        </form>
+
+        <template x-if="waError">
+            <div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-300 font-bold" x-text="waError"></div>
+        </template>
+
+        <template x-if="qrBase64">
+            <div class="p-4 rounded-2xl bg-white text-center max-w-xs mx-auto space-y-2 shadow-xl">
+                <img :src="qrBase64.startsWith('data:') ? qrBase64 : ('data:image/png;base64,' + qrBase64)" class="w-56 h-56 mx-auto" alt="WhatsApp QR Code">
+                <p class="text-xs font-black text-slate-900">لە مۆبایلەکەت WhatsApp -> Linked Devices بکەرەوە و ئەم کۆدە سکان بکە</p>
+            </div>
+        </template>
+
+        <div class="pt-3 border-t border-slate-700/70 flex flex-col sm:flex-row items-center gap-2">
+            <input type="text" x-model="testPhone" dir="ltr" placeholder="ژمارە بۆ تاقیکردنەوە: 07701234567" class="w-full sm:w-64 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+            <button type="button" @click="sendTest()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition">ناردنی نامەی تاقیکردنەوە</button>
+            <span class="text-xs font-bold text-emerald-300" x-text="testMsg"></span>
+        </div>
+    </div>
+    @endif
 </div>
 @endsection

@@ -19,8 +19,9 @@ class SettingsController extends Controller
         $transactionTypes = TransactionType::orderBy('id', 'asc')->get();
         $directors = Director::orderBy('id', 'asc')->get();
         $activeDirector = Director::getActiveDirector();
+        $whatsappConfig = \App\Services\WhatsAppService::getConfig();
 
-        return view('settings.pricing', compact('transactionTypes', 'directors', 'activeDirector'));
+        return view('settings.pricing', compact('transactionTypes', 'directors', 'activeDirector', 'whatsappConfig'));
     }
 
     public function updatePricing(Request $request)
@@ -127,5 +128,58 @@ class SettingsController extends Controller
         return response()->download($dbPath, $fileName, [
             'Content-Type' => 'application/x-sqlite3',
         ]);
+    }
+
+    public function updateWhatsapp(Request $request)
+    {
+        if (!auth()->user()->isAdmin()) {
+            return redirect()->back()->with('error', 'تەنها ئەدمین دەسەڵاتی ڕێکخستنی WhatsAppی هەیە.');
+        }
+
+        \App\Models\SecuritySetting::set('whatsapp_enabled', $request->boolean('whatsapp_enabled') ? '1' : '0', 'Enable free WhatsApp API');
+        \App\Models\SecuritySetting::set('whatsapp_api_url', trim((string)$request->input('whatsapp_api_url', 'http://127.0.0.1:8080')), 'Evolution API URL');
+        \App\Models\SecuritySetting::set('whatsapp_api_key', trim((string)$request->input('whatsapp_api_key', 'customs_secret_key_2026')), 'Evolution API Key');
+        \App\Models\SecuritySetting::set('whatsapp_instance_name', trim((string)$request->input('whatsapp_instance_name', 'customs_bot')), 'Evolution Instance Name');
+
+        AuditLogger::log('نوێکردنەوەی ڕێکخستنی WhatsApp API', null, null, 'ڕێکخستنی بەستنەوەی واتسئەپی بێ‌بەرامبەر نوێکرایەوە');
+
+        return redirect()->back()->with('success', 'ڕێکخستنی WhatsApp API بە سەرکەوتوویی پاشەکەوتکرا.');
+    }
+
+    public function whatsappStatus()
+    {
+        if (!auth()->user()->isAdmin()) {
+            return response()->json(['connected' => false, 'error' => 'Unauthorized'], 403);
+        }
+        return response()->json(\App\Services\WhatsAppService::getStatus());
+    }
+
+    public function whatsappQr()
+    {
+        if (!auth()->user()->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Unauthorized'], 403);
+        }
+        return response()->json(\App\Services\WhatsAppService::getQrCode());
+    }
+
+    public function whatsappLogout()
+    {
+        if (!auth()->user()->isAdmin()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+        return response()->json(\App\Services\WhatsAppService::logout());
+    }
+
+    public function whatsappTest(Request $request)
+    {
+        if (!auth()->user()->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Unauthorized'], 403);
+        }
+        $request->validate(['phone' => 'required|string|max:30']);
+        $res = \App\Services\WhatsAppService::sendText(
+            $request->input('phone'),
+            "تاقیکردنەوەی سەرکەوتوو ✅\nئەم نامەیە لە سیستەمی گومرگی سلێمانییەوە بە شێوەی ئۆتۆماتیکی نێردرا."
+        );
+        return response()->json($res);
     }
 }

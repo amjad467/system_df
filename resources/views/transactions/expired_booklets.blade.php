@@ -12,6 +12,11 @@
     batchSending: false,
     batchResult: null,
     activeQueueIndex: 0,
+    apiEnabled: {{ \App\Services\WhatsAppService::isEnabled() ? 'true' : 'false' }},
+    apiSending: false,
+    apiProgress: 0,
+    apiTotal: 0,
+    includeGuarantorApi: true,
 
     pageIds: {{ json_encode($transactions->pluck('id')) }},
 
@@ -109,6 +114,44 @@
                 window.open(url, '_blank');
             }, idx * 450);
         });
+    },
+
+    async sendAllViaApi() {
+        if (!this.batchResult || !this.batchResult.notices.length || this.apiSending) return;
+        this.apiSending = true;
+        this.apiProgress = 0;
+        this.apiTotal = this.batchResult.notices.length;
+
+        for (let i = 0; i < this.batchResult.notices.length; i++) {
+            let item = this.batchResult.notices[i];
+            item.apiStatus = 'sending';
+            try {
+                let res = await fetch('{{ route('booklet_notices.send_api') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        notice_id: item.id,
+                        include_guarantor: this.includeGuarantorApi
+                    })
+                });
+                let d = await res.json();
+                item.apiStatus = d.success ? 'sent' : 'error';
+                item.apiError = d.error || '';
+            } catch (e) {
+                item.apiStatus = 'error';
+                item.apiError = 'هەڵەی پەیوەندی';
+            }
+            this.apiProgress = i + 1;
+            if (i + 1 < this.batchResult.notices.length) {
+                await new Promise(r => setTimeout(r, 3500));
+            }
+        }
+
+        this.apiSending = false;
     }
 }">
 
@@ -659,6 +702,13 @@
                         </template>
 
                         <div class="flex items-center justify-center gap-2 pt-2 flex-wrap">
+                            <template x-if="apiEnabled">
+                                <button type="button" @click="sendAllViaApi()" :disabled="apiSending"
+                                        class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center gap-2 cursor-pointer disabled:opacity-60">
+                                    <i class="fa-brands fa-whatsapp text-sm" :class="apiSending ? 'animate-spin' : ''"></i>
+                                    <span x-text="apiSending ? ('ناردنی ئۆتۆماتیکی (' + apiProgress + ' / ' + apiTotal + ')...') : '⚡ ناردنی ئۆتۆماتیکی هەموویان (WhatsApp API)'"></span>
+                                </button>
+                            </template>
                             <button type="button" @click="sendQueueItem(activeQueueIndex)" 
                                     class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center gap-2 cursor-pointer">
                                 <i class="fa-brands fa-whatsapp text-sm"></i>
@@ -675,6 +725,16 @@
                                 تێپەڕاندن (Next)
                             </button>
                         </div>
+
+                        <template x-if="apiEnabled">
+                            <div class="pt-2 flex items-center justify-center gap-3 text-[11px]">
+                                <label class="inline-flex items-center gap-1.5 font-bold text-indigo-400 cursor-pointer">
+                                    <input type="checkbox" x-model="includeGuarantorApi" class="w-3.5 h-3.5 rounded border-indigo-500 text-indigo-600">
+                                    <span>ناردن بۆ مۆبایلی کەفیلیش بە ئۆتۆماتیکی</span>
+                                </label>
+                                <span x-show="apiTotal > 0" class="font-mono font-black text-emerald-400" x-text="apiProgress + ' / ' + apiTotal"></span>
+                            </div>
+                        </template>
 
                         <!-- Full List of Selected People with Direct WhatsApp / Viber (Citizen + Guarantor) -->
                         <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-right max-h-56 overflow-y-auto space-y-1.5">
