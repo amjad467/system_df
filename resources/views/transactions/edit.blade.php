@@ -127,6 +127,30 @@
                            class="w-full bg-slate-900 border border-emerald-500/50 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono focus:border-emerald-400 focus:outline-none">
                 </div>
 
+                <!-- 2.5 جۆری ناسنامە / دانیشتووی هاووڵاتی (پێش ناوی کەسەکە) -->
+                <div x-show="parseInt(typeId) === 1" x-cloak class="md:col-span-2 p-3 bg-slate-900/70 border border-slate-700/80 rounded-xl space-y-2">
+                    <label class="block text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-passport text-sky-400"></i>
+                        <span>جۆری ناسنامە / دانیشتووی هاووڵاتی</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button"
+                                @click="hasGuarantor = false; calculateFees()"
+                                :class="!hasGuarantor ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/25 ring-1 ring-emerald-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-emerald-500/60'"
+                                class="px-3 py-2 rounded-xl border text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-house-user"></i>
+                            <span>هەرێمی کوردستان (بێ کەفیل)</span>
+                        </button>
+                        <button type="button"
+                                @click="hasGuarantor = true; calculateFees()"
+                                :class="hasGuarantor ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25 ring-1 ring-indigo-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-indigo-500/60'"
+                                class="px-3 py-2 rounded-xl border text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>دەرەوەی هەرێم / عێراق و بیانی (بە کەفیل)</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- 3. ناوی شۆفێری یەکەم بە کوردی -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">

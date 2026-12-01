@@ -777,6 +777,42 @@
                            class="w-full bg-white dark:bg-slate-950 border focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono tracking-wider transition">
                 </div>
 
+                <!-- 1.5 Residency / ID Type Selector (پێش ناوی کەسەکە: هەرێم یان دەرەوەی هەرێم) -->
+                <div x-show="parseInt(typeId) === 1" x-cloak
+                     id="input_residencyType"
+                     :class="missingField === 'residencyType' ? 'border-rose-500 ring-2 ring-rose-500/40' : 'border-slate-200 dark:border-slate-800/80'"
+                     class="p-2 bg-slate-50 dark:bg-slate-950/70 border rounded-xl space-y-1.5 transition">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-passport text-sky-500"></i>
+                            <span>جۆری ناسنامە / دانیشتووی *</span>
+                        </label>
+                        <span x-show="!residencyType" class="text-[10px] font-bold text-amber-500 animate-pulse">هەڵبژێرە</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button"
+                                @click="residencyType = 'kurdistan'; hasGuarantor = false; if (missingField === 'residencyType') missingField = ''; calculateFees()"
+                                :class="residencyType === 'kurdistan' ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/25 ring-1 ring-emerald-400' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-emerald-500/60'"
+                                class="px-2 py-2 rounded-lg border text-[11px] font-black transition flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
+                            <span class="flex items-center gap-1">
+                                <i class="fa-solid fa-house-user text-[10px]"></i>
+                                <span>هەرێمی کوردستان</span>
+                            </span>
+                            <span class="text-[9px] font-semibold opacity-85">بێ کەفیل</span>
+                        </button>
+                        <button type="button"
+                                @click="residencyType = 'outside'; hasGuarantor = true; if (missingField === 'residencyType') missingField = ''; calculateFees()"
+                                :class="residencyType === 'outside' ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25 ring-1 ring-indigo-400' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-indigo-500/60'"
+                                class="px-2 py-2 rounded-lg border text-[11px] font-black transition flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
+                            <span class="flex items-center gap-1">
+                                <i class="fa-solid fa-user-shield text-[10px]"></i>
+                                <span>دەرەوەی هەرێم</span>
+                            </span>
+                            <span class="text-[9px] font-semibold opacity-85">عێراق / بیانی (بە کەفیل)</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- 2. First Driver Name (Kurdish & English) -->
                 <div class="space-y-1.5 p-2 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-xl">
                     <div>
@@ -968,7 +1004,7 @@
                                    name="has_guarantor" 
                                    value="1" 
                                    x-model="hasGuarantor" 
-                                   @change="calculateFees()"
+                                   @change="residencyType = hasGuarantor ? 'outside' : 'kurdistan'; calculateFees()"
                                    class="w-4 h-4 rounded border-slate-400 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                         </label>
 
@@ -1537,7 +1573,8 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         lostDirectorateName: 'بەڕێوەبەرایەتی ونبووەکان',
 
         // Guarantor State (بەڵێننامەی کەفیل)
-        hasGuarantor: false,
+        residencyType: initialTx ? (initialTx.has_guarantor ? 'outside' : 'kurdistan') : '',
+        hasGuarantor: initialTx ? !!initialTx.has_guarantor : false,
         citizenCountry: 'ئێران',
         guarantorName: '',
         guarantorPassportNumber: '',
@@ -2438,6 +2475,23 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         el.focus();
                     }
+                    return;
+                }
+            }
+
+            if (parseInt(this.typeId) === 1 && !this.residencyType) {
+                this.validationError = 'تکایە سەرەتا جۆری ناسنامە / دانیشتووی هاووڵاتی دیاری بکە (هەرێمی کوردستان یان دەرەوەی هەرێم)!';
+                this.missingField = 'residencyType';
+                const el = document.getElementById('input_residencyType');
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            if (parseInt(this.typeId) === 1 && this.hasGuarantor) {
+                if (!this.guarantorName || !this.guarantorPassportNumber || !this.guarantorPhone) {
+                    this.validationError = 'تکایە هەموو زانیارییە سەرەکییەکانی کەفیل (ناو، ژمارەی ناسنامە/پاسپۆرت، مۆبایل) پڕبکەرەوە!';
                     return;
                 }
             }
