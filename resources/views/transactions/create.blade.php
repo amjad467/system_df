@@ -768,7 +768,6 @@
                            id="input_phoneNumber"
                            name="phone_number" 
                            x-model="phoneNumber" 
-                           @blur="onPhoneBlur()"
                            required 
                            placeholder="0770 123 4567" 
                            dir="ltr" 
@@ -1726,10 +1725,8 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         },
 
         onPhoneBlur() {
-            if (!this.phoneNumber) return;
-            if (!this.chassisFound && !this.visitorName) {
-                this.searchLegacyData(this.phoneNumber, 'phone_number');
-            }
+            // بەس ژمارەی مۆبایلی تێدا بنووسرێت؛ چێکی دووبارە/گەڕان نەکاتەوە
+            return;
         },
 
         getTypeName() {
@@ -2029,9 +2026,10 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             e.target.value = val;
 
             if (this._chassisTimer) clearTimeout(this._chassisTimer);
-            this._chassisTimer = setTimeout(() => {
+            // تەنها لە کۆتا ژمارەی شاسی (١٧ پیت/ژمارە) یان لە کاتی دەرچوون لە خانەکە چێک بکات
+            if (val.length === 17) {
                 this.lookupByChassis();
-            }, 350);
+            }
         },
 
         lookupByChassis() {
