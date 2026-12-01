@@ -893,14 +893,25 @@
                         {{ $transaction->plate_number }} ({{ $transaction->plateType->name_english ?? 'Private' }})
                     </div>
 
+                    @php
+                        $ownerNameEn = trim((string)($transaction->visitor_name_eng ?? ''))
+                            ?: \App\Services\TransliterationService::kurdishToEnglish($transaction->visitor_name);
+                        $driverNameEn = trim((string)($transaction->second_driver_name_eng ?? ''));
+                        if ($driverNameEn === '') {
+                            $driverNameEn = trim((string)($transaction->second_driver_name ?? '')) !== ''
+                                ? \App\Services\TransliterationService::kurdishToEnglish($transaction->second_driver_name)
+                                : $ownerNameEn;
+                        }
+                    @endphp
+
                     <!-- Owner Name -->
                     <div id="f-en-owner" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-owner" data-name-ku="ناوی خاوەن موڵک (ئینگلیزی)" data-name-en="Owner Name" style="top: 38mm; left: 100mm;">
-                        {{ $transaction->visitor_name_eng ?: $transaction->visitor_name }}
+                        {{ $ownerNameEn }}
                     </div>
 
                     <!-- Driver Name -->
                     <div id="f-en-driver" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-driver" data-name-ku="ناوی شۆفێر (ئینگلیزی)" data-name-en="Driver Name" style="top: 62mm; left: 100mm;">
-                        {{ $transaction->second_driver_name_eng ?: ($transaction->visitor_name_eng ?: $transaction->visitor_name) }}
+                        {{ $driverNameEn }}
                     </div>
 
                     <!-- Place of Issue -->

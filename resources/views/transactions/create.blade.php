@@ -2095,12 +2095,18 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             }
             this.visitorName = record.visitor_name || '';
             this.visitorNameEng = record.visitor_name_eng || '';
+            if (!this.visitorNameEng && this.visitorName && window.LangConvert) {
+                this.visitorNameEng = window.LangConvert.transliterate(this.visitorName);
+            }
             this.phoneNumber = record.phone_number || '';
             this.passportNumber = record.passport_number || '';
             this.passportIssueDate = record.passport_issue_date ? String(record.passport_issue_date).substring(0, 10) : '';
             this.passportIssuePlace = record.passport_issue_place || '';
             this.secondDriverName = record.second_driver_name || '';
             this.secondDriverNameEng = record.second_driver_name_eng || '';
+            if (!this.secondDriverNameEng && this.secondDriverName && window.LangConvert) {
+                this.secondDriverNameEng = window.LangConvert.transliterate(this.secondDriverName);
+            }
             this.address = record.address || '';
 
             if (record.plate_number) {
