@@ -280,7 +280,7 @@
                                 <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-teal-300 font-bold hover:bg-slate-800 hover:text-white transition">
                                     <i class="fa-solid fa-file-waveform text-teal-400 w-4 text-center"></i>
-                                    <span>{{ $guarantorPledge ? 'چاپی هەر ٣ تەخمین (دەفتەر + ۲ بەڵێننامە - ٣ پەڕە)' : 'چاپی هەردوو کەشف (دەرهێنان + بەڵێننامە - ۲ پەڕە)' }}</span>
+                                    <span>{{ $guarantorPledge ? 'چاپی هەردوو تەخمین (دەفتەر + ۲ بەڵێننامە - ۲ پەڕە)' : 'چاپی هەردوو کەشف (دەرهێنان + بەڵێننامە - ۲ پەڕە)' }}</span>
                                 </a>
                                 <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'main']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
@@ -290,15 +290,8 @@
                                 <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-amber-300 hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
                                     <i class="fa-solid fa-angle-left text-amber-500"></i>
-                                    <span>تەنها تەخمینی بەڵێننامەی دەفتەر (۱ پەڕە)</span>
+                                    <span>{{ $guarantorPledge ? 'تەخمینی بەڵێننامەکان پێکەوە (۱ پەڕە)' : 'تەنها تەخمینی بەڵێننامە (۱ پەڕە)' }}</span>
                                 </a>
-                                @if($guarantorPledge)
-                                    <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'guarantor']) }}" target="_blank" 
-                                       class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-indigo-300 hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
-                                        <i class="fa-solid fa-angle-left text-indigo-400"></i>
-                                        <span>تەنها تەخمینی بەڵێننامەی کەفیل (۱ پەڕە)</span>
-                                    </a>
-                                @endif
                                 <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'unified']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-emerald-300 font-bold hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
                                     <i class="fa-solid fa-layer-group text-emerald-400"></i>
@@ -337,7 +330,7 @@
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'both']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-emerald-300 font-bold hover:bg-slate-800 hover:text-white transition">
                                     <i class="fa-solid fa-receipt text-emerald-400 w-4 text-center"></i>
-                                    <span>{{ ($guarantorPledge && $guarantorPledge->is_paid) ? 'چاپی هەر ٣ پسوولەی ۳۷/أ (پێکەوە)' : 'چاپی هەردوو پسوولەی ۳۷/أ (پێکەوە)' }}</span>
+                                    <span>چاپی هەردوو پسوولەی ۳۷/أ (۲ پەڕە: دەفتەر + بەڵێننامەکان)</span>
                                 </a>
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-sky-300 hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
@@ -347,15 +340,8 @@
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'pledge']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-amber-300 hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
                                     <i class="fa-solid fa-angle-left text-amber-500"></i>
-                                    <span>تەنها وەسڵی بەڵێننامەی دەفتەر ({{ $pledgeTx->receipt_37a_number }})</span>
+                                    <span>{{ ($guarantorPledge && $guarantorPledge->is_paid) ? 'وەسڵی بەڵێننامەکان پێکەوە' : 'تەنها وەسڵی بەڵێننامە' }} ({{ $pledgeTx->receipt_37a_number }})</span>
                                 </a>
-                                @if($guarantorPledge && $guarantorPledge->is_paid)
-                                    <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'guarantor']) }}" target="_blank" 
-                                       class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-indigo-300 hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
-                                        <i class="fa-solid fa-angle-left text-indigo-400"></i>
-                                        <span>تەنها وەسڵی بەڵێننامەی کەفیل ({{ $guarantorPledge->receipt_37a_number }})</span>
-                                    </a>
-                                @endif
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'unified']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-emerald-300 font-bold hover:bg-slate-800 hover:text-white transition text-[11px] pr-6">
                                     <i class="fa-solid fa-layer-group text-emerald-400"></i>
@@ -2005,38 +1991,20 @@
                         </div>
 
                         @if($pledgeTx && !$pledgeTx->is_paid)
-                        <!-- ژمارەی وەسڵی بەڵێننامەی یاسایی -->
+                        <!-- ژمارەی وەسڵی بەڵێننامەکان (١ وەسڵ بۆ هەردوو بەڵێننامە پێکەوە) -->
                         <div x-show="!singleUnifiedReceipt" class="space-y-1.5 pt-1">
                             <div class="flex items-center justify-between text-xs">
                                 <label class="font-bold text-amber-300 flex items-center gap-1.5">
                                     <i class="fa-solid fa-link text-amber-400"></i>
-                                    <span>ژمارەی وەسڵی ۳۷/أ بۆ بەڵێننامە ({{ $pledgeTx->barcode }})</span>
+                                    <span>{{ ($guarantorPledge && !$guarantorPledge->is_paid) ? 'ژمارەی وەسڵی ۳۷/أ بۆ هەردوو بەڵێننامە (پێکەوە)' : 'ژمارەی وەسڵی ۳۷/أ بۆ بەڵێننامە (' . $pledgeTx->barcode . ')' }}</span>
                                 </label>
                                 <span class="text-[11px] font-mono text-amber-400 font-bold bg-amber-950/50 px-2 py-0.5 rounded border border-amber-800/40">
-                                    {{ number_format($pledgeFee) }} د.ع
+                                    {{ number_format($pledgeFee + ($guarantorPledge && !$guarantorPledge->is_paid ? $guarantorFee : 0)) }} د.ع
                                 </span>
                             </div>
                             <input type="text" name="linked_receipt_37a_number" placeholder="مثلاً: 15223" dir="ltr"
                                    x-model="linkedReceipt"
                                    class="w-full bg-slate-950 border border-amber-500/50 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-amber-200 font-mono focus:outline-none focus:ring-1 focus:ring-amber-400 transition">
-                        </div>
-                        @endif
-
-                        @if($guarantorPledge && !$guarantorPledge->is_paid)
-                        <!-- ژمارەی وەسڵی بەڵێننامەی کەفیل -->
-                        <div x-show="!singleUnifiedReceipt" class="space-y-1.5 pt-1">
-                            <div class="flex items-center justify-between text-xs">
-                                <label class="font-bold text-indigo-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-user-shield text-indigo-400"></i>
-                                    <span>ژمارەی وەسڵی ۳۷/أ بۆ بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }})</span>
-                                </label>
-                                <span class="text-[11px] font-mono text-indigo-300 font-bold bg-indigo-950/50 px-2 py-0.5 rounded border border-indigo-800/40">
-                                    {{ number_format($guarantorFee) }} د.ع
-                                </span>
-                            </div>
-                            <input type="text" name="guarantor_receipt_37a_number" placeholder="مثلاً: 15224" dir="ltr"
-                                   x-model="guarantorReceipt"
-                                   class="w-full bg-slate-950 border border-indigo-500/50 focus:border-indigo-400 rounded-xl px-3.5 py-2 text-sm text-indigo-200 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-400 transition">
                         </div>
                         @endif
                     @else
@@ -2178,12 +2146,12 @@
                 <!-- هەڵبژاردنی شێوازی چاپی پسوولەکان: بەجیا یان پێکەوە -->
                 <div class="p-4 bg-slate-950 rounded-2xl border-2 border-emerald-500/40 space-y-3.5 shadow-inner">
                     <div class="text-center space-y-0.5">
-                        <span class="text-sm font-black text-white block">{{ $hasPaidGuarantor ? 'چاپی هەر ٣ پسوولەی ٣٧/أ پێکەوە یان بەجیا' : 'ئایا بەجیا پسوولەکان چاپ دەکەیت یان هەردووکیان پێکەوە؟' }}</span>
+                        <span class="text-sm font-black text-white block">چاپی هەردوو پسوولەی ٣٧/أ (دەفتەر + بەڵێننامەکان)</span>
                         <span class="text-[11px] text-slate-400 block">شێوازی چاپی دڵخوازی خۆت دیاری بکە:</span>
                     </div>
 
                     <div class="space-y-2.5">
-                        <!-- هەڵبژاردنی ١: چاپی هەموویان پێکەوە -->
+                        <!-- هەڵبژاردنی ١: چاپی هەردووکیان پێکەوە -->
                         <div class="space-y-1">
                             <span class="text-[10px] font-bold text-emerald-400 block px-1">بژاردەی یەکەم (پێشنیارکراو):</span>
                             <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'both']) }}" target="_blank"
@@ -2191,7 +2159,7 @@
                                class="w-full px-4 py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black rounded-xl shadow-lg shadow-emerald-900/40 transition flex items-center justify-between border border-emerald-400/40">
                                 <span class="flex items-center gap-2">
                                     <i class="fa-solid fa-copy text-base text-emerald-200"></i>
-                                    <span>{{ $hasPaidGuarantor ? 'چاپی هەر ٣ پسوولەکە پێکەوە (٣ پەڕەی جیا)' : 'چاپی هەردووکیان پێکەوە (۲ پەڕەی جیا)' }}</span>
+                                    <span>چاپی هەردوو پسوولەکە پێکەوە (۲ پەڕە)</span>
                                 </span>
                                 <span class="px-2 py-0.5 rounded bg-black/40 text-[11px] font-mono text-emerald-200">{{ $hasPaidGuarantor ? 'دەفتەر + ٢ بەڵێننامە' : 'دەرهێنان + بەڵێننامە' }}</span>
                             </a>
@@ -2210,9 +2178,9 @@
                         <div class="space-y-1 pt-1.5 border-t border-slate-800">
                             <span class="text-[10px] font-bold text-amber-300 block px-1 flex items-center gap-1">
                                 <i class="fa-solid fa-scissors text-[9px]"></i>
-                                بژاردەی دووەم (چاپی بەجیا و سەربەخۆ):
+                                بژاردەی دووەم (چاپی یەکێکیان بەجیا):
                             </span>
-                            <div class="grid {{ $hasPaidGuarantor ? 'grid-cols-3' : 'grid-cols-2' }} gap-2">
+                            <div class="grid grid-cols-2 gap-2">
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank"
                                    @click="showPaymentPromptModal = false"
                                    class="px-2.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-white text-[11px] font-black rounded-xl border border-sky-500/40 transition text-center flex flex-col items-center justify-center gap-0.5 shadow">
@@ -2222,17 +2190,9 @@
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'pledge']) }}" target="_blank"
                                    @click="showPaymentPromptModal = false"
                                    class="px-2.5 py-2.5 bg-amber-950/60 hover:bg-amber-900/70 text-amber-300 hover:text-white text-[11px] font-black rounded-xl border border-amber-500/40 transition text-center flex flex-col items-center justify-center gap-0.5 shadow">
-                                    <span>بەڵێننامەی دەفتەر</span>
-                                    <span class="text-[10px] text-amber-200/80 font-mono">{{ number_format($pledgeFee) }} د.ع</span>
+                                    <span>{{ $hasPaidGuarantor ? 'وەسڵی بەڵێننامەکان پێکەوە' : 'وەسڵی بەڵێننامە' }}</span>
+                                    <span class="text-[10px] text-amber-200/80 font-mono">{{ number_format($pledgeFee + ($hasPaidGuarantor ? $guarantorFee : 0)) }} د.ع</span>
                                 </a>
-                                @if($hasPaidGuarantor)
-                                <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'guarantor']) }}" target="_blank"
-                                   @click="showPaymentPromptModal = false"
-                                   class="px-2.5 py-2.5 bg-indigo-950/60 hover:bg-indigo-900/70 text-indigo-300 hover:text-white text-[11px] font-black rounded-xl border border-indigo-500/40 transition text-center flex flex-col items-center justify-center gap-0.5 shadow">
-                                    <span>بەڵێننامەی کەفیل</span>
-                                    <span class="text-[10px] text-indigo-200/80 font-mono">{{ number_format($guarantorFee) }} د.ع</span>
-                                </a>
-                                @endif
                             </div>
                         </div>
                     </div>
@@ -2349,9 +2309,9 @@
                        class="w-full px-4 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white text-xs font-black rounded-xl shadow-lg transition flex items-center justify-between">
                         <span class="flex items-center gap-2">
                             <i class="fa-solid fa-print text-base"></i>
-                            <span>{{ $guarantorPledge ? 'چاپی هەر ٣ تەخمین (دەفتەر + بەڵێننامەی دەفتەر + بەڵێننامەی کەفیل)' : 'چاپی هەردوو پەڕەی کەشف (۲ پەڕەی جیا - دەرهێنان + بەڵێننامە)' }}</span>
+                            <span>{{ $guarantorPledge ? 'چاپی هەردوو تەخمین (دەفتەر + ٢ بەڵێننامە پێکەوە)' : 'چاپی هەردوو پەڕەی کەشف (۲ پەڕەی جیا - دەرهێنان + بەڵێننامە)' }}</span>
                         </span>
-                        <span class="px-2 py-0.5 rounded bg-black/30 text-[11px] font-mono">{{ $guarantorPledge ? '٣ پەڕە' : '۲ پەڕە' }}</span>
+                        <span class="px-2 py-0.5 rounded bg-black/30 text-[11px] font-mono">۲ پەڕە</span>
                     </a>
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'unified']) }}" target="_blank"
                        @click="showInspectionPromptModal = false"
@@ -2363,7 +2323,7 @@
                         <span class="px-2 py-0.5 rounded bg-black/30 text-[11px] font-mono">١ پەڕە</span>
                     </a>
 
-                    <div class="grid {{ $guarantorPledge ? 'grid-cols-3' : 'grid-cols-2' }} gap-2 pt-1">
+                    <div class="grid grid-cols-2 gap-2 pt-1">
                         <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'main']) }}" target="_blank"
                            @click="showInspectionPromptModal = false"
                            class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold rounded-xl border border-slate-700 transition text-center">
@@ -2372,15 +2332,8 @@
                         <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" target="_blank"
                            @click="showInspectionPromptModal = false"
                            class="px-2.5 py-2 bg-amber-950/60 hover:bg-amber-900/60 text-amber-300 text-[11px] font-bold rounded-xl border border-amber-600/40 transition text-center">
-                            تەخمینی بەڵێننامەی دەفتەر
+                            {{ $guarantorPledge ? 'تەخمینی بەڵێننامەکان پێکەوە' : 'تەخمینی بەڵێننامە' }}
                         </a>
-                        @if($guarantorPledge)
-                        <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'guarantor']) }}" target="_blank"
-                           @click="showInspectionPromptModal = false"
-                           class="px-2.5 py-2 bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-300 text-[11px] font-bold rounded-xl border border-indigo-500/40 transition text-center">
-                            تەخمینی بەڵێننامەی کەفیل
-                        </a>
-                        @endif
                     </div>
                 @else
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank"

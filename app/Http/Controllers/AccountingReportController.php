@@ -334,6 +334,10 @@ class AccountingReportController extends Controller
         $totalRasm = 0;
         $totalPul = 0;
         $totalForm = 0;
+        $totalPulNormal = 0;
+        $totalFormNormal = 0;
+        $totalPledgePul = 0;
+        $totalPledgeTasdiq = 0;
         $totalInspection = 0;
         $grandTotal = 0;
 
@@ -343,9 +347,20 @@ class AccountingReportController extends Controller
                 $cancelledCount++;
             } else {
                 $paidCount++;
+                $txPul = (float)$tx->pay_stamp;
+                $txForm = (float)$tx->pay_form;
+                $isPledgeTx = ((int)$tx->transaction_type_id === 6);
+
                 $totalRasm += (float)$tx->pay_amount_years;
-                $totalPul += (float)$tx->pay_stamp;
-                $totalForm += (float)$tx->pay_form;
+                $totalPul += $txPul;
+                $totalForm += $txForm;
+                if ($isPledgeTx) {
+                    $totalPledgePul += $txPul;
+                    $totalPledgeTasdiq += $txForm;
+                } else {
+                    $totalPulNormal += $txPul;
+                    $totalFormNormal += $txForm;
+                }
                 $totalInspection += (float)$tx->pay_inspection;
                 $grandTotal += (float)$tx->total_pay;
             }
@@ -383,6 +398,10 @@ class AccountingReportController extends Controller
             'totalRasm' => $totalRasm,
             'totalPul' => $totalPul,
             'totalForm' => $totalForm,
+            'totalPulNormal' => $totalPulNormal,
+            'totalFormNormal' => $totalFormNormal,
+            'totalPledgePul' => $totalPledgePul,
+            'totalPledgeTasdiq' => $totalPledgeTasdiq,
             'totalDahat' => $totalDahat,
             'totalInspection' => $totalInspection,
             'totalAmanat' => $totalAmanat,

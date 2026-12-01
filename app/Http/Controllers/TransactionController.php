@@ -2522,11 +2522,20 @@ class TransactionController extends Controller
             }
         }
 
-        // Sequential/Unified payment for 2nd linked pledge (Guarantor Pledge / بەڵێننامەی کەفیل) if present
-        if ($guarantorLinked && !$guarantorLinked->is_paid && ($singleUnified || $request->filled('guarantor_receipt_37a_number'))) {
-            $guarantorReceiptNum = $singleUnified ? $receiptNum : trim($request->guarantor_receipt_37a_number);
+        // Combined Pledges payment for 2nd linked pledge (Guarantor Pledge / بەڵێننامەی کەفیل) using the same pledge receipt (or separate if explicitly sent)
+        if ($guarantorLinked && !$guarantorLinked->is_paid && ($singleUnified || $request->filled('guarantor_receipt_37a_number') || $request->filled('linked_receipt_37a_number'))) {
+            $guarantorReceiptNum = $singleUnified
+                ? $receiptNum
+                : ($request->filled('guarantor_receipt_37a_number')
+                    ? trim($request->guarantor_receipt_37a_number)
+                    : trim($request->linked_receipt_37a_number));
             $blockedGuarantor = $singleUnified ? null : BlockedReceiptNumber::where('receipt_number', $guarantorReceiptNum)->first();
-            $existingGuarantor = $singleUnified ? null : Transaction::where('receipt_37a_number', $guarantorReceiptNum)->where('id', '!=', $guarantorLinked->id)->first();
+            $existingGuarantor = $singleUnified
+                ? null
+                : Transaction::where('receipt_37a_number', $guarantorReceiptNum)
+                    ->where('id', '!=', $guarantorLinked->id)
+                    ->where('id', '!=', $linked?->id ?? 0)
+                    ->first();
 
             if (!$blockedGuarantor && !$existingGuarantor) {
                 $guarantorLinked->update([
@@ -2542,7 +2551,9 @@ class TransactionController extends Controller
                     'paid_at' => now(),
                 ]);
                 AuditLogger::log('وەرگرتنی پارە و بڕینی وەسڵ بۆ بەڵێننامەی کەفیل', Transaction::class, $guarantorLinked->id, "وەسڵی ۳۷/أ: {$guarantorReceiptNum} - کۆی پارە: {$guarantorLinked->total_pay} د.ع");
-                $linkedPaidInfo .= " و وەسڵی بەڵێننامەی کەفیل ({$guarantorReceiptNum})";
+                if ($guarantorReceiptNum !== trim((string)$request->linked_receipt_37a_number)) {
+                    $linkedPaidInfo .= " و وەسڵی بەڵێننامەی کەفیل ({$guarantorReceiptNum})";
+                }
             }
         }
 

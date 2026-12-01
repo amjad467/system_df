@@ -405,23 +405,18 @@
             }
         @endphp
         @if($linkedPledge || $guarantorPledge)
-            <!-- Multi-receipt selector tabs (چاپی هەموو پسوولەکان یان یەکێکیان) -->
+            <!-- Multi-receipt selector tabs (هەمیشە ٢ پسوولە: دەفتەر + بەڵێننامەکان) -->
             <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-700/80 shadow-inner">
                 <button type="button" onclick="setReceiptPrintMode('both')" id="btnModeBoth" class="px-3 py-1.5 text-xs font-black rounded-lg transition bg-indigo-600 text-white shadow-md flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>{{ $guarantorPledge ? 'هەر ٣ پسوولە (٣ پەڕە)' : 'هەردوو پسوولە (۲ پەڕە)' }}</span>
+                    <span>هەردوو پسوولە (۲ پەڕە)</span>
                 </button>
                 <button type="button" onclick="setReceiptPrintMode('main')" id="btnModeMain" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1">
                     <span>{{ $transaction->transactionType->name_kurdish ?? 'دەرهێنان' }} ({{ $transaction->receipt_37a_number }})</span>
                 </button>
-                @if($linkedPledge)
+                @if($linkedPledge || $guarantorPledge)
                 <button type="button" onclick="setReceiptPrintMode('pledge')" id="btnModePledge" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1">
-                    <span>بەڵێننامە ({{ $linkedPledge->receipt_37a_number }})</span>
-                </button>
-                @endif
-                @if($guarantorPledge)
-                <button type="button" onclick="setReceiptPrintMode('guarantor')" id="btnModeGuarantor" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white flex items-center gap-1">
-                    <span>بەڵێننامەی کەفیل ({{ $guarantorPledge->receipt_37a_number }})</span>
+                    <span>{{ $guarantorPledge ? 'بەڵێننامەکان پێکەوە' : 'بەڵێننامە' }} ({{ $linkedPledge?->receipt_37a_number ?? $guarantorPledge?->receipt_37a_number }})</span>
                 </button>
                 @endif
                 <button type="button" onclick="setReceiptPrintMode('unified')" id="btnModeUnified" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition text-emerald-300 hover:text-white flex items-center gap-1 border border-emerald-500/30" title="اختیاری: چاپی هەمووی لە ١ پسوولەی یەکگرتوودا">
@@ -844,19 +839,25 @@
 
             </section>
 
-            @if($linkedPledge)
+            @if($linkedPledge || $guarantorPledge)
                 @php
-                    $pledgeRasm = ($linkedPledge->pay_amount_years ?? 0) + ($linkedPledge->pay_inspection ?? 0);
-                    $pledgeHasFine = ($linkedPledge->pay_fine > 0);
+                    $pBase = $linkedPledge ?? $guarantorPledge;
+                    $pCount = ($linkedPledge ? 1 : 0) + ($guarantorPledge ? 1 : 0);
+                    $pledgeRasm = (float)($linkedPledge?->pay_amount_years ?? 0) + (float)($guarantorPledge?->pay_amount_years ?? 0);
+                    $pledgeFine = (float)($linkedPledge?->pay_fine ?? 0) + (float)($guarantorPledge?->pay_fine ?? 0);
+                    $pledgeStamp = (float)($linkedPledge?->pay_stamp ?? 0) + (float)($guarantorPledge?->pay_stamp ?? 0);
+                    $pledgeTasdiq = (float)($linkedPledge?->pay_form ?? 0) + (float)($guarantorPledge?->pay_form ?? 0);
+                    $pledgeTotal = (float)($linkedPledge?->total_pay ?? 0) + (float)($guarantorPledge?->total_pay ?? 0);
+                    $pledgeHasFine = ($pledgeFine > 0);
                 @endphp
 
-                <!-- SCREEN BADGE FOR SHEET 2 -->
+                <!-- SCREEN BADGE FOR SHEET 2 (COMBINED PLEDGES) -->
                 <div id="badgeSheetPledge" class="no-print w-full max-w-[160mm] mt-8 mb-2 flex items-center justify-between text-xs text-amber-200 bg-amber-950/70 border border-amber-600/50 px-3.5 py-1.5 rounded-xl shadow">
                     <span class="font-bold flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block animate-pulse"></span>
-                        پەڕەی ۲: پسوولەی ۳۷/أ بۆ بەڵێننامەی یاسایی (پاشکۆ)
+                        پەڕەی ۲: پسوولەی ۳۷/أ بۆ {{ $guarantorPledge ? 'هەردوو بەڵێننامە (هاووڵاتی + کەفیل)' : 'بەڵێننامەی یاسایی (پاشکۆ)' }}
                     </span>
-                    <span class="font-mono text-amber-300 font-bold">ژمارەی وەسڵ: {{ toKurdishDigits($linkedPledge->receipt_37a_number ?? $linkedPledge->barcode) }}</span>
+                    <span class="font-mono text-amber-300 font-bold">ژمارەی وەسڵ: {{ toKurdishDigits($pBase->receipt_37a_number ?? $pBase->barcode) }}</span>
                 </div>
 
                 <section id="receiptSheetPledge" class="sheet-container receipt-sheet-pledge">
@@ -878,17 +879,20 @@
 
                         <!-- 2. ژمارەی پسوولە -->
                         <div id="f-rcpt-number-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-number" data-name-ku="ژمارەی پسوولە" style="top: 21mm; left: 14mm; font-size: 15px;">
-                            {{ toKurdishDigits($linkedPledge->receipt_37a_number ?? $linkedPledge->barcode) }}
+                            {{ toKurdishDigits($pBase->receipt_37a_number ?? $pBase->barcode) }}
                         </div>
 
                         <!-- 3. بەرواری پسوولە -->
                         <div id="f-rcpt-date-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-date" data-name-ku="بەرواری پسوولە" style="top: 32mm; left: 14mm; font-size: 13px;">
-                            {{ $linkedPledge->paid_at ? $linkedPledge->paid_at->format('d / m / Y') : date('d / m / Y') }}
+                            {{ $pBase->paid_at ? $pBase->paid_at->format('d / m / Y') : date('d / m / Y') }}
                         </div>
 
                         <!-- 4. ناوی سیانی هاووڵاتی -->
-                        <div id="f-rcpt-name-pledge" class="calibrated-field font-black" data-fid="f-rcpt-name" data-name-ku="ناوی سیانی هاووڵاتی" style="top: 54.5mm; right: 46mm; font-size: 14.5px;">
-                            {{ $linkedPledge->visitor_name }}
+                        <div id="f-rcpt-name-pledge" class="calibrated-field wrap-field font-black" data-fid="f-rcpt-name" data-name-ku="ناوی سیانی هاووڵاتی" style="top: 54.5mm; right: 46mm; left: 8mm; font-size: 14px;">
+                            {{ $pBase->visitor_name }}
+                            @if($guarantorPledge && $guarantorPledge->guarantor_name)
+                                <span class="text-xs font-bold">(کەفیل: {{ $guarantorPledge->guarantor_name }})</span>
+                            @endif
                         </div>
 
                         @php
@@ -898,7 +902,7 @@
 
                         <!-- 5. بڕی پارەی ڕەسم -->
                         <div id="f-rcpt-rasm-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" data-name-ku="بڕی پارەی ڕەسم" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($linkedPledge->pay_amount_years ?? 0)) }}
+                            {{ toKurdishDigits(number_format($pledgeRasm)) }}
                         </div>
 
                         <!-- 6. وشەی (ڕەسم:) -->
@@ -910,85 +914,85 @@
                         @if($pledgeHasFine)
                             @php $pRowTop += $pRowStep; @endphp
                             <div id="f-rcpt-fine-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" data-name-ku="بڕی پارەی سزا" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                                {{ toKurdishDigits(number_format($linkedPledge->pay_fine)) }}
+                                {{ toKurdishDigits(number_format($pledgeFine)) }}
                             </div>
                             <div id="f-lbl-fine-pledge" class="calibrated-field font-black" data-fid="f-lbl-fine" data-name-ku="وشەی (سزا:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
                                 سزا:
                             </div>
                         @endif
 
-                        <!-- 8. بڕی پارەی پوول -->
+                        <!-- 8. بڕی پارەی ڕەسمی پوول -->
                         @php $pRowTop += $pRowStep; @endphp
-                        <div id="f-rcpt-stamp-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" data-name-ku="بڕی پارەی پوول" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($linkedPledge->pay_stamp)) }}
+                        <div id="f-rcpt-stamp-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" data-name-ku="بڕی پارەی ڕەسمی پوول" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($pledgeStamp)) }}
                         </div>
 
-                        <!-- 9. وشەی (پوول:) -->
-                        <div id="f-lbl-stamp-pledge" class="calibrated-field font-black" data-fid="f-lbl-stamp" data-name-ku="وشەی (پوول:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
-                            پوول:
+                        <!-- 9. وشەی (ڕەسمی پوول:) -->
+                        <div id="f-lbl-stamp-pledge" class="calibrated-field font-black" data-fid="f-lbl-stamp" data-name-ku="وشەی (ڕەسمی پوول:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 12px;">
+                            ڕەسمی پوول{{ $pCount > 1 ? ' (' . toKurdishDigits($pCount) . ')' : '' }}:
                         </div>
 
-                        <!-- 10. بڕی پارەی فۆڕم -->
+                        <!-- 10. بڕی پارەی ڕەسمی تەسدیق -->
                         @php $pRowTop += $pRowStep; @endphp
-                        <div id="f-rcpt-form-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" data-name-ku="بڕی پارەی فۆڕم" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($linkedPledge->pay_form)) }}
+                        <div id="f-rcpt-form-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" data-name-ku="بڕی پارەی ڕەسمی تەسدیق" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($pledgeTasdiq)) }}
                         </div>
 
-                        <!-- 11. وشەی (فۆڕم:) -->
-                        <div id="f-lbl-form-pledge" class="calibrated-field font-black" data-fid="f-lbl-form" data-name-ku="وشەی (فۆڕم:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
-                            فۆڕم:
+                        <!-- 11. وشەی (ڕەسمی تەسدیق:) -->
+                        <div id="f-lbl-form-pledge" class="calibrated-field font-black" data-fid="f-lbl-form" data-name-ku="وشەی (ڕەسمی تەسدیق:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 12px;">
+                            ڕەسمی تەسدیق{{ $pCount > 1 ? ' (' . toKurdishDigits($pCount) . ')' : '' }}:
                         </div>
 
                         <!-- 12. ووردەکاری: جۆری مامەڵە -->
-                        <div id="f-dtl-txtype-pledge" class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" data-name-ku="ووردەکاری: جۆری مامەڵە" style="top: 75mm; right: 76mm; left: 8mm; font-size: 12.5px;">
-                            <div>جۆری مامەڵە: <span>{{ $linkedPledge->transactionType->name_kurdish ?? 'بەڵێننامە' }}</span></div>
-                            <div class="text-[11px] font-bold mt-0.5">(پاشکۆی دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</div>
+                        <div id="f-dtl-txtype-pledge" class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" data-name-ku="ووردەکاری: جۆری مامەڵە" style="top: 75mm; right: 82mm; left: 8mm; font-size: 12px;">
+                            <div>جۆری مامەڵە: <span>{{ $guarantorPledge ? 'بەڵێننامەی هاووڵاتی + بەڵێننامەی کەفیل' : ($pBase->transactionType->name_kurdish ?? 'بەڵێننامە') }}</span></div>
+                            <div class="text-[11px] font-bold mt-0.5">(دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</div>
                         </div>
 
                         @php $pDetailsTop = $pRowTop + 11; @endphp
 
                         <!-- 13. ووردەکاری: جۆری ئۆتۆمبێل -->
                         <div id="f-dtl-carmake-pledge" class="calibrated-field wrap-field font-bold" data-fid="f-dtl-carmake" data-name-ku="ووردەکاری: جۆری ئۆتۆمبێل" style="top: {{ $pDetailsTop }}mm; right: 50mm; left: 8mm; font-size: 13px;">
-                            جۆری ئۆتۆمبێل: <span>{{ $linkedPledge->carMake->name_kurdish ?? '-' }}</span>
+                            جۆری ئۆتۆمبێل: <span>{{ $pBase->carMake->name_kurdish ?? '-' }}</span>
                         </div>
 
                         <!-- 14. ووردەکاری: ژمارەی تابلۆ -->
                         <div id="f-dtl-plate-pledge" class="calibrated-field wrap-field font-black" data-fid="f-dtl-plate" data-name-ku="ووردەکاری: ژمارەی تابلۆ" style="top: {{ $pDetailsTop + 9 }}mm; right: 50mm; left: 8mm; font-size: 13px;">
-                            ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($linkedPledge->plate_number) }}</span>
-                            @if($linkedPledge->plateType)
-                                <span class="text-xs font-bold">({{ $linkedPledge->plateType->clean_kurdish_name ?? $linkedPledge->plateType->name_kurdish }})</span>
+                            ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($pBase->plate_number) }}</span>
+                            @if($pBase->plateType)
+                                <span class="text-xs font-bold">({{ $pBase->plateType->clean_kurdish_name ?? $pBase->plateType->name_kurdish }})</span>
                             @endif
                         </div>
 
                         <!-- 15. ووردەکاری: ژمارەی شاسی -->
-                        @if($linkedPledge->chassis_number)
+                        @if($pBase->chassis_number)
                             <div id="f-dtl-chassis-pledge" class="calibrated-field wrap-field font-bold font-mono" data-fid="f-dtl-chassis" data-name-ku="ووردەکاری: ژمارەی شاسی" style="top: {{ $pDetailsTop + 18 }}mm; right: 50mm; left: 8mm; font-size: 12px;">
-                                ژمارەی شاسی: <span>{{ $linkedPledge->chassis_number }}</span>
+                                ژمارەی شاسی: <span>{{ $pBase->chassis_number }}</span>
                             </div>
                         @endif
 
                         <!-- 16. کۆی گشتی پارە (بە ژمارە و بە وشەی کوردی) -->
                         <div id="f-rcpt-total-pledge" class="calibrated-field font-black" data-fid="f-rcpt-total" data-name-ku="کۆی گشتی پارە (ژمارە و وشە)" style="top: 185mm; right: 26mm; font-size: 13.5px;">
-                            <strong class="font-mono text-base ml-2">{{ toKurdishDigits(number_format($linkedPledge->total_pay)) }}</strong>
-                            ({{ numberToKurdishWords($linkedPledge->total_pay) }} دیناری عێراقی)
+                            <strong class="font-mono text-base ml-2">{{ toKurdishDigits(number_format($pledgeTotal)) }}</strong>
+                            ({{ numberToKurdishWords($pledgeTotal) }} دیناری عێراقی)
                         </div>
 
                         <!-- 17. خەزنەدار / پارەوەربگر -->
                         <div id="f-sign-cashier-pledge" class="calibrated-field text-center font-black" data-fid="f-sign-cashier" data-name-ku="ئیمزای خەزنەدار و بەروار" style="top: 211mm; right: 8mm; min-width: 40mm; font-size: 12.5px;">
-                            <div>{{ $linkedPledge->paid_by ?? auth()->user()?->name ?? 'کارمەندی خەزنە' }}</div>
-                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $linkedPledge->paid_at ? $linkedPledge->paid_at->format('d-m-Y') : date('d-m-Y') }}</div>
+                            <div>{{ $pBase->paid_by ?? auth()->user()?->name ?? 'کارمەندی خەزنە' }}</div>
+                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $pBase->paid_at ? $pBase->paid_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
 
                         <!-- 18. ووردبینی / وردبین -->
                         <div id="f-sign-auditor-pledge" class="calibrated-field text-center font-black" data-fid="f-sign-auditor" data-name-ku="ئیمزای وردبین و بەروار" style="top: 211mm; right: 60mm; min-width: 40mm; font-size: 12.5px;">
-                            <div>{{ $linkedPledge->audited_by ?? 'کارمەندی وردبین' }}</div>
-                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $linkedPledge->audited_at ? $linkedPledge->audited_at->format('d-m-Y') : date('d-m-Y') }}</div>
+                            <div>{{ $pBase->audited_by ?? 'کارمەندی وردبین' }}</div>
+                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $pBase->audited_at ? $pBase->audited_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
 
                         <!-- 19. لێپرسراو / خەملێنەر -->
                         <div id="f-sign-estimator-pledge" class="calibrated-field text-center font-black" data-fid="f-sign-estimator" data-name-ku="ئیمزای خەمڵێنەر و بەروار" style="top: 211mm; right: 112mm; min-width: 40mm; font-size: 12.5px;">
-                            <div>{{ $linkedPledge->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
-                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $linkedPledge->inspected_at ? $linkedPledge->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
+                            <div>{{ $pBase->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
+                            <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $pBase->inspected_at ? $pBase->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
 
                     </div>
@@ -996,7 +1000,7 @@
                 </section>
             @endif
 
-            @if($guarantorPledge)
+            @if(false && $guarantorPledge)
                 @php
                     $guarantorRasm = ($guarantorPledge->pay_amount_years ?? 0) + ($guarantorPledge->pay_inspection ?? 0);
                     $guarantorHasFine = ($guarantorPledge->pay_fine > 0);
@@ -1221,29 +1225,55 @@
                             </div>
                         @endif
 
-                        <!-- 8. پوول (sum of stamps) -->
+                        @php
+                            $uPledgeCount = ($linkedPledge ? 1 : 0) + ($guarantorPledge ? 1 : 0);
+                            $uBookletStamp = (float)($transaction->pay_stamp ?? 0);
+                            $uBookletForm = (float)($transaction->pay_form ?? 0);
+                            $uPledgeStamp = (float)($linkedPledge?->pay_stamp ?? 0) + (float)($guarantorPledge?->pay_stamp ?? 0);
+                            $uPledgeTasdiq = (float)($linkedPledge?->pay_form ?? 0) + (float)($guarantorPledge?->pay_form ?? 0);
+                        @endphp
+
+                        <!-- 8. پوول (دەفتەر) -->
                         @php $uRowTop += $uRowStep; @endphp
                         <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($uStamp)) }}
+                            {{ toKurdishDigits(number_format($uBookletStamp)) }}
                         </div>
                         <div class="calibrated-field font-black" data-fid="f-lbl-stamp" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 12px;">
-                            پوول ({{ toKurdishDigits($uCount) }} دانە):
+                            پوول (دەفتەر):
                         </div>
 
-                        <!-- 10. فۆڕم (sum of forms) -->
+                        <!-- 9. فۆڕم (دەفتەر) -->
                         @php $uRowTop += $uRowStep; @endphp
                         <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($uForm)) }}
+                            {{ toKurdishDigits(number_format($uBookletForm)) }}
                         </div>
                         <div class="calibrated-field font-black" data-fid="f-lbl-form" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 12px;">
-                            فۆڕم ({{ toKurdishDigits($uCount) }} دانە):
+                            فۆڕم (دەفتەر):
+                        </div>
+
+                        <!-- 10. ڕەسمی پوول (بەڵێننامەکان) -->
+                        @php $uRowTop += $uRowStep; @endphp
+                        <div class="calibrated-field font-mono font-black" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($uPledgeStamp)) }}
+                        </div>
+                        <div class="calibrated-field font-black" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 11.5px;">
+                            ڕەسمی پوول ({{ toKurdishDigits($uPledgeCount) }}):
+                        </div>
+
+                        <!-- 11. ڕەسمی تەسدیق (بەڵێننامەکان) -->
+                        @php $uRowTop += $uRowStep; @endphp
+                        <div class="calibrated-field font-mono font-black" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($uPledgeTasdiq)) }}
+                        </div>
+                        <div class="calibrated-field font-black" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 11.5px;">
+                            ڕەسمی تەسدیق ({{ toKurdishDigits($uPledgeCount) }}):
                         </div>
 
                         <!-- 12. ووردەکاری: جۆری مامەڵە و پێکهاتە (بێ تێکەڵبوون) -->
-                        <div class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" style="top: 75mm; right: 80mm; left: 8mm; font-size: 12px;">
+                        <div class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" style="top: 75mm; right: 84mm; left: 8mm; font-size: 12px;">
                             <div>جۆری مامەڵە: {{ $transaction->transactionType->name_kurdish ?? 'دەرهێنانی دەفتەر' }}@if($linkedPledge) + بەڵێننامە @endif @if($guarantorPledge) + بەڵێننامەی کەفیل @endif</div>
                             <div class="text-[11px] font-bold mt-1 text-gray-800">
-                                ١ ڕەسم ({{ toKurdishDigits(number_format($uRasm)) }}) + ١ کەشف ({{ toKurdishDigits(number_format($uInspection)) }}) + {{ toKurdishDigits($uCount) }} پوول + {{ toKurdishDigits($uCount) }} فۆڕم
+                                ١ ڕەسم + ١ کەشف + ١ پوول + ١ فۆڕم + {{ toKurdishDigits($uPledgeCount) }} ڕەسمی پوول + {{ toKurdishDigits($uPledgeCount) }} ڕەسمی تەسدیق
                             </div>
                         </div>
 

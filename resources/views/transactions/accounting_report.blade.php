@@ -249,16 +249,22 @@
 
         <!-- Card 3: Total Pul -->
         <div class="bg-slate-800/80 border border-slate-700/80 p-4 rounded-2xl shadow-lg">
-            <span class="text-[11px] font-bold text-slate-400 block mb-1">کۆی پوول</span>
+            <span class="text-[11px] font-bold text-slate-400 block mb-1">کۆی پوول + ڕەسمی پوول</span>
             <div class="text-xl font-black text-indigo-400 font-mono">{{ number_format($totalPul) }}</div>
-            <span class="text-[10px] text-slate-500 block mt-2">دیناری عێراقی</span>
+            <div class="text-[10px] text-slate-400 mt-2 pt-1.5 border-t border-slate-700/60 space-y-0.5">
+                <div class="flex justify-between"><span>پوولی مامەڵەکان:</span><span class="font-mono text-slate-200">{{ number_format($totalPulNormal ?? 0) }}</span></div>
+                <div class="flex justify-between"><span>ڕەسمی پوول (بەڵێننامە):</span><span class="font-mono text-emerald-400">{{ number_format($totalPledgePul ?? 0) }}</span></div>
+            </div>
         </div>
 
         <!-- Card 4: Total Form -->
         <div class="bg-slate-800/80 border border-slate-700/80 p-4 rounded-2xl shadow-lg">
-            <span class="text-[11px] font-bold text-slate-400 block mb-1">کۆی فۆرم</span>
+            <span class="text-[11px] font-bold text-slate-400 block mb-1">کۆی فۆرم + ڕەسمی تەسدیق</span>
             <div class="text-xl font-black text-violet-400 font-mono">{{ number_format($totalForm) }}</div>
-            <span class="text-[10px] text-slate-500 block mt-2">دیناری عێراقی</span>
+            <div class="text-[10px] text-slate-400 mt-2 pt-1.5 border-t border-slate-700/60 space-y-0.5">
+                <div class="flex justify-between"><span>فۆرمی مامەڵەکان:</span><span class="font-mono text-slate-200">{{ number_format($totalFormNormal ?? 0) }}</span></div>
+                <div class="flex justify-between"><span>ڕەسمی تەسدیق (بەڵێننامە):</span><span class="font-mono text-emerald-400">{{ number_format($totalPledgeTasdiq ?? 0) }}</span></div>
+            </div>
         </div>
 
         <!-- Card 5: Total Dahat -->

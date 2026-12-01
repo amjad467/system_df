@@ -243,15 +243,17 @@
                         <td class="black-cell-border p-1.5 font-mono font-black text-xs">
                             @if($pledgeTx)
                                 @php
-                                    $sumStamp = (float)$bookletTx->pay_stamp + (float)$pledgeTx->pay_stamp + ($gPledge ? (float)$gPledge->pay_stamp : 0);
-                                    $sumForm = (float)$bookletTx->pay_form + (float)$pledgeTx->pay_form + ($gPledge ? (float)$gPledge->pay_form : 0);
-                                    $itemCount = $gPledge ? 3 : 2;
+                                    $pledgeCount = $gPledge ? 2 : 1;
+                                    $pledgeStampSum = (float)$pledgeTx->pay_stamp + ($gPledge ? (float)$gPledge->pay_stamp : 0);
+                                    $pledgeTasdiqSum = (float)$pledgeTx->pay_form + ($gPledge ? (float)$gPledge->pay_form : 0);
                                 @endphp
-                                <div class="flex items-center justify-between text-[11px] flex-wrap gap-1">
-                                    <span>١ ڕەسم: {{ number_format($bookletTx->pay_amount_years) }}</span>
-                                    <span>١ کەشف: {{ number_format($bookletTx->pay_inspection) }}</span>
-                                    <span>{{ $itemCount }} پوول: {{ number_format($sumStamp) }}</span>
-                                    <span>{{ $itemCount }} فۆڕم: {{ number_format($sumForm) }}</span>
+                                <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+                                    <span>١ ڕەسم (دەفتەر): {{ number_format($bookletTx->pay_amount_years) }}</span>
+                                    <span>١ کەشف (دەفتەر): {{ number_format($bookletTx->pay_inspection) }}</span>
+                                    <span>١ پوول (دەفتەر): {{ number_format($bookletTx->pay_stamp) }}</span>
+                                    <span>١ فۆڕم (دەفتەر): {{ number_format($bookletTx->pay_form) }}</span>
+                                    <span class="text-emerald-900">{{ toKurdishDigits($pledgeCount) }} ڕەسمی پوول (بەڵێننامە): {{ number_format($pledgeStampSum) }}</span>
+                                    <span class="text-emerald-900">{{ toKurdishDigits($pledgeCount) }} ڕەسمی تەسدیق (بەڵێننامە): {{ number_format($pledgeTasdiqSum) }}</span>
                                 </div>
                                 <div class="text-sm font-black text-blue-900 pt-0.5 border-t border-gray-300 mt-0.5">
                                     کۆی گشتی: {{ number_format($bookletTx->total_pay + $pledgeTx->total_pay + ($gPledge ? $gPledge->total_pay : 0)) }} دینار

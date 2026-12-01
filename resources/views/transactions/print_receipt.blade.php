@@ -102,8 +102,8 @@
         $hasLinked = !empty($linkedPledge);
         $hasGuarantor = !empty($guarantorPledge);
         $showMain = ($mode === 'both' || $mode === 'main');
-        $showPledge = ($hasLinked && ($mode === 'both' || $mode === 'pledge'));
-        $showGuarantor = ($hasGuarantor && ($mode === 'both' || $mode === 'guarantor'));
+        $showPledge = (($hasLinked || $hasGuarantor) && ($mode === 'both' || $mode === 'pledge'));
+        $showGuarantor = false;
         $showUnified = (($hasLinked || $hasGuarantor) && $mode === 'unified');
     @endphp
 
@@ -121,28 +121,20 @@
         <!-- Custom Slot: Tabs & Orientation Switcher -->
         <div class="flex items-center gap-2 flex-wrap">
             @if($hasLinked || $hasGuarantor)
-                <!-- Mode Switcher Tabs -->
+                <!-- Mode Switcher Tabs (هەمیشە ٢ پەڕە: دەفتەر + بەڵێننامەکان پێکەوە) -->
                 <div class="bg-slate-950 p-0.5 rounded-xl border border-slate-800 flex items-center gap-1 text-[11px] font-bold">
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'both']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'both' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
-                        {{ $hasGuarantor ? 'هەموو پەڕەکان (٣)' : 'هەردوو پەڕە (۲)' }}
+                        هەردوو پەڕە (۲)
                     </a>
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'main']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'main' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
                         تەنها دەفتەر
                     </a>
-                    @if($hasLinked)
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'pledge' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
-                        بەڵێننامەی دەفتەر
+                        {{ $hasGuarantor ? 'بەڵێننامەکان پێکەوە' : 'تەنها بەڵێننامە' }}
                     </a>
-                    @endif
-                    @if($hasGuarantor)
-                    <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'guarantor']) }}" 
-                       class="px-2.5 py-1 rounded-lg transition {{ $mode === 'guarantor' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white' }}">
-                        بەڵێننامەی کەفیل
-                    </a>
-                    @endif
                     <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'unified']) }}" 
                        class="px-2.5 py-1 rounded-lg transition {{ $mode === 'unified' ? 'bg-emerald-600 text-white shadow font-black' : 'text-emerald-300 hover:text-white' }}">
                         یەکگرتوو (١ پەڕە)
@@ -462,10 +454,18 @@
                     </div>
 
                     <!-- Center: Header Title & Transaction Type Sub-box -->
+                    @php
+                        $pBase = $linkedPledge ?? $guarantorPledge;
+                        $pCount = ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
+                        $pTasdiq = (float)($linkedPledge?->pay_form ?? 0) + (float)($guarantorPledge?->pay_form ?? 0);
+                        $pStamp = (float)($linkedPledge?->pay_stamp ?? 0) + (float)($guarantorPledge?->pay_stamp ?? 0);
+                        $pInspect = (float)($linkedPledge?->pay_inspection ?? 0) + (float)($guarantorPledge?->pay_inspection ?? 0);
+                        $pTotal = (float)($linkedPledge?->total_pay ?? 0) + (float)($guarantorPledge?->total_pay ?? 0);
+                    @endphp
                     <div class="text-center space-y-1">
                         <h1 class="text-lg font-black tracking-wide text-black leading-none">پسولەی کەشف و خەمڵاندن</h1>
                         <div class="bg-amber-100 border-2 border-black px-6 py-0.5 inline-block font-black text-sm text-black shadow-sm leading-tight">
-                            بەڵێننامەی یاسایی (هاوپێچی دەرهێنان)
+                            {{ $hasGuarantor ? 'بەڵێننامەی هاووڵاتی + بەڵێننامەی کەفیل (پێکەوە)' : 'بەڵێننامەی یاسایی (هاوپێچی دەرهێنان)' }}
                         </div>
                     </div>
 
@@ -475,52 +475,61 @@
                     </div>
                 </div>
 
-                <!-- Top Right Barcode Box -->
-                <div class="flex justify-end mb-2">
-                    <div class="border-2 border-black px-2 py-1 bg-white text-center inline-block min-w-[220px]">
+                <!-- Top Right Barcode Box (١ یان ٢ بارکۆد بۆ بەڵێننامەکان) -->
+                <div class="flex justify-end gap-2 mb-2 flex-wrap">
+                    @if($hasLinked)
+                    <div class="border-2 border-black px-2 py-1 bg-white text-center inline-block min-w-[200px]">
+                        @if($hasGuarantor)<div class="text-[9px] font-black text-gray-700">بەڵێننامەی هاووڵاتی</div>@endif
                         <svg id="barcodeSvgPledge" class="mx-auto" style="height: 36px;"></svg>
                     </div>
+                    @endif
+                    @if($hasGuarantor)
+                    <div class="border-2 border-black px-2 py-1 bg-indigo-50 text-center inline-block min-w-[200px]">
+                        <div class="text-[9px] font-black text-indigo-900">بەڵێننامەی کەفیل</div>
+                        <svg id="barcodeSvgPledgeGuarantor" class="mx-auto" style="height: 36px;"></svg>
+                    </div>
+                    @endif
                 </div>
 
                 <!-- Main Content 2-Column Section -->
                 <div class="grid grid-cols-12 gap-5 items-start">
                     
-                    <!-- LEFT COLUMN: Fee Table for Pledge -->
+                    <!-- LEFT COLUMN: Fee Table for Pledges -->
                     <div class="col-span-6 space-y-2">
                         <!-- Fees Breakdown Rows -->
                         <div class="space-y-1.5">
-                            @if($linkedPledge->pay_form > 0)
+                            @if($pTasdiq > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-4 py-1 text-center min-w-[110px] text-black font-extrabold">فۆرم</div>
-                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[140px] text-black">
-                                        {{ number_format($linkedPledge->pay_form) }}
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[140px] text-black font-extrabold">ڕەسمی تەسدیق{{ $pCount > 1 ? ' (' . toKurdishDigits($pCount) . ' دانە)' : '' }}</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">
+                                        {{ number_format($pTasdiq) }}
                                     </div>
                                 </div>
                             @endif
 
-                            @if($linkedPledge->pay_stamp > 0)
+                            @if($pStamp > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-4 py-1 text-center min-w-[110px] text-black font-extrabold">پول</div>
-                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[140px] text-black">
-                                        {{ number_format($linkedPledge->pay_stamp) }}
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[140px] text-black font-extrabold">ڕەسمی پوول{{ $pCount > 1 ? ' (' . toKurdishDigits($pCount) . ' دانە)' : '' }}</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">
+                                        {{ number_format($pStamp) }}
                                     </div>
                                 </div>
                             @endif
 
-                            @if($linkedPledge->pay_inspection > 0)
+                            @if($pInspect > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-4 py-1 text-center min-w-[110px] text-black font-extrabold">اجورکشف</div>
-                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[140px] text-black">
-                                        {{ number_format($linkedPledge->pay_inspection) }}
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[140px] text-black font-extrabold">اجورکشف</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">
+                                        {{ number_format($pInspect) }}
                                     </div>
                                 </div>
                             @endif
 
                             {{-- Total Pay --}}
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-black pt-1">
-                                <div class="gray-label-bg border-2 border-black px-4 py-1.5 text-center min-w-[110px] text-black font-black text-sm">کۆی گشتی</div>
-                                <div class="bg-white border-2 border-black px-4 py-1.5 text-center font-mono font-black text-base min-w-[140px] text-black">
-                                    {{ number_format($linkedPledge->total_pay) }}
+                                <div class="gray-label-bg border-2 border-black px-3 py-1.5 text-center min-w-[140px] text-black font-black text-sm">کۆی گشتی</div>
+                                <div class="bg-white border-2 border-black px-4 py-1.5 text-center font-mono font-black text-base min-w-[130px] text-black">
+                                    {{ number_format($pTotal) }}
                                 </div>
                             </div>
 
@@ -528,29 +537,40 @@
                             <div class="border-2 border-black bg-emerald-50 px-2 py-1.5 rounded-sm">
                                 <span class="text-[10px] font-bold text-gray-700 block leading-tight">کۆی گشتی بەپیت:</span>
                                 <strong class="text-black font-black text-xs leading-snug block">
-                                    {{ \App\Services\KurdishNumberToWords::convert($linkedPledge->total_pay) }}
+                                    {{ \App\Services\KurdishNumberToWords::convert($pTotal) }}
                                 </strong>
                             </div>
                         </div>
                     </div>
 
-                    <!-- RIGHT COLUMN: Vehicle & Citizen Details Table -->
+                    <!-- RIGHT COLUMN: Vehicle, Citizen & Guarantor Details Table -->
                     <div class="col-span-6">
                         <table class="w-full border-collapse text-xs font-bold">
                             <tbody>
                                 <tr>
                                     <td class="black-cell-border gray-label-bg py-1 px-2 w-1/3 text-center font-extrabold">جۆری مامەڵە</td>
-                                    <td class="black-cell-border py-1 px-2 text-center font-black">بەڵێننامەی یاسایی</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black">{{ $hasGuarantor ? 'بەڵێننامەی هاووڵاتی + کەفیل' : 'بەڵێننامەی یاسایی' }}</td>
                                 </tr>
                                 <tr>
                                     <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ناوی هاووڵاتی</td>
                                     <td class="black-cell-border py-1 px-2 text-center font-black text-sm">
-                                        {{ $linkedPledge->visitor_name }}
-                                        @if($linkedPledge->visitor_name_eng)
-                                            <span class="block text-[11px] font-bold text-gray-700">({{ $linkedPledge->visitor_name_eng }})</span>
+                                        {{ $pBase->visitor_name }}
+                                        @if($pBase->visitor_name_eng)
+                                            <span class="block text-[11px] font-bold text-gray-700">({{ $pBase->visitor_name_eng }})</span>
                                         @endif
                                     </td>
                                 </tr>
+                                @if($hasGuarantor)
+                                <tr class="bg-indigo-50">
+                                    <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ناوی کەفیل</td>
+                                    <td class="black-cell-border py-1 px-2 text-center font-black text-sm">
+                                        {{ $guarantorPledge->guarantor_name ?: '-' }}
+                                        @if($guarantorPledge->guarantor_passport_number)
+                                            <span class="block text-[10px] font-mono text-gray-700">ناسنامە/پاسپۆرت: {{ $guarantorPledge->guarantor_passport_number }} | مۆبایل: {{ $guarantorPledge->guarantor_phone ?: '-' }}</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endif
                                 @if($linkedPledge->phone_number)
                                 <tr>
                                     <td class="black-cell-border gray-label-bg py-1 px-2 text-center font-extrabold">ژمارەی مۆبایل</td>
@@ -843,13 +863,26 @@
                                     <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uFine) }}</div>
                                 </div>
                             @endif
+                            @php
+                                $uPledgeCount = ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
+                                $uPledgeStamp = ($linkedPledge ? (float)$linkedPledge->pay_stamp : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_stamp : 0);
+                                $uPledgeTasdiq = ($linkedPledge ? (float)$linkedPledge->pay_form : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_form : 0);
+                            @endphp
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                <div class="bg-amber-50 border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">پول ({{ $uCount }} دانە)</div>
-                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uStamp) }}</div>
+                                <div class="bg-amber-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">پوول (١ دەفتەر)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($transaction->pay_stamp) }}</div>
                             </div>
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                <div class="bg-indigo-50 border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">فۆرم ({{ $uCount }} دانە)</div>
-                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uForm) }}</div>
+                                <div class="bg-indigo-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">فۆڕم (١ دەفتەر)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($transaction->pay_form) }}</div>
+                            </div>
+                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                <div class="bg-emerald-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">ڕەسمی پوول ({{ $uPledgeCount }} بەڵێننامە)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uPledgeStamp) }}</div>
+                            </div>
+                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                <div class="bg-emerald-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">ڕەسمی تەسدیق ({{ $uPledgeCount }} بەڵێننامە)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uPledgeTasdiq) }}</div>
                             </div>
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-black pt-1">
                                 <div class="gray-label-bg border-2 border-black px-3 py-1.5 text-center min-w-[155px] text-black font-black text-sm">کۆی گشتی</div>
@@ -997,6 +1030,7 @@
             @endif
 
             @if($showPledge)
+            @if($hasLinked)
             if (document.getElementById("barcodeSvgPledge")) {
                 JsBarcode("#barcodeSvgPledge", "{{ $linkedPledge->barcode }}", {
                     format: "CODE128",
@@ -1010,6 +1044,22 @@
                     textMargin: 1
                 });
             }
+            @endif
+            @if($hasGuarantor)
+            if (document.getElementById("barcodeSvgPledgeGuarantor")) {
+                JsBarcode("#barcodeSvgPledgeGuarantor", "{{ $guarantorPledge->barcode }}", {
+                    format: "CODE128",
+                    lineColor: "#000",
+                    width: 2.0,
+                    height: 36,
+                    displayValue: true,
+                    fontSize: 12,
+                    fontOptions: "bold",
+                    font: "Vazirmatn",
+                    textMargin: 1
+                });
+            }
+            @endif
             @endif
 
             @if($showGuarantor)

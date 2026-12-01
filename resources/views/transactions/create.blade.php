@@ -1572,7 +1572,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             formPay: 0,
             inspectionPay: 0,
             finePay: 0,
-            pledgeTotal: 9000,
+            pledgeTotal: 8000,
             guarantorPledgeTotal: 0,
             totalPay: 0
         },
@@ -2372,7 +2372,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             // نرخ و تێچووی فۆڕمی بەڵێننامە (Type 6) لە ڕێکخستنەکان وەردەگیرێت
             const pledgeRate = this.rates[6] || {};
             const pledgeStamp = (pledgeRate.stamp_pay !== undefined && pledgeRate.stamp_pay !== null && pledgeRate.stamp_pay !== '') ? parseFloat(pledgeRate.stamp_pay) : 4000;
-            const pledgeForm = (pledgeRate.form_pay !== undefined && pledgeRate.form_pay !== null && pledgeRate.form_pay !== '') ? parseFloat(pledgeRate.form_pay) : 5000;
+            const pledgeForm = (pledgeRate.form_pay !== undefined && pledgeRate.form_pay !== null && pledgeRate.form_pay !== '') ? parseFloat(pledgeRate.form_pay) : 4000;
             const pledgeFee = pledgeStamp + pledgeForm;
             this.fees.pledgeTotal = (typeId === 1) ? pledgeFee : 0;
             this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeFee : 0;
