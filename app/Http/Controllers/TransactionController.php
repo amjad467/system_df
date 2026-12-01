@@ -3230,8 +3230,10 @@ class TransactionController extends Controller
         }
 
         $request->validate([
-            'cancellation_reason' => 'required|string',
-            'no_nusraw_puchal' => 'nullable|string',
+            'cancellation_reason' => 'required|string|min:20',
+        ], [
+            'cancellation_reason.required' => 'تکایە هۆکاری پووچەڵکردنەوە بنووسە.',
+            'cancellation_reason.min' => 'هۆکاری پووچەڵکردنەوە نابێت لە ٢٠ پیت کەمتر بێت.',
         ]);
 
         // Ensure is_cancelled column exists on transactions table prior to update
@@ -3282,8 +3284,7 @@ class TransactionController extends Controller
                 $tx->update([
                     'is_cancelled' => true,
                     'cancellation_code' => $batchCode,
-                    'cancellation_reason' => $request->cancellation_reason,
-                    'no_nusraw_puchal' => $request->no_nusraw_puchal,
+                    'cancellation_reason' => trim($request->cancellation_reason),
                     'cancelled_by' => auth()->user()?->name ?? 'بەکارهێنەر',
                     'cancelled_at' => now(),
                 ]);

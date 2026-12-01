@@ -2552,13 +2552,12 @@
                     </span>
                 </label>
                 @endif
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">ژمارەی نووسراوی پووچەڵکردنەوەی گومرگ</label>
-                    <input type="text" name="no_nusraw_puchal" placeholder="ژمارەی نووسراوی فەرمی" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">هۆکاری پووچەڵکردنەوە *</label>
-                    <textarea name="cancellation_reason" required rows="3" placeholder="هۆکاری پووچەڵکردنەوە بە دەقیقی بنووسە..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100"></textarea>
+                <div x-data="{ reasonText: '' }">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-300">هۆکاری پووچەڵکردنەوە * <span class="text-[10px] text-amber-400">(لانی کەم ٢٠ پیت)</span></label>
+                        <span class="text-[10px] font-mono" :class="reasonText.trim().length >= 20 ? 'text-emerald-400' : 'text-rose-400'" x-text="reasonText.trim().length + ' / 20'"></span>
+                    </div>
+                    <textarea name="cancellation_reason" required minlength="20" x-model="reasonText" rows="3" placeholder="هۆکاری پووچەڵکردنەوە بە وردی بنووسە (نابێت لە ٢٠ پیت کەمتر بێت)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100"></textarea>
                 </div>
                 <div class="flex justify-end space-x-2 space-x-reverse pt-2">
                     <button type="button" @click="showCancelModal = false" class="px-4 py-2 bg-slate-800 text-slate-400 hover:text-slate-200 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
