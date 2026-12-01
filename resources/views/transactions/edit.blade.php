@@ -16,6 +16,7 @@
             'bus_inspection_pay' => (float)$t->bus_inspection_pay,
         ]];
     });
+    $isLockedFinancial = ($transaction->is_audited || $transaction->is_paid || $transaction->is_booklet_completed || $transaction->is_submitted);
 @endphp
 <div x-data="transactionEditForm({{ \Illuminate\Support\Js::from($txRates) }})" 
      @keydown.window.alt.s.prevent="document.getElementById('mainEditTransactionForm')?.submit()"
@@ -45,6 +46,26 @@
     </div>
 
     <!-- Main Form -->
+    @if($isLockedFinancial)
+        <div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="text-amber-200 font-bold leading-relaxed flex items-start gap-2.5">
+                <i class="fa-solid fa-lock text-amber-400 text-base mt-0.5 shrink-0"></i>
+                <div>
+                    <span class="block font-black text-amber-300">قوفڵی پارە و ژمارە فەرمییەکان (گۆڕانکاری گشتگیر چالاکە):</span>
+                    <span>دەتوانیت هەموو زانیارییەکانی شۆفێر، ئۆتۆمبێل، کەفیل، ونبوون و ئەرشیف دەستکاری بکەیت؛ تەنها جۆری مامەڵە، ساڵ، پارە، ژمارەی وەسڵ و ژمارەی دەفتەر قوفڵکراون.</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+                @if($transaction->receipt_37a_number)
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold">وەسڵ: {{ $transaction->receipt_37a_number }}</span>
+                @endif
+                @if($transaction->booklet_number)
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-950/70 border border-indigo-500/40 text-indigo-300 font-bold">دەفتەر: {{ $transaction->booklet_number }}</span>
+                @endif
+            </div>
+        </div>
+    @endif
+
     <form id="mainEditTransactionForm" action="{{ route('transactions.update', $transaction->id) }}" method="POST" class="space-y-6">
         @csrf
         @method('PUT')
@@ -58,8 +79,11 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Transaction Type -->
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">جۆری مامەڵە *</label>
-                    <select name="transaction_type_id" x-model="typeId" @change="calculateFees()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">جۆری مامەڵە * @if($isLockedFinancial)<span class="text-[10px] text-amber-400">(قوفڵ)</span>@endif</label>
+                    @if($isLockedFinancial)
+                        <input type="hidden" name="transaction_type_id" value="{{ $transaction->transaction_type_id }}">
+                    @endif
+                    <select {{ $isLockedFinancial ? 'disabled' : 'name=transaction_type_id' }} x-model="typeId" @change="calculateFees()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed">
                         @foreach($transactionTypes as $tt)
                             <option value="{{ $tt->id }}" {{ $transaction->transaction_type_id == $tt->id ? 'selected' : '' }}>{{ $tt->name_kurdish }}</option>
                         @endforeach
@@ -531,8 +555,11 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-sky-300 mb-1.5">ماوەی دەفتەر (ساڵ)</label>
-                    <select name="num_years" x-model="numYears" @change="updateDates(); calculateFees();" class="w-full bg-sky-950 border border-sky-500/50 rounded-xl px-3 py-2 text-sm text-sky-200 font-bold focus:outline-none">
+                    <label class="block text-xs font-semibold text-sky-300 mb-1.5">ماوەی دەفتەر (ساڵ) @if($isLockedFinancial)<span class="text-[10px] text-amber-400">(قوفڵ)</span>@endif</label>
+                    @if($isLockedFinancial)
+                        <input type="hidden" name="num_years" value="{{ $transaction->num_years }}">
+                    @endif
+                    <select {{ $isLockedFinancial ? 'disabled' : 'name=num_years' }} x-model="numYears" @change="updateDates(); calculateFees();" class="w-full bg-sky-950 border border-sky-500/50 rounded-xl px-3 py-2 text-sm text-sky-200 font-bold focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed">
                         <option value="1">١ ساڵ</option>
                         <option value="2">٢ ساڵ</option>
                         <option value="3">٣ ساڵ</option>
@@ -542,15 +569,126 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری دەستپێکردن</label>
-                    <input type="date" name="start_date" x-model="startDate" @change="updateDates(); calculateFees();"
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono focus:border-sky-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری دەستپێکردن @if($isLockedFinancial)<span class="text-[10px] text-amber-400">(قوفڵ)</span>@endif</label>
+                    @if($isLockedFinancial)
+                        <input type="hidden" name="start_date" value="{{ $transaction->start_date?->format('Y-m-d') }}">
+                    @endif
+                    <input type="date" {{ $isLockedFinancial ? 'disabled' : 'name=start_date' }} x-model="startDate" @change="updateDates(); calculateFees();"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono focus:border-sky-500 focus:outline-none disabled:opacity-60">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری بەسەرچوون</label>
-                    <input type="date" name="end_date" x-model="endDate" @change="calculateFees()"
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono focus:border-sky-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری بەسەرچوون @if($isLockedFinancial)<span class="text-[10px] text-amber-400">(قوفڵ)</span>@endif</label>
+                    @if($isLockedFinancial)
+                        <input type="hidden" name="end_date" value="{{ $transaction->end_date?->format('Y-m-d') }}">
+                    @endif
+                    <input type="date" {{ $isLockedFinancial ? 'disabled' : 'name=end_date' }} x-model="endDate" @change="calculateFees()"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono focus:border-sky-500 focus:outline-none disabled:opacity-60">
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Guarantor Information (زانیارییەکانی کەفیل) -->
+        <div x-show="parseInt(typeId) === 1 || hasGuarantor" class="bg-slate-800/80 border border-indigo-500/40 rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="text-base font-bold text-indigo-300 flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i> ٥. زانیارییەکانی کەفیل (بەڵێننامەی کەفیل)
+                </h3>
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-indigo-200">
+                    <input type="checkbox" name="has_guarantor" value="1" x-model="hasGuarantor" class="w-4 h-4 rounded border-indigo-500 text-indigo-600 bg-slate-900">
+                    <span>هەبوونی کەفیل</span>
+                </label>
+            </div>
+
+            <div x-show="hasGuarantor" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">دانیشتووی وڵات (هاووڵاتی)</label>
+                    <input type="text" name="citizen_country" value="{{ old('citizen_country', $transaction->citizen_country) }}" placeholder="ئێران / تورکیا / ..."
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ناوی سیانی کەفیل</label>
+                    <input type="text" name="guarantor_name" value="{{ old('guarantor_name', $transaction->guarantor_name) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">مۆبایلی کەفیل</label>
+                    <input type="text" name="guarantor_phone" value="{{ old('guarantor_phone', $transaction->guarantor_phone) }}" dir="ltr"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ژمارەی ناسنامە / پاسپۆرتی کەفیل</label>
+                    <input type="text" name="guarantor_passport_number" value="{{ old('guarantor_passport_number', $transaction->guarantor_passport_number) }}" dir="ltr"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری دەرچوونی ناسنامەی کەفیل</label>
+                    <input type="date" name="guarantor_passport_issue_date" value="{{ old('guarantor_passport_issue_date', $transaction->guarantor_passport_issue_date?->format('Y-m-d')) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">شوێنی دەرچوونی ناسنامەی کەفیل</label>
+                    <input type="text" name="guarantor_passport_issue_place" value="{{ old('guarantor_passport_issue_place', $transaction->guarantor_passport_issue_place) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ناونیشانی کەفیل</label>
+                    <input type="text" name="guarantor_address" value="{{ old('guarantor_address', $transaction->guarantor_address) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Archive, Customs & Step Details (زانیاری ستێپەکانی تر و ئەرشیف) -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 shadow-xl space-y-4">
+            <h3 class="text-base font-bold text-emerald-400 border-b border-slate-700 pb-2 flex items-center">
+                <i class="fa-solid fa-box-archive ml-2"></i> ٦. زانیاری ستێپەکانی تر، ئەرشیف و تێبینی
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ژمارەی بۆکسفایل (دەرهێنان)</label>
+                    <input type="number" name="NO_boxfile" value="{{ old('NO_boxfile', $transaction->NO_boxfile) }}" dir="ltr"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ژمارەی نووسراوی گومرگ</label>
+                    <input type="text" name="no_nusraw_gumrg" value="{{ old('no_nusraw_gumrg', $transaction->no_nusraw_gumrg) }}" dir="ltr"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری نووسراوی گومرگ</label>
+                    <input type="date" name="date_nusraw_gumrg" value="{{ old('date_nusraw_gumrg', $transaction->date_nusraw_gumrg?->format('Y-m-d')) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری دەرچوونی دەفتەر</label>
+                    <input type="date" name="booklet_issue_date" value="{{ old('booklet_issue_date', $transaction->booklet_issue_date?->format('Y-m-d')) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ژمارەی بۆکسفایلی پووچەڵ</label>
+                    <input type="number" name="NO_boxfile_puchal" value="{{ old('NO_boxfile_puchal', $transaction->NO_boxfile_puchal) }}" dir="ltr"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">زیادەبار (کوردی)</label>
+                    <input type="text" name="zedabar" value="{{ old('zedabar', $transaction->zedabar) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">کەم و کوڕی (کوردی)</label>
+                    <input type="text" name="kamukurty" value="{{ old('kamukurty', $transaction->kamukurty) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">باری گشتی (کوردی)</label>
+                    <input type="text" name="bary_gshty" value="{{ old('bary_gshty', $transaction->bary_gshty) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">تێبینی گشتی</label>
+                    <textarea name="notes" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">{{ old('notes', $transaction->notes) }}</textarea>
                 </div>
             </div>
         </div>

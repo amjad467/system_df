@@ -203,25 +203,21 @@ class Transaction extends Model
         if (!$user) return false;
         if ($this->is_cancelled) return false;
 
-        // 1. If the transaction has completed final submission (سەبمیت و ئەرشیف), it is locked
+        // 1. Admin or user with explicit 'transactions.edit' permission can edit non-financial/non-official-number fields at any non-cancelled stage
+        if ($user->isAdmin() || $user->hasPermission('transactions.edit')) {
+            return true;
+        }
+
+        // 2. If the transaction has completed final submission (سەبمیت و ئەرشیف), locked for regular stage users
         if ($this->is_submitted) return false;
 
-        // 2. In Payment stage or after Payment (قۆناغی پارەدان یان وەسڵبڕدراو), editing is blocked
-        // Unless it has been returned for correction (is_returned)
+        // 3. In Payment stage or after Payment, locked for regular stage users unless returned
         if (($this->is_audited || $this->is_paid) && !$this->is_returned) {
             return false;
         }
 
-        // 3. Admin can edit if returned or not in payment stage
-        if ($user->isAdmin()) return true;
-
         // 4. If the transaction was returned (گەڕاوە بۆ ڕاستکردنەوە), it can be edited
         if ($this->is_returned) return true;
-
-        // 5. If user has explicit 'transactions.edit' permission, allow editing before payment stage
-        if ($user->hasPermission('transactions.edit')) {
-            return true;
-        }
 
         // 6. Stage 1: Data Entry (تۆماری سەرەتایی داتائەنتەری)
         // Has not moved to Inspection (!is_inspected)

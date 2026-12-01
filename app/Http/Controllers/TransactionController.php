@@ -1523,6 +1523,7 @@ class TransactionController extends Controller
             'date_nusraw_puchal' => 'nullable|date',
             'NO_boxfile' => 'nullable|integer|min:0',
             'NO_boxfile_puchal' => 'nullable|integer|min:0',
+            'booklet_issue_date' => 'nullable|date',
             'is_booklet_lost' => 'nullable|boolean',
             'lost_letter_number' => 'nullable|string|max:100',
             'lost_letter_date' => 'nullable|date',
@@ -1865,6 +1866,7 @@ class TransactionController extends Controller
             'date_nusraw_puchal' => 'nullable|date',
             'NO_boxfile' => 'nullable|integer|min:0',
             'NO_boxfile_puchal' => 'nullable|integer|min:0',
+            'booklet_issue_date' => 'nullable|date',
             'is_booklet_lost' => 'nullable|boolean',
             'lost_letter_number' => 'nullable|string|max:100',
             'lost_letter_date' => 'nullable|date',
@@ -1879,17 +1881,34 @@ class TransactionController extends Controller
             'guarantor_phone' => 'nullable|string|max:50',
         ]);
 
-        $numYears = (int)($request->input('num_years', 1));
-        $isBus = $request->boolean('is_bus') || ($request->input('plate_type_id') == 4);
-        $typeId = (int)$request->transaction_type_id;
+        $isLockedFinancial = ($transaction->is_audited || $transaction->is_paid || $transaction->is_booklet_completed || $transaction->is_submitted);
 
-        $fees = FeeCalculatorService::calculate(
-            $typeId,
-            $numYears,
-            $isBus,
-            $request->input('start_date'),
-            $request->input('end_date')
-        );
+        $numYears = $isLockedFinancial ? (int)$transaction->num_years : (int)($request->input('num_years', 1));
+        $isBus = $request->boolean('is_bus') || ($request->input('plate_type_id') == 4);
+        $typeId = $isLockedFinancial ? (int)$transaction->transaction_type_id : (int)$request->transaction_type_id;
+
+        if ($isLockedFinancial) {
+            $validated['transaction_type_id'] = $transaction->transaction_type_id;
+            $fees = [
+                'num_years' => $transaction->num_years,
+                'pay_amount_years' => $transaction->pay_amount_years,
+                'pay_stamp' => $transaction->pay_stamp,
+                'pay_form' => $transaction->pay_form,
+                'pay_fine' => $transaction->pay_fine,
+                'pay_inspection' => $transaction->pay_inspection,
+                'total_pay' => $transaction->total_pay,
+                'start_date' => $transaction->start_date?->format('Y-m-d'),
+                'end_date' => $transaction->end_date?->format('Y-m-d'),
+            ];
+        } else {
+            $fees = FeeCalculatorService::calculate(
+                $typeId,
+                $numYears,
+                $isBus,
+                $request->input('start_date'),
+                $request->input('end_date')
+            );
+        }
 
         // Clean up fields for Cancellation (5) and Inspection (8) / Pledge (6)
         if (in_array($typeId, [5, 6, 8])) {
@@ -1958,8 +1977,8 @@ class TransactionController extends Controller
             'is_returned' => false,
             'return_reason' => null,
             'returned_from_stage' => null,
-            'is_inspected' => $keepInspection ? true : false,
-            'is_audited' => false,
+            'is_inspected' => $isLockedFinancial ? (bool)$transaction->is_inspected : ($keepInspection ? true : false),
+            'is_audited' => $isLockedFinancial ? (bool)$transaction->is_audited : false,
         ]));
 
         // Auto-sync shared citizen, vehicle, and guarantor details with ALL companion pledges/booklets
@@ -1999,8 +2018,8 @@ class TransactionController extends Controller
                 'is_returned'            => false,
                 'return_reason'          => null,
                 'returned_from_stage'    => null,
-                'is_inspected'           => ($keepInspection && $linkedPledge->is_inspected) ? true : false,
-                'is_audited'             => false,
+                'is_inspected'           => $isLockedFinancial ? (bool)$linkedPledge->is_inspected : (($keepInspection && $linkedPledge->is_inspected) ? true : false),
+                'is_audited'             => $isLockedFinancial ? (bool)$linkedPledge->is_audited : false,
             ];
             $linkedPledge->update($sharedFields);
             AuditLogger::log('هاوکاتکردنی ئۆتۆماتیکی زانیاری بەڵێننامەی بەستراو', Transaction::class, $linkedPledge->id, "هاوکاتکرا لەگەڵ دەرهێنانی دەفتەر بە بارکۆدی: {$transaction->barcode}", null, $sharedFields);

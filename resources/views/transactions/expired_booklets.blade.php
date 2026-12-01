@@ -123,9 +123,9 @@
     </div>
 
     <!-- Quick Stats Cards (High-contrast dual theme) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Expired Count -->
-        <a href="{{ route('transactions.expired_booklets', ['status' => 'expired', 'search' => request('search'), 'notice_status' => request('notice_status')]) }}" 
+        <a href="{{ route('transactions.expired_booklets', ['status' => 'expired', 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
            class="p-5 rounded-2xl border transition {{ $status === 'expired' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 ring-2 ring-rose-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-rose-400' }}">
             <div class="flex items-center justify-between">
                 <div>
@@ -140,7 +140,7 @@
         </a>
 
         <!-- Expiring Soon Count -->
-        <a href="{{ route('transactions.expired_booklets', ['status' => 'expiring_soon', 'search' => request('search'), 'notice_status' => request('notice_status')]) }}" 
+        <a href="{{ route('transactions.expired_booklets', ['status' => 'expiring_soon', 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
            class="p-5 rounded-2xl border transition {{ $status === 'expiring_soon' ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 ring-2 ring-amber-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-400' }}">
             <div class="flex items-center justify-between">
                 <div>
@@ -155,8 +155,8 @@
         </a>
 
         <!-- Total Count -->
-        <a href="{{ route('transactions.expired_booklets', ['status' => 'all', 'search' => request('search'), 'notice_status' => request('notice_status')]) }}" 
-           class="p-5 rounded-2xl border transition {{ $status === 'all' ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-500 ring-2 ring-sky-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-sky-400' }}">
+        <a href="{{ route('transactions.expired_booklets', ['status' => 'all', 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
+           class="p-5 rounded-2xl border transition {{ $status === 'all' && ($guarantorFilter ?? 'all') !== 'guarantor_only' ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-500 ring-2 ring-sky-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-sky-400' }}">
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-xs font-bold text-sky-700 dark:text-sky-400 block mb-1">کۆی گشتی بەدواداچوون</span>
@@ -168,6 +168,21 @@
             </div>
             <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 block">بەسەرچوو + لە ٣٠ ڕۆژدا بەسەرچوو</span>
         </a>
+
+        <!-- Guarantor Expirations Dedicated Card -->
+        <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => ($guarantorFilter ?? 'all') === 'guarantor_only' ? 'all' : 'guarantor_only']) }}" 
+           class="p-5 rounded-2xl border transition {{ ($guarantorFilter ?? 'all') === 'guarantor_only' ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 ring-2 ring-indigo-500/60 shadow-lg' : 'bg-white dark:bg-slate-900 border-indigo-300/60 dark:border-indigo-800/70 hover:border-indigo-500' }}">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-black text-indigo-700 dark:text-indigo-300 block mb-1">بەسەرچوونی دەفتەرە کەفیلدارەکان</span>
+                    <span class="text-3xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{{ number_format($guarantorExpiredCount ?? 0) }}</span>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+            </div>
+            <span class="text-[11px] text-indigo-600/80 dark:text-indigo-300/80 mt-2 block font-bold">بە جیا + واتسئەپ و ڤایبەری کەفیل</span>
+        </a>
     </div>
 
     <!-- Notice Campaign Filter Bar (ئاگادارکراو / نەنێردراو) -->
@@ -177,26 +192,26 @@
                 <i class="fa-solid fa-paper-plane text-sky-600 dark:text-sky-400"></i> فلتەری نامەکان:
             </span>
 
-            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'all']) }}" 
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'all', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
                class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? 'all') === 'all' ? 'bg-slate-800 text-white dark:bg-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200' }}">
                 گشت دەفتەرەکان ({{ $totalCount }})
             </a>
 
             <!-- Unnotified Leads (Fresh) -->
-            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unnotified']) }}" 
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unnotified', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
                class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($noticeStatus ?? '') === 'unnotified' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-800 hover:bg-sky-100' }}">
                 <i class="fa-solid fa-sparkles"></i>
                 <span>نەنێردراوەکان / نوێ ({{ $unnotifiedCount }})</span>
             </a>
 
             <!-- Notified -->
-            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'notified']) }}" 
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'notified', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
                class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? '') === 'notified' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-800 hover:bg-indigo-100' }}">
                 ئاگادارکراوەکان ({{ $notifiedCount }})
             </a>
 
             <!-- Attended (Green) -->
-            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'attended']) }}" 
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'attended', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
                class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100' }}">
                 <i class="fa-solid fa-circle-check"></i>
                 <span>هاتووە 🟢 ({{ $attendedNoticesCount }})</span>
@@ -335,6 +350,8 @@
                             $daysDiff = abs($rawDiff);
                             $normPhone = \App\Models\BookletNotice::normalizePhoneNumber($tx->phone_number);
                             $waMsg = urlencode(\App\Models\BookletNotice::generateDefaultMessage($tx->visitor_name ?? '', $tx->plate_number ?? '', $tx->booklet_number, $tx->end_date?->format('Y-m-d')));
+                            $normGuarantorPhone = \App\Models\BookletNotice::normalizePhoneNumber($tx->guarantor_phone);
+                            $waGuarantorMsg = urlencode("بەڕێز ({$tx->guarantor_name}) وەک کەفیلی هاووڵاتی ({$tx->visitor_name})، دەفتەری ئۆتۆمبێلی ژمارە ({$tx->plate_number}) ژمارە دەفتەر ({$tx->booklet_number}) لە بەرواری ({$tx->end_date?->format('Y-m-d')}) بەسەرچووە؛ تکایە بە زووترین کات پابەندبن بە گەڕاندنەوەی ئۆتۆمبێلەکە بۆ بەڕێوەبەرایەتی گومرگی سلێمانی.");
                         @endphp
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition" :class="selectedIds.includes({{ $tx->id }}) ? 'bg-sky-50/70 dark:bg-sky-950/30' : ''">
                             <!-- Checkbox -->
@@ -366,6 +383,11 @@
                                         <i class="fa-solid fa-user-shield"></i>
                                         <span>کەفیل: {{ $tx->guarantor_name ?: '-' }} ({{ $tx->citizen_country ?: '-' }})</span>
                                     </div>
+                                    @if($tx->guarantor_phone)
+                                        <div class="text-[10px] text-indigo-600 dark:text-indigo-300 font-mono flex items-center gap-1 font-bold mt-0.5" dir="ltr">
+                                            <i class="fa-solid fa-phone text-[9px]"></i> {{ $tx->guarantor_phone }}
+                                        </div>
+                                    @endif
                                 @endif
                             </td>
 
@@ -446,17 +468,33 @@
                             <!-- Quick Action Buttons -->
                             <td class="p-3.5 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                                    <!-- One-Click WhatsApp Direct -->
+                                    <!-- One-Click WhatsApp & Viber Direct (Citizen) -->
                                     @if($normPhone)
                                         <a href="https://wa.me/{{ $normPhone }}?text={{ $waMsg }}" target="_blank"
-                                           title="ناردنی نامەی ڕاستەوخۆ لە واتسئەپ" 
+                                           title="ناردنی نامەی واتسئەپ بۆ هاووڵاتی" 
                                            class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center shadow transition text-xs">
                                             <i class="fa-brands fa-whatsapp"></i>
                                         </a>
                                         <a href="viber://chat?number=%2B{{ $normPhone }}" target="_blank"
-                                           title="ناردنی نامەی ڕاستەوخۆ لە ڤایبەر" 
+                                           title="ناردنی نامەی ڤایبەر بۆ هاووڵاتی" 
                                            class="w-7 h-7 rounded-lg bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow transition text-xs">
                                             <i class="fa-brands fa-viber"></i>
+                                        </a>
+                                    @endif
+
+                                    <!-- One-Click WhatsApp & Viber Direct (Guarantor / کەفیل) -->
+                                    @if($normGuarantorPhone)
+                                        <a href="https://wa.me/{{ $normGuarantorPhone }}?text={{ $waGuarantorMsg }}" target="_blank"
+                                           title="واتسئەپ بۆ کەفیل ({{ $tx->guarantor_name }})" 
+                                           class="px-1.5 h-7 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-indigo-400/70 text-white flex items-center justify-center gap-1 shadow transition text-[10px] font-bold">
+                                            <i class="fa-brands fa-whatsapp text-xs"></i>
+                                            <span>کەفیل</span>
+                                        </a>
+                                        <a href="viber://chat?number=%2B{{ $normGuarantorPhone }}" target="_blank"
+                                           title="ڤایبەر بۆ کەفیل ({{ $tx->guarantor_name }})" 
+                                           class="px-1.5 h-7 rounded-lg bg-indigo-700 hover:bg-indigo-600 border border-purple-400/70 text-white flex items-center justify-center gap-1 shadow transition text-[10px] font-bold">
+                                            <i class="fa-brands fa-viber text-xs"></i>
+                                            <span>کەفیل</span>
                                         </a>
                                     @endif
 
