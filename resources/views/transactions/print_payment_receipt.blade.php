@@ -113,6 +113,12 @@
             cursor: grabbing;
         }
 
+        .calibrated-field.wrap-field {
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.45;
+        }
+
         .calibrated-field:hover {
             background: rgba(59, 130, 246, 0.25);
             outline: 1.5px dashed #2563eb;
@@ -359,8 +365,10 @@
             }
         }
 
-        $rasmAmount = ($transaction->pay_amount_years ?? 0) + ($transaction->pay_inspection ?? 0);
-        $hasFine = ($transaction->pay_fine > 0);
+        $rasmAmount = (float)($transaction->pay_amount_years ?? 0);
+        $inspectionAmount = (float)($transaction->pay_inspection ?? 0);
+        $hasInspection = ($inspectionAmount > 0);
+        $hasFine = (($transaction->pay_fine ?? 0) > 0);
     @endphp
 
     <!-- Floating Tooltip for Dragging Coordinates -->
@@ -719,61 +727,82 @@
                         {{ $transaction->visitor_name }}
                     </div>
 
+                    @php
+                        $rowTop = 75;
+                        $rowStep = 8.5;
+                    @endphp
+
                     <!-- 5. بڕی پارەی ڕەسم -->
-                    <div id="f-rcpt-rasm" class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" data-name-ku="بڕی پارەی ڕەسم" style="top: 76mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                    <div id="f-rcpt-rasm" class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" data-name-ku="بڕی پارەی ڕەسم" style="top: {{ $rowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                         {{ toKurdishDigits(number_format($rasmAmount)) }}
                     </div>
 
                     <!-- 6. وشەی (ڕەسم:) -->
-                    <div id="f-lbl-rasm" class="calibrated-field font-black" data-fid="f-lbl-rasm" data-name-ku="وشەی (ڕەسم:)" style="top: 76mm; right: 50mm; font-size: 13.5px;">
+                    <div id="f-lbl-rasm" class="calibrated-field font-black" data-fid="f-lbl-rasm" data-name-ku="وشەی (ڕەسم:)" style="top: {{ $rowTop }}mm; right: 49mm; font-size: 13px;">
                         ڕەسم:
                     </div>
 
+                    <!-- بڕی پارەی کەشف (بەجیا ئەگەر هەبێت) -->
+                    @if($hasInspection)
+                        @php $rowTop += $rowStep; @endphp
+                        <div id="f-rcpt-inspection" class="calibrated-field font-mono font-black" data-fid="f-rcpt-inspection" data-name-ku="بڕی پارەی کەشف" style="top: {{ $rowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($inspectionAmount)) }}
+                        </div>
+                        <div id="f-lbl-inspection" class="calibrated-field font-black" data-fid="f-lbl-inspection" data-name-ku="وشەی (کەشف:)" style="top: {{ $rowTop }}mm; right: 49mm; font-size: 13px;">
+                            کەشف:
+                        </div>
+                    @endif
+
                     <!-- 7. بڕی پارەی سزا (ئەگەر هەبێت) -->
                     @if($hasFine)
-                        <div id="f-rcpt-fine" class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" data-name-ku="بڕی پارەی سزا" style="top: 86mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $rowTop += $rowStep; @endphp
+                        <div id="f-rcpt-fine" class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" data-name-ku="بڕی پارەی سزا" style="top: {{ $rowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($transaction->pay_fine)) }}
                         </div>
-                        <div id="f-lbl-fine" class="calibrated-field font-black" data-fid="f-lbl-fine" data-name-ku="وشەی (سزا:)" style="top: 86mm; right: 50mm; font-size: 13.5px;">
+                        <div id="f-lbl-fine" class="calibrated-field font-black" data-fid="f-lbl-fine" data-name-ku="وشەی (سزا:)" style="top: {{ $rowTop }}mm; right: 49mm; font-size: 13px;">
                             سزا:
                         </div>
                     @endif
 
                     <!-- 8. بڕی پارەی پوول -->
-                    <div id="f-rcpt-stamp" class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" data-name-ku="بڕی پارەی پوول" style="top: {{ $hasFine ? '96mm' : '86mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                    @php $rowTop += $rowStep; @endphp
+                    <div id="f-rcpt-stamp" class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" data-name-ku="بڕی پارەی پوول" style="top: {{ $rowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                         {{ toKurdishDigits(number_format($transaction->pay_stamp)) }}
                     </div>
 
                     <!-- 9. وشەی (پوول:) -->
-                    <div id="f-lbl-stamp" class="calibrated-field font-black" data-fid="f-lbl-stamp" data-name-ku="وشەی (پوول:)" style="top: {{ $hasFine ? '96mm' : '86mm' }}; right: 50mm; font-size: 13.5px;">
+                    <div id="f-lbl-stamp" class="calibrated-field font-black" data-fid="f-lbl-stamp" data-name-ku="وشەی (پوول:)" style="top: {{ $rowTop }}mm; right: 49mm; font-size: 13px;">
                         پوول:
                     </div>
 
                     <!-- 10. بڕی پارەی فۆڕم -->
-                    <div id="f-rcpt-form" class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" data-name-ku="بڕی پارەی فۆڕم" style="top: {{ $hasFine ? '106mm' : '96mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                    @php $rowTop += $rowStep; @endphp
+                    <div id="f-rcpt-form" class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" data-name-ku="بڕی پارەی فۆڕم" style="top: {{ $rowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                         {{ toKurdishDigits(number_format($transaction->pay_form)) }}
                     </div>
 
                     <!-- 11. وشەی (فۆڕم:) -->
-                    <div id="f-lbl-form" class="calibrated-field font-black" data-fid="f-lbl-form" data-name-ku="وشەی (فۆڕم:)" style="top: {{ $hasFine ? '106mm' : '96mm' }}; right: 50mm; font-size: 13.5px;">
+                    <div id="f-lbl-form" class="calibrated-field font-black" data-fid="f-lbl-form" data-name-ku="وشەی (فۆڕم:)" style="top: {{ $rowTop }}mm; right: 49mm; font-size: 13px;">
                         فۆڕم:
                     </div>
 
-                    <!-- 12. ووردەکاری: جۆری مامەڵە و ساڵ -->
-                    <div id="f-dtl-txtype" class="calibrated-field font-black" data-fid="f-dtl-txtype" data-name-ku="ووردەکاری: جۆری مامەڵە" style="top: 76mm; right: 66mm; font-size: 13.5px;">
-                        جۆری مامەڵە: <span>{{ $transaction->transactionType->name_kurdish ?? '' }}</span>
+                    <!-- 12. ووردەکاری: جۆری مامەڵە و ساڵ (بێ تێکەڵبوون لەگەڵ ڕەسم/کەشف) -->
+                    <div id="f-dtl-txtype" class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" data-name-ku="ووردەکاری: جۆری مامەڵە" style="top: 75mm; right: 76mm; left: 8mm; font-size: 12.5px;">
+                        <div>جۆری مامەڵە: <span>{{ $transaction->transactionType->name_kurdish ?? '' }}</span></div>
                         @if(!$transaction->isCancellationOrInspection() && $transaction->requiresBooklet() && $transaction->num_years > 0)
-                            <span class="mr-1">(بڕی ساڵ: <strong>{{ toKurdishDigits($transaction->num_years) }} ساڵ</strong>)</span>
+                            <div class="text-[11.5px] font-bold mt-0.5">(بڕی ساڵ: <strong>{{ toKurdishDigits($transaction->num_years) }} ساڵ</strong>)</div>
                         @endif
                     </div>
 
+                    @php $detailsTop = $rowTop + 11; @endphp
+
                     <!-- 13. ووردەکاری: جۆری ئۆتۆمبێل -->
-                    <div id="f-dtl-carmake" class="calibrated-field font-bold" data-fid="f-dtl-carmake" data-name-ku="ووردەکاری: جۆری ئۆتۆمبێل" style="top: {{ $hasFine ? '118mm' : '108mm' }}; right: 50mm; font-size: 13.5px;">
+                    <div id="f-dtl-carmake" class="calibrated-field wrap-field font-bold" data-fid="f-dtl-carmake" data-name-ku="ووردەکاری: جۆری ئۆتۆمبێل" style="top: {{ $detailsTop }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                         جۆری ئۆتۆمبێل: <span>{{ $transaction->carMake->name_kurdish ?? '-' }}</span>
                     </div>
 
                     <!-- 14. ووردەکاری: ژمارەی تابلۆ -->
-                    <div id="f-dtl-plate" class="calibrated-field font-black" data-fid="f-dtl-plate" data-name-ku="ووردەکاری: ژمارەی تابلۆ" style="top: {{ $hasFine ? '128mm' : '118mm' }}; right: 50mm; font-size: 13.5px;">
+                    <div id="f-dtl-plate" class="calibrated-field wrap-field font-black" data-fid="f-dtl-plate" data-name-ku="ووردەکاری: ژمارەی تابلۆ" style="top: {{ $detailsTop + 9 }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                         ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($transaction->plate_number) }}</span>
                         @if($transaction->plateType)
                             <span class="text-xs font-bold">({{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish }})</span>
@@ -782,7 +811,7 @@
 
                     <!-- 15. ووردەکاری: ژمارەی شاسی -->
                     @if($transaction->chassis_number)
-                        <div id="f-dtl-chassis" class="calibrated-field font-bold font-mono" data-fid="f-dtl-chassis" data-name-ku="ووردەکاری: ژمارەی شاسی" style="top: {{ $hasFine ? '138mm' : '128mm' }}; right: 50mm; font-size: 12.5px;">
+                        <div id="f-dtl-chassis" class="calibrated-field wrap-field font-bold font-mono" data-fid="f-dtl-chassis" data-name-ku="ووردەکاری: ژمارەی شاسی" style="top: {{ $detailsTop + 18 }}mm; right: 50mm; left: 8mm; font-size: 12px;">
                             ژمارەی شاسی: <span>{{ $transaction->chassis_number }}</span>
                         </div>
                     @endif
@@ -862,59 +891,69 @@
                             {{ $linkedPledge->visitor_name }}
                         </div>
 
+                        @php
+                            $pRowTop = 75;
+                            $pRowStep = 8.5;
+                        @endphp
+
                         <!-- 5. بڕی پارەی ڕەسم -->
-                        <div id="f-rcpt-rasm-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" data-name-ku="بڕی پارەی ڕەسم" style="top: 76mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($pledgeRasm)) }}
+                        <div id="f-rcpt-rasm-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" data-name-ku="بڕی پارەی ڕەسم" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($linkedPledge->pay_amount_years ?? 0)) }}
                         </div>
 
                         <!-- 6. وشەی (ڕەسم:) -->
-                        <div id="f-lbl-rasm-pledge" class="calibrated-field font-black" data-fid="f-lbl-rasm" data-name-ku="وشەی (ڕەسم:)" style="top: 76mm; right: 50mm; font-size: 13.5px;">
+                        <div id="f-lbl-rasm-pledge" class="calibrated-field font-black" data-fid="f-lbl-rasm" data-name-ku="وشەی (ڕەسم:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
                             ڕەسم:
                         </div>
 
                         <!-- 7. بڕی پارەی سزا (ئەگەر هەبێت) -->
                         @if($pledgeHasFine)
-                            <div id="f-rcpt-fine-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" data-name-ku="بڕی پارەی سزا" style="top: 86mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            @php $pRowTop += $pRowStep; @endphp
+                            <div id="f-rcpt-fine-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" data-name-ku="بڕی پارەی سزا" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                                 {{ toKurdishDigits(number_format($linkedPledge->pay_fine)) }}
                             </div>
-                            <div id="f-lbl-fine-pledge" class="calibrated-field font-black" data-fid="f-lbl-fine" data-name-ku="وشەی (سزا:)" style="top: 86mm; right: 50mm; font-size: 13.5px;">
+                            <div id="f-lbl-fine-pledge" class="calibrated-field font-black" data-fid="f-lbl-fine" data-name-ku="وشەی (سزا:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
                                 سزا:
                             </div>
                         @endif
 
                         <!-- 8. بڕی پارەی پوول -->
-                        <div id="f-rcpt-stamp-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" data-name-ku="بڕی پارەی پوول" style="top: {{ $pledgeHasFine ? '96mm' : '86mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $pRowTop += $pRowStep; @endphp
+                        <div id="f-rcpt-stamp-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" data-name-ku="بڕی پارەی پوول" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($linkedPledge->pay_stamp)) }}
                         </div>
 
                         <!-- 9. وشەی (پوول:) -->
-                        <div id="f-lbl-stamp-pledge" class="calibrated-field font-black" data-fid="f-lbl-stamp" data-name-ku="وشەی (پوول:)" style="top: {{ $pledgeHasFine ? '96mm' : '86mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div id="f-lbl-stamp-pledge" class="calibrated-field font-black" data-fid="f-lbl-stamp" data-name-ku="وشەی (پوول:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
                             پوول:
                         </div>
 
                         <!-- 10. بڕی پارەی فۆڕم -->
-                        <div id="f-rcpt-form-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" data-name-ku="بڕی پارەی فۆڕم" style="top: {{ $pledgeHasFine ? '106mm' : '96mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $pRowTop += $pRowStep; @endphp
+                        <div id="f-rcpt-form-pledge" class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" data-name-ku="بڕی پارەی فۆڕم" style="top: {{ $pRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($linkedPledge->pay_form)) }}
                         </div>
 
                         <!-- 11. وشەی (فۆڕم:) -->
-                        <div id="f-lbl-form-pledge" class="calibrated-field font-black" data-fid="f-lbl-form" data-name-ku="وشەی (فۆڕم:)" style="top: {{ $pledgeHasFine ? '106mm' : '96mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div id="f-lbl-form-pledge" class="calibrated-field font-black" data-fid="f-lbl-form" data-name-ku="وشەی (فۆڕم:)" style="top: {{ $pRowTop }}mm; right: 49mm; font-size: 13px;">
                             فۆڕم:
                         </div>
 
                         <!-- 12. ووردەکاری: جۆری مامەڵە -->
-                        <div id="f-dtl-txtype-pledge" class="calibrated-field font-black" data-fid="f-dtl-txtype" data-name-ku="ووردەکاری: جۆری مامەڵە" style="top: 76mm; right: 66mm; font-size: 13.5px;">
-                            جۆری مامەڵە: <span>{{ $linkedPledge->transactionType->name_kurdish ?? 'بەڵێننامە' }}</span>
-                            <span class="mr-1 text-xs font-bold">(پاشکۆی دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</span>
+                        <div id="f-dtl-txtype-pledge" class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" data-name-ku="ووردەکاری: جۆری مامەڵە" style="top: 75mm; right: 76mm; left: 8mm; font-size: 12.5px;">
+                            <div>جۆری مامەڵە: <span>{{ $linkedPledge->transactionType->name_kurdish ?? 'بەڵێننامە' }}</span></div>
+                            <div class="text-[11px] font-bold mt-0.5">(پاشکۆی دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</div>
                         </div>
 
+                        @php $pDetailsTop = $pRowTop + 11; @endphp
+
                         <!-- 13. ووردەکاری: جۆری ئۆتۆمبێل -->
-                        <div id="f-dtl-carmake-pledge" class="calibrated-field font-bold" data-fid="f-dtl-carmake" data-name-ku="ووردەکاری: جۆری ئۆتۆمبێل" style="top: {{ $pledgeHasFine ? '118mm' : '108mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div id="f-dtl-carmake-pledge" class="calibrated-field wrap-field font-bold" data-fid="f-dtl-carmake" data-name-ku="ووردەکاری: جۆری ئۆتۆمبێل" style="top: {{ $pDetailsTop }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                             جۆری ئۆتۆمبێل: <span>{{ $linkedPledge->carMake->name_kurdish ?? '-' }}</span>
                         </div>
 
                         <!-- 14. ووردەکاری: ژمارەی تابلۆ -->
-                        <div id="f-dtl-plate-pledge" class="calibrated-field font-black" data-fid="f-dtl-plate" data-name-ku="ووردەکاری: ژمارەی تابلۆ" style="top: {{ $pledgeHasFine ? '128mm' : '118mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div id="f-dtl-plate-pledge" class="calibrated-field wrap-field font-black" data-fid="f-dtl-plate" data-name-ku="ووردەکاری: ژمارەی تابلۆ" style="top: {{ $pDetailsTop + 9 }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                             ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($linkedPledge->plate_number) }}</span>
                             @if($linkedPledge->plateType)
                                 <span class="text-xs font-bold">({{ $linkedPledge->plateType->clean_kurdish_name ?? $linkedPledge->plateType->name_kurdish }})</span>
@@ -923,7 +962,7 @@
 
                         <!-- 15. ووردەکاری: ژمارەی شاسی -->
                         @if($linkedPledge->chassis_number)
-                            <div id="f-dtl-chassis-pledge" class="calibrated-field font-bold font-mono" data-fid="f-dtl-chassis" data-name-ku="ووردەکاری: ژمارەی شاسی" style="top: {{ $pledgeHasFine ? '138mm' : '128mm' }}; right: 50mm; font-size: 12.5px;">
+                            <div id="f-dtl-chassis-pledge" class="calibrated-field wrap-field font-bold font-mono" data-fid="f-dtl-chassis" data-name-ku="ووردەکاری: ژمارەی شاسی" style="top: {{ $pDetailsTop + 18 }}mm; right: 50mm; left: 8mm; font-size: 12px;">
                                 ژمارەی شاسی: <span>{{ $linkedPledge->chassis_number }}</span>
                             </div>
                         @endif
@@ -1000,52 +1039,62 @@
                             {{ $guarantorPledge->guarantor_name ?: $guarantorPledge->visitor_name }}
                         </div>
 
+                        @php
+                            $gRowTop = 75;
+                            $gRowStep = 8.5;
+                        @endphp
+
                         <!-- 5. بڕی پارەی ڕەسم -->
-                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" style="top: 76mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
-                            {{ toKurdishDigits(number_format($guarantorRasm)) }}
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" style="top: {{ $gRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            {{ toKurdishDigits(number_format($guarantorPledge->pay_amount_years ?? 0)) }}
                         </div>
-                        <div class="calibrated-field font-black" data-fid="f-lbl-rasm" style="top: 76mm; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field font-black" data-fid="f-lbl-rasm" style="top: {{ $gRowTop }}mm; right: 49mm; font-size: 13px;">
                             ڕەسم:
                         </div>
 
                         @if($guarantorHasFine)
-                            <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" style="top: 86mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            @php $gRowTop += $gRowStep; @endphp
+                            <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" style="top: {{ $gRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                                 {{ toKurdishDigits(number_format($guarantorPledge->pay_fine)) }}
                             </div>
-                            <div class="calibrated-field font-black" data-fid="f-lbl-fine" style="top: 86mm; right: 50mm; font-size: 13.5px;">
+                            <div class="calibrated-field font-black" data-fid="f-lbl-fine" style="top: {{ $gRowTop }}mm; right: 49mm; font-size: 13px;">
                                 سزا:
                             </div>
                         @endif
 
                         <!-- 8. پوول -->
-                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" style="top: {{ $guarantorHasFine ? '96mm' : '86mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $gRowTop += $gRowStep; @endphp
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" style="top: {{ $gRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($guarantorPledge->pay_stamp)) }}
                         </div>
-                        <div class="calibrated-field font-black" data-fid="f-lbl-stamp" style="top: {{ $guarantorHasFine ? '96mm' : '86mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field font-black" data-fid="f-lbl-stamp" style="top: {{ $gRowTop }}mm; right: 49mm; font-size: 13px;">
                             پوول:
                         </div>
 
                         <!-- 10. فۆڕم -->
-                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" style="top: {{ $guarantorHasFine ? '106mm' : '96mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $gRowTop += $gRowStep; @endphp
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" style="top: {{ $gRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($guarantorPledge->pay_form)) }}
                         </div>
-                        <div class="calibrated-field font-black" data-fid="f-lbl-form" style="top: {{ $guarantorHasFine ? '106mm' : '96mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field font-black" data-fid="f-lbl-form" style="top: {{ $gRowTop }}mm; right: 49mm; font-size: 13px;">
                             فۆڕم:
                         </div>
 
-                        <!-- 12. ووردەکاری: جۆری مامەڵە -->
-                        <div class="calibrated-field font-black" data-fid="f-dtl-txtype" style="top: 76mm; right: 66mm; font-size: 13.5px;">
-                            جۆری مامەڵە: <span>بەڵێننامەی کەفیل</span>
-                            <span class="mr-1 text-xs font-bold">(کەفیلی: {{ $guarantorPledge->visitor_name }} - دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</span>
+                        <!-- 12. ووردەکاری: جۆری مامەڵە (بێ تێکەڵبوون و دەرچوون لە چوارچێوە) -->
+                        <div class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" style="top: 75mm; right: 76mm; left: 8mm; font-size: 12.5px;">
+                            <div>جۆری مامەڵە: <span>بەڵێننامەی کەفیل</span></div>
+                            <div class="text-[11px] font-bold mt-0.5">(کەفیلی: {{ $guarantorPledge->visitor_name }} - دەفتەر: {{ toKurdishDigits($transaction->barcode) }})</div>
                         </div>
 
+                        @php $gDetailsTop = $gRowTop + 11; @endphp
+
                         <!-- 13. جۆری ئۆتۆمبێل -->
-                        <div class="calibrated-field font-bold" data-fid="f-dtl-carmake" style="top: {{ $guarantorHasFine ? '118mm' : '108mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field wrap-field font-bold" data-fid="f-dtl-carmake" style="top: {{ $gDetailsTop }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                             جۆری ئۆتۆمبێل: <span>{{ $guarantorPledge->carMake->name_kurdish ?? '-' }}</span>
                         </div>
 
                         <!-- 14. ژمارەی تابلۆ -->
-                        <div class="calibrated-field font-black" data-fid="f-dtl-plate" style="top: {{ $guarantorHasFine ? '128mm' : '118mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field wrap-field font-black" data-fid="f-dtl-plate" style="top: {{ $gDetailsTop + 9 }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                             ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($guarantorPledge->plate_number) }}</span>
                             @if($guarantorPledge->plateType)
                                 <span class="text-xs font-bold">({{ $guarantorPledge->plateType->clean_kurdish_name ?? $guarantorPledge->plateType->name_kurdish }})</span>
@@ -1053,7 +1102,7 @@
                         </div>
 
                         @if($guarantorPledge->chassis_number)
-                            <div class="calibrated-field font-bold font-mono" data-fid="f-dtl-chassis" style="top: {{ $guarantorHasFine ? '138mm' : '128mm' }}; right: 50mm; font-size: 12.5px;">
+                            <div class="calibrated-field wrap-field font-bold font-mono" data-fid="f-dtl-chassis" style="top: {{ $gDetailsTop + 18 }}mm; right: 50mm; left: 8mm; font-size: 12px;">
                                 ژمارەی شاسی: <span>{{ $guarantorPledge->chassis_number }}</span>
                             </div>
                         @endif
@@ -1083,13 +1132,17 @@
 
             @if($linkedPledge || $guarantorPledge)
                 @php
-                    $uRasm = ($transaction->pay_amount_years ?? 0) + ($transaction->pay_inspection ?? 0)
-                        + ($linkedPledge ? (($linkedPledge->pay_amount_years ?? 0) + ($linkedPledge->pay_inspection ?? 0)) : 0)
-                        + ($guarantorPledge ? (($guarantorPledge->pay_amount_years ?? 0) + ($guarantorPledge->pay_inspection ?? 0)) : 0);
+                    $uRasm = (float)($transaction->pay_amount_years ?? 0)
+                        + (float)($linkedPledge?->pay_amount_years ?? 0)
+                        + (float)($guarantorPledge?->pay_amount_years ?? 0);
+                    $uInspection = (float)($transaction->pay_inspection ?? 0)
+                        + (float)($linkedPledge?->pay_inspection ?? 0)
+                        + (float)($guarantorPledge?->pay_inspection ?? 0);
                     $uFine = ($transaction->pay_fine ?? 0) + ($linkedPledge?->pay_fine ?? 0) + ($guarantorPledge?->pay_fine ?? 0);
                     $uStamp = ($transaction->pay_stamp ?? 0) + ($linkedPledge?->pay_stamp ?? 0) + ($guarantorPledge?->pay_stamp ?? 0);
                     $uForm = ($transaction->pay_form ?? 0) + ($linkedPledge?->pay_form ?? 0) + ($guarantorPledge?->pay_form ?? 0);
                     $uTotal = ($transaction->total_pay ?? 0) + ($linkedPledge?->total_pay ?? 0) + ($guarantorPledge?->total_pay ?? 0);
+                    $uHasInspection = $uInspection > 0;
                     $uHasFine = $uFine > 0;
                     $uCount = 1 + ($linkedPledge ? 1 : 0) + ($guarantorPledge ? 1 : 0);
                 @endphp
@@ -1127,61 +1180,82 @@
                         </div>
 
                         <!-- 4. ناوی سیانی -->
-                        <div class="calibrated-field font-black" data-fid="f-rcpt-name" style="top: 54.5mm; right: 46mm; font-size: 14.5px;">
+                        <div class="calibrated-field wrap-field font-black" data-fid="f-rcpt-name" style="top: 54.5mm; right: 46mm; left: 8mm; font-size: 14px;">
                             {{ $transaction->visitor_name }}
                             @if($guarantorPledge && $guarantorPledge->guarantor_name)
                                 <span class="text-xs font-bold">(کەفیل: {{ $guarantorPledge->guarantor_name }})</span>
                             @endif
                         </div>
 
-                        <!-- 5. بڕی پارەی ڕەسم + کەشف -->
-                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" style="top: 76mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php
+                            $uRowTop = 75;
+                            $uRowStep = 8.5;
+                        @endphp
+
+                        <!-- 5. بڕی پارەی ڕەسم (بەجیا) -->
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-rasm" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($uRasm)) }}
                         </div>
-                        <div class="calibrated-field font-black" data-fid="f-lbl-rasm" style="top: 76mm; right: 50mm; font-size: 13px;">
-                            ڕەسم+کەشف:
+                        <div class="calibrated-field font-black" data-fid="f-lbl-rasm" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 13px;">
+                            ڕەسم:
                         </div>
 
+                        <!-- بڕی پارەی کەشف (بەجیا) -->
+                        @if($uHasInspection)
+                            @php $uRowTop += $uRowStep; @endphp
+                            <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-inspection" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                                {{ toKurdishDigits(number_format($uInspection)) }}
+                            </div>
+                            <div class="calibrated-field font-black" data-fid="f-lbl-inspection" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 13px;">
+                                کەشف:
+                            </div>
+                        @endif
+
                         @if($uHasFine)
-                            <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" style="top: 86mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                            @php $uRowTop += $uRowStep; @endphp
+                            <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-fine" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                                 {{ toKurdishDigits(number_format($uFine)) }}
                             </div>
-                            <div class="calibrated-field font-black" data-fid="f-lbl-fine" style="top: 86mm; right: 50mm; font-size: 13.5px;">
+                            <div class="calibrated-field font-black" data-fid="f-lbl-fine" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 13px;">
                                 سزا:
                             </div>
                         @endif
 
                         <!-- 8. پوول (sum of stamps) -->
-                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" style="top: {{ $uHasFine ? '96mm' : '86mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $uRowTop += $uRowStep; @endphp
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-stamp" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($uStamp)) }}
                         </div>
-                        <div class="calibrated-field font-black" data-fid="f-lbl-stamp" style="top: {{ $uHasFine ? '96mm' : '86mm' }}; right: 50mm; font-size: 12.5px;">
+                        <div class="calibrated-field font-black" data-fid="f-lbl-stamp" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 12px;">
                             پوول ({{ toKurdishDigits($uCount) }} دانە):
                         </div>
 
                         <!-- 10. فۆڕم (sum of forms) -->
-                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" style="top: {{ $uHasFine ? '106mm' : '96mm' }}; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
+                        @php $uRowTop += $uRowStep; @endphp
+                        <div class="calibrated-field font-mono font-black" data-fid="f-rcpt-form" style="top: {{ $uRowTop }}mm; right: 10mm; min-width: 34mm; text-align: center; font-size: 15px;">
                             {{ toKurdishDigits(number_format($uForm)) }}
                         </div>
-                        <div class="calibrated-field font-black" data-fid="f-lbl-form" style="top: {{ $uHasFine ? '106mm' : '96mm' }}; right: 50mm; font-size: 12.5px;">
+                        <div class="calibrated-field font-black" data-fid="f-lbl-form" style="top: {{ $uRowTop }}mm; right: 49mm; font-size: 12px;">
                             فۆڕم ({{ toKurdishDigits($uCount) }} دانە):
                         </div>
 
-                        <!-- 12. ووردەکاری: جۆری مامەڵە و پێکهاتە -->
-                        <div class="calibrated-field font-black" data-fid="f-dtl-txtype" style="top: 76mm; right: 72mm; font-size: 12.5px; max-width: 80mm;">
+                        <!-- 12. ووردەکاری: جۆری مامەڵە و پێکهاتە (بێ تێکەڵبوون) -->
+                        <div class="calibrated-field wrap-field font-black" data-fid="f-dtl-txtype" style="top: 75mm; right: 80mm; left: 8mm; font-size: 12px;">
                             <div>جۆری مامەڵە: {{ $transaction->transactionType->name_kurdish ?? 'دەرهێنانی دەفتەر' }}@if($linkedPledge) + بەڵێننامە @endif @if($guarantorPledge) + بەڵێننامەی کەفیل @endif</div>
-                            <div class="text-[11px] font-bold mt-1">
-                                ١ ڕەسم ({{ toKurdishDigits(number_format($transaction->pay_amount_years ?? 0)) }}) + ١ کەشف ({{ toKurdishDigits(number_format($transaction->pay_inspection ?? 0)) }}) + {{ toKurdishDigits($uCount) }} پوول + {{ toKurdishDigits($uCount) }} فۆڕم
+                            <div class="text-[11px] font-bold mt-1 text-gray-800">
+                                ١ ڕەسم ({{ toKurdishDigits(number_format($uRasm)) }}) + ١ کەشف ({{ toKurdishDigits(number_format($uInspection)) }}) + {{ toKurdishDigits($uCount) }} پوول + {{ toKurdishDigits($uCount) }} فۆڕم
                             </div>
                         </div>
 
+                        @php $uDetailsTop = $uRowTop + 11; @endphp
+
                         <!-- 13. جۆری ئۆتۆمبێل -->
-                        <div class="calibrated-field font-bold" data-fid="f-dtl-carmake" style="top: {{ $uHasFine ? '118mm' : '108mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field wrap-field font-bold" data-fid="f-dtl-carmake" style="top: {{ $uDetailsTop }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                             جۆری ئۆتۆمبێل: <span>{{ $transaction->carMake->name_kurdish ?? '-' }}</span>
                         </div>
 
                         <!-- 14. ژمارەی تابلۆ -->
-                        <div class="calibrated-field font-black" data-fid="f-dtl-plate" style="top: {{ $uHasFine ? '128mm' : '118mm' }}; right: 50mm; font-size: 13.5px;">
+                        <div class="calibrated-field wrap-field font-black" data-fid="f-dtl-plate" style="top: {{ $uDetailsTop + 9 }}mm; right: 50mm; left: 8mm; font-size: 13px;">
                             ژمارە و تابلۆ: <span class="font-mono text-sm">{{ toKurdishDigits($transaction->plate_number) }}</span>
                             @if($transaction->plateType)
                                 <span class="text-xs font-bold">({{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish }})</span>
@@ -1189,7 +1263,7 @@
                         </div>
 
                         @if($transaction->chassis_number)
-                            <div class="calibrated-field font-bold font-mono" data-fid="f-dtl-chassis" style="top: {{ $uHasFine ? '138mm' : '128mm' }}; right: 50mm; font-size: 12.5px;">
+                            <div class="calibrated-field wrap-field font-bold font-mono" data-fid="f-dtl-chassis" style="top: {{ $uDetailsTop + 18 }}mm; right: 50mm; left: 8mm; font-size: 12px;">
                                 ژمارەی شاسی: <span>{{ $transaction->chassis_number }}</span>
                             </div>
                         @endif
