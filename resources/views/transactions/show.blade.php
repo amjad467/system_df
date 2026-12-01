@@ -173,9 +173,20 @@
             }
         }
     }
+
+    $activeLegalBlocks = \App\Models\LegalBlock::findActiveMatches(
+        $transaction->chassis_number,
+        $transaction->plate_number,
+        $transaction->visitor_name,
+        $transaction->phone_number,
+        $transaction->passport_number,
+        $transaction->id
+    );
 @endphp
 
 <div class="max-w-5xl mx-auto space-y-6 pb-24" x-data="{ 
+    showLegalBlockModal: false,
+    showLegalAlertPopup: {{ $activeLegalBlocks->count() > 0 ? 'true' : 'false' }},
     showStageOrderModal: {{ $stageOrderWarning ? 'true' : 'false' }},
     stageOrderAttempted: '{{ $stageOrderTargetName }}',
     stageOrderCurrentSection: '{{ $currentTurnSection }}',
@@ -606,6 +617,34 @@
     <!-- ========================================================================= -->
     <!-- 2. EXECUTIVE CUSTOMS DOSSIER (ناسنامەی فەرمی و ڕێکخراوی مامەڵە)            -->
     <!-- ========================================================================= -->
+    @if($activeLegalBlocks->count() > 0)
+        <div class="space-y-2">
+            @foreach($activeLegalBlocks as $lb)
+                <div class="p-4 rounded-2xl border-2 {{ $lb->block_type === 'block' ? 'bg-rose-50 dark:bg-rose-950/80 border-rose-500 text-rose-900 dark:text-rose-100' : 'bg-amber-50 dark:bg-amber-950/80 border-amber-500 text-amber-900 dark:text-amber-100' }} shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl {{ $lb->block_type === 'block' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950' }} flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid {{ $lb->block_type === 'block' ? 'fa-ban' : 'fa-bell' }}"></i>
+                        </div>
+                        <div class="space-y-0.5 text-xs">
+                            <div class="font-black text-sm">
+                                {{ $lb->block_type === 'block' ? '⛔ ڕاگرتنی یاسایی لەلایەن ئەدمینەوە (قەدەغەکردن)' : '⚠️ تێبینی و ئاگادارکردنەوەی ئەدمین' }}
+                            </div>
+                            <div class="font-bold leading-relaxed">{{ $lb->reason }}</div>
+                            <div class="text-[11px] opacity-80">تۆمارکراو لەلایەن: {{ $lb->created_by }} ({{ $lb->created_at?->format('Y-m-d') }})</div>
+                        </div>
+                    </div>
+                    @if(auth()->check() && auth()->user()->isAdmin())
+                        <form action="{{ route('legal_blocks.toggle', $lb->id) }}" method="POST" class="shrink-0">
+                            @csrf
+                            <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition cursor-pointer">
+                                لابردنی ڕاگرتن / تێبینی
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    @endif
     <div class="bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-lg dark:shadow-2xl overflow-hidden relative backdrop-blur-xl transition-colors duration-200">
 
         <!-- A. LUXURY ACCENT TOP BAR -->
@@ -1674,6 +1713,9 @@
                         @endif
                         <button @click="showCancelModal = true" class="px-3 py-2 bg-rose-950/60 hover:bg-rose-900 border border-rose-600/40 text-rose-300 text-xs font-bold rounded-xl transition flex items-center">
                             <i class="fa-solid fa-ban ml-1.5"></i> پووچەڵکردنەوەی مامەڵە (ئەدمین)
+                        </button>
+                        <button type="button" @click="showLegalBlockModal = true" class="px-3 py-2 bg-red-950/80 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold rounded-xl transition flex items-center cursor-pointer" title="دانانی ڕاگرتنی یاسایی یان تێبینی ئاگادارکردنەوە لەسەر ئەم ئۆتۆمبێلە / هاووڵاتییە">
+                            <i class="fa-solid fa-shield-halved ml-1.5 text-red-400"></i> ڕاگرتنی یاسایی / تێبینی ئەدمین
                         </button>
                     </div>
                 @endif
@@ -3573,6 +3615,80 @@
             </div>
         </div>
     </div>
+
+    <!-- MODAL: Legal Block / Admin Alert Popup on Screen -->
+    @if($activeLegalBlocks->count() > 0)
+    <div x-show="showLegalAlertPopup" x-cloak class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[170] flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-right ring-4 ring-rose-500/25" @click.away="showLegalAlertPopup = false">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-black text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-exclamation text-lg"></i>
+                    <span>ئاگاداری فەرمی ئەدمین لەسەر ئەم ئۆتۆمبێلە / هاووڵاتییە!</span>
+                </h3>
+                <button type="button" @click="showLegalAlertPopup = false" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                @foreach($activeLegalBlocks as $lb)
+                    <div class="p-3.5 rounded-xl border-2 {{ $lb->block_type === 'block' ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-500/70 text-rose-900 dark:text-rose-100' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-500/70 text-amber-900 dark:text-amber-100' }} space-y-1">
+                        <div class="font-black text-sm">{{ $lb->block_type === 'block' ? '⛔ ڕاگرتنی یاسایی (بلۆک)' : '⚠️ تێبینی ئاگادارکردنەوە' }}</div>
+                        <p class="font-bold leading-relaxed">{{ $lb->reason }}</p>
+                        <div class="text-[10px] opacity-80">لەلایەن: {{ $lb->created_by }} ({{ $lb->created_at?->format('Y-m-d') }})</div>
+                    </div>
+                @endforeach
+            </div>
+            <button type="button" @click="showLegalAlertPopup = false" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black text-xs rounded-xl shadow-lg cursor-pointer">
+                تێگەیشتم (داخستن)
+            </button>
+        </div>
+    </div>
+    @endif
+
+    <!-- MODAL: Admin Create Legal Block / Alert -->
+    @if(auth()->check() && auth()->user()->isAdmin())
+    <div x-show="showLegalBlockModal" x-cloak class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[175] flex items-center justify-center p-4">
+        <form action="{{ route('legal_blocks.store') }}" method="POST" class="bg-white dark:bg-slate-900 border-2 border-rose-500/80 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-right" @click.away="showLegalBlockModal = false">
+            @csrf
+            <input type="hidden" name="transaction_id" value="{{ $transaction->id }}">
+            <input type="hidden" name="chassis_number" value="{{ $transaction->chassis_number }}">
+            <input type="hidden" name="plate_number" value="{{ $transaction->plate_number }}">
+            <input type="hidden" name="visitor_name" value="{{ $transaction->visitor_name }}">
+            <input type="hidden" name="phone_number" value="{{ $transaction->phone_number }}">
+            <input type="hidden" name="passport_number" value="{{ $transaction->passport_number }}">
+
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-black text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>دانانی ڕاگرتنی یاسایی / تێبینی ئەدمین</span>
+                </h3>
+                <button type="button" @click="showLegalBlockModal = false" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
+                <div>هاووڵاتی: <strong class="text-slate-900 dark:text-white">{{ $transaction->visitor_name }}</strong></div>
+                <div>ئۆتۆمبێل: <strong class="font-mono text-sky-600 dark:text-sky-400">{{ $transaction->plate_number }} | {{ $transaction->chassis_number }}</strong></div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">جۆری ڕێکار *</label>
+                    <select name="block_type" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold text-slate-900 dark:text-white">
+                        <option value="block">ڕاگرتنی تەواو (قەدەغەکردنی دەفتەر و مامەڵەی نوێ)</option>
+                        <option value="alert">تەنها تێبینی و ئاگادارکردنەوە لەسەر شاشە</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">هۆکار / تێبینی ئەدمین *</label>
+                    <textarea name="reason" rows="3" required placeholder="هۆکاری یاسایی یان تێبینی بنووسە کە پێش هەر کارێک بێتە سەر شاشە..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" @click="showLegalBlockModal = false" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
+                <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black rounded-xl shadow-lg cursor-pointer">پاشەکەوتکردن</button>
+            </div>
+        </form>
+    </div>
+    @endif
 </div>
 
 <script>

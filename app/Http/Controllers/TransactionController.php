@@ -570,6 +570,44 @@ class TransactionController extends Controller
                 ];
             }
 
+            // پشکنینی مامەڵەی پێشووی تەواونەکراو (ئەگەر هەموو ڕێکار و قۆناغەکانی نێو سیستەم تەواو نەکرابن)
+            $incompletePrev = $this->findIncompletePreviousForVehicle(
+                $record->chassis_number,
+                $record->plate_number,
+                $plateTypeId ?? ($record->plate_type_id ? (int) $record->plate_type_id : null)
+            );
+            $hasIncompletePrevious = (bool) $incompletePrev;
+            $incompletePreviousData = null;
+            $incompletePreviousWarning = null;
+            if ($incompletePrev) {
+                $incTypeName = $incompletePrev->transactionType?->name_kurdish ?? 'مامەڵە';
+                $incStage = $incompletePrev->getCurrentStageName();
+                $incompletePreviousData = [
+                    'id' => $incompletePrev->id,
+                    'barcode' => $incompletePrev->barcode,
+                    'type_name' => $incTypeName,
+                    'current_stage' => $incStage,
+                    'visitor_name' => $incompletePrev->visitor_name,
+                ];
+                $incompletePreviousWarning = "تۆ لە جاری پێشوو هەموو ڕێکارەکانت ئەنجام نەداوە! مامەڵەی پێشوو بە بارکۆدی [{$incompletePrev->barcode}] ({$incTypeName}) هێشتا لە قۆناغی [{$incStage}] ماوە و ئەرشیف نەکراوە.";
+            }
+
+            // پشکنینی ڕاگرتنی یاسایی و تێبینییەکانی ئەدمین
+            $legalMatches = \App\Models\LegalBlock::findActiveMatches(
+                $record->chassis_number,
+                $record->plate_number,
+                $record->visitor_name,
+                $record->phone_number,
+                $record->passport_number
+            );
+            $legalBlocksData = $legalMatches->map(fn($b) => [
+                'id' => $b->id,
+                'block_type' => $b->block_type,
+                'reason' => $b->reason,
+                'created_by' => $b->created_by,
+                'created_at' => $b->created_at?->format('Y-m-d'),
+            ])->values();
+
             $formatted = $record->toArray();
             $formatted['car_make_kurdish'] = $record->carMake?->name_kurdish ?? '';
             $formatted['car_make_english'] = $record->carMake?->name_english ?? '';
@@ -599,8 +637,27 @@ class TransactionController extends Controller
                 'has_active_booklet' => $hasActiveBooklet,
                 'active_booklet' => $activeBookletData,
                 'active_booklet_warning' => $hasActiveBooklet ? 'تۆ دەفتەری پێشووت پووچەڵ نەکردووەتەوە' : null,
+                'has_incomplete_previous' => $hasIncompletePrevious,
+                'incomplete_previous' => $incompletePreviousData,
+                'incomplete_previous_warning' => $incompletePreviousWarning,
+                'legal_blocks' => $legalBlocksData,
             ]);
         }
+
+        $legalMatches = \App\Models\LegalBlock::findActiveMatches(
+            $chassis ?: null,
+            $plate ?: null,
+            $query ?: null,
+            $phone ?: null,
+            null
+        );
+        $legalBlocksData = $legalMatches->map(fn($b) => [
+            'id' => $b->id,
+            'block_type' => $b->block_type,
+            'reason' => $b->reason,
+            'created_by' => $b->created_by,
+            'created_at' => $b->created_at?->format('Y-m-d'),
+        ])->values();
 
         return response()->json([
             'found' => false,
@@ -610,7 +667,55 @@ class TransactionController extends Controller
             'has_active_booklet' => false,
             'active_booklet' => null,
             'active_booklet_warning' => null,
+            'has_incomplete_previous' => false,
+            'incomplete_previous' => null,
+            'incomplete_previous_warning' => null,
+            'legal_blocks' => $legalBlocksData,
         ]);
+    }
+
+    /**
+     * Find any incomplete (non-cancelled, non-submitted) administrative transaction for the same vehicle.
+     */
+    private function findIncompletePreviousForVehicle(?string $chassis, ?string $plate, ?int $plateTypeId = null): ?Transaction
+    {
+        $cleanChassis = $chassis ? strtoupper(preg_replace('/[\s\-\_\/]+/', '', trim($chassis))) : null;
+        if ($cleanChassis === '-' || $cleanChassis === '') {
+            $cleanChassis = null;
+        }
+        $cleanPlate = $plate ? strtoupper(preg_replace('/[\s\-\_\/]+/', '', trim($plate))) : null;
+        if ($cleanPlate === '-' || $cleanPlate === '') {
+            $cleanPlate = null;
+        }
+
+        if (!$cleanChassis && !$cleanPlate) {
+            return null;
+        }
+
+        return Transaction::with('transactionType')
+            ->whereIn('transaction_type_id', [1, 2, 3, 4, 5, 7, 8])
+            ->whereNull('cancelled_at')
+            ->where(function ($q) {
+                $q->whereNull('is_cancelled')->orWhere('is_cancelled', false);
+            })
+            ->where(function ($q) {
+                $q->whereNull('is_submitted')->orWhere('is_submitted', false);
+            })
+            ->where(function ($q) use ($cleanChassis, $cleanPlate, $plateTypeId) {
+                if ($cleanChassis) {
+                    $q->where('chassis_number', $cleanChassis);
+                }
+                if ($cleanPlate) {
+                    $q->orWhere(function ($pq) use ($cleanPlate, $plateTypeId) {
+                        $pq->where('plate_number', $cleanPlate);
+                        if ($plateTypeId) {
+                            $pq->where('plate_type_id', $plateTypeId);
+                        }
+                    });
+                }
+            })
+            ->latest('id')
+            ->first();
     }
 
     /**
@@ -1555,6 +1660,35 @@ class TransactionController extends Controller
                     ->withInput()
                     ->with('error', "ئەم ئۆتۆمبێلە (شاسی: {$activeBooklet->chassis_number} | تابلۆ: {$plateDisplay}) خاوەنی دەفتەری پێشووی چالاکە بە بارکۆدی [{$activeBooklet->barcode}] کە هێشتا پووچەڵ نەکراوەتەوە! ناتوانیت دووبارە دەرهێنانی نوێی بۆ بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە (شاسی جیاواز و تابلۆ یان جۆری تابلۆی جیاواز) دەتوانیت دەفتەری نوێی بۆ دەربکەیت.");
             }
+        }
+
+        // 1b. ڕێگری لە تۆمارکردنی هەر مامەڵەیەکی تر ئەگەر مامەڵەی پێشوو هەموو ڕێکار و قۆناغەکانی تەواو نەکردبێت
+        $incompletePrev = $this->findIncompletePreviousForVehicle(
+            $request->input('chassis_number'),
+            $request->input('plate_number'),
+            $request->input('plate_type_id') ? (int) $request->input('plate_type_id') : null
+        );
+        if ($incompletePrev) {
+            $incType = $incompletePrev->transactionType?->name_kurdish ?? 'مامەڵە';
+            $incStage = $incompletePrev->getCurrentStageName();
+            return redirect()->back()
+                ->withInput()
+                ->with('error', "تۆ لە جاری پێشوو هەموو ڕێکارەکانت ئەنجام نەداوە! مامەڵەی پێشوو (بارکۆد: {$incompletePrev->barcode} - {$incType}) هێشتا لە قۆناغی [{$incStage}] ماوە و تەواو نەکراوە.");
+        }
+
+        // 1c. ڕێگری یاسایی (لیستی ڕەش) لەلایەن ئەدمینەوە
+        $activeLegalBlocks = \App\Models\LegalBlock::findActiveMatches(
+            $request->input('chassis_number'),
+            $request->input('plate_number'),
+            $request->input('visitor_name'),
+            $request->input('phone_number'),
+            $request->input('passport_number')
+        );
+        $blockingRecord = $activeLegalBlocks->firstWhere('block_type', 'block');
+        if ($blockingRecord) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', "ڕاگرتنی یاسایی لەسەر ئەم ئۆتۆمبێلە / هاووڵاتییە هەیە لەلایەن ئەدمینەوە! ناتوانرێت مامەڵەی بۆ ئەنجام بدرێت. هۆکار: {$blockingRecord->reason}");
         }
 
         // 2. Auto-assign designated active Director if not explicitly selected

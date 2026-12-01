@@ -1500,6 +1500,61 @@
             </div>
         </div>
     </div>
+
+    <!-- MODAL: Incomplete Previous Transaction & Legal Block/Alert Guard -->
+    <div x-show="showAlertGuardModal" x-cloak class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[200] flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-rose-500/80 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-right ring-4 ring-rose-500/20" @click.away="showAlertGuardModal = false">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-black text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-exclamation"></i>
+                    </span>
+                    <span>ئاگاداری و ڕێگری لە تۆمارکردنی مامەڵە!</span>
+                </h3>
+                <button type="button" @click="showAlertGuardModal = false" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <template x-if="hasIncompletePrevious">
+                    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500/60 space-y-1.5">
+                        <div class="font-black text-rose-700 dark:text-rose-300 text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>تۆ لە جاری پێشوو هەموو ڕێکارەکانت ئەنجام نەداوە!</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 font-bold leading-relaxed" x-text="incompletePreviousWarning"></p>
+                        <template x-if="incompletePrevious">
+                            <div class="pt-1">
+                                <a :href="'/transactions/' + incompletePrevious.id" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    <span>کردنەوەی مامەڵە تەواونەکراوەکە (#<span x-text="incompletePrevious.barcode"></span>)</span>
+                                </a>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template x-for="blk in legalBlocks" :key="blk.id">
+                    <div :class="blk.block_type === 'block' ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-500/70' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-500/70'"
+                         class="p-3.5 rounded-xl border-2 space-y-1.5">
+                        <div class="font-black text-sm flex items-center gap-1.5"
+                             :class="blk.block_type === 'block' ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'">
+                            <i class="fa-solid" :class="blk.block_type === 'block' ? 'fa-ban' : 'fa-bell'"></i>
+                            <span x-text="blk.block_type === 'block' ? 'ڕاگرتنی یاسایی لەلایەن ئەدمینەوە (قەدەغەکردن)' : 'تێبینی و ئاگادارکردنەوەی ئەدمین'"></span>
+                        </div>
+                        <p class="text-slate-800 dark:text-slate-100 font-bold leading-relaxed" x-text="blk.reason"></p>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400">
+                            لەلایەن: <strong x-text="blk.created_by || 'ئەدمین'"></strong>
+                            <span x-show="blk.created_at" class="font-mono mr-1" x-text="'(' + blk.created_at + ')'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <button type="button" @click="showAlertGuardModal = false" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl transition cursor-pointer">
+                تێگەیشتم (داخستن)
+            </button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -1593,6 +1648,11 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         chassisPreviousInfo: initialTx || null,
         hasActiveBooklet: false,
         activeBooklet: null,
+        hasIncompletePrevious: false,
+        incompletePrevious: null,
+        incompletePreviousWarning: '',
+        legalBlocks: [],
+        showAlertGuardModal: false,
         searchBy: '',
         switchedToAnotherVehicle: false,
         _chassisTimer: null,
@@ -2094,10 +2154,24 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     this.isCheckingChassis = false;
                     this.hasActiveBooklet = Boolean(data && data.has_active_booklet);
                     this.activeBooklet = (data && data.active_booklet) ? data.active_booklet : null;
+                    this.hasIncompletePrevious = Boolean(data && data.has_incomplete_previous);
+                    this.incompletePrevious = (data && data.incomplete_previous) ? data.incomplete_previous : null;
+                    this.incompletePreviousWarning = (data && data.incomplete_previous_warning) ? data.incomplete_previous_warning : '';
+                    this.legalBlocks = (data && Array.isArray(data.legal_blocks)) ? data.legal_blocks : [];
                     this.searchBy = (data && data.search_by) ? data.search_by : (field === 'phone_number' ? 'person' : 'vehicle');
                     this.switchedToAnotherVehicle = false;
 
-                    if (this.isSameVehicleBlocked() && parseInt(this.typeId) === 1) {
+                    const hasHardBlock = this.legalBlocks.some(b => b.block_type === 'block');
+                    if (this.hasIncompletePrevious || this.legalBlocks.length > 0) {
+                        this.showAlertGuardModal = true;
+                    }
+
+                    if (hasHardBlock) {
+                        const blk = this.legalBlocks.find(b => b.block_type === 'block');
+                        this.validationError = 'ڕاگرتنی یاسایی لەلایەن ئەدمینەوە لەسەر ئەم ئۆتۆمبێلە/هاووڵاتییە هەیە: ' + (blk?.reason || '');
+                    } else if (this.hasIncompletePrevious) {
+                        this.validationError = this.incompletePreviousWarning;
+                    } else if (this.isSameVehicleBlocked() && parseInt(this.typeId) === 1) {
                         this.validationError = 'ئەم ئۆتۆمبێلە دەفتەری پێشووی پووچەڵ نەکردووەتەوە! ناتوانیت دووبارە دەرهێنان بۆ هەمان ئۆتۆمبێل بکەیت، بەڵام ئەگەر ئۆتۆمبێلێکی ترە دەتوانیت دەفتەری نوێی بۆ دەربکەیت.';
                     } else {
                         this.validationError = '';
@@ -2432,6 +2506,19 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         submitForm() {
             this.validationError = '';
             this.missingField = '';
+
+            const hardLegalBlock = (this.legalBlocks || []).find(b => b.block_type === 'block');
+            if (hardLegalBlock) {
+                this.validationError = 'ڕاگرتنی یاسایی لەلایەن ئەدمینەوە هەیە! ناتوانرێت مامەڵە تۆمار بکرێت. هۆکار: ' + hardLegalBlock.reason;
+                this.showAlertGuardModal = true;
+                return;
+            }
+
+            if (this.hasIncompletePrevious) {
+                this.validationError = this.incompletePreviousWarning || 'تۆ لە جاری پێشوو هەموو ڕێکارەکانت ئەنجام نەداوە!';
+                this.showAlertGuardModal = true;
+                return;
+            }
 
             // Requirement 1: Check active booklet duplicate blocking ONLY for the same vehicle
             if (parseInt(this.typeId) === 1 && this.isSameVehicleBlocked()) {

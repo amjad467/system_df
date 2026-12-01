@@ -156,6 +156,11 @@ Route::post('/transactions/{transaction}/correct-official-numbers', [Transaction
     Route::delete('/lookup/passport-issue-place/{passportIssuePlace}', [LookupController::class, 'destroyPassportIssuePlace'])->name('lookup.passport_issue_place.destroy');
 
     // Super Admin Settings & User Management
+    Route::get('/legal-blocks', [\App\Http\Controllers\LegalBlockController::class, 'index'])->name('legal_blocks.index');
+    Route::post('/legal-blocks', [\App\Http\Controllers\LegalBlockController::class, 'store'])->name('legal_blocks.store');
+    Route::post('/legal-blocks/{legalBlock}/toggle', [\App\Http\Controllers\LegalBlockController::class, 'toggle'])->name('legal_blocks.toggle');
+    Route::delete('/legal-blocks/{legalBlock}', [\App\Http\Controllers\LegalBlockController::class, 'destroy'])->name('legal_blocks.destroy');
+
     Route::get('/settings/backup/download', [SettingsController::class, 'backupDownload'])->name('settings.backup.download');
     Route::get('/settings/pricing', [SettingsController::class, 'pricing'])->name('settings.pricing');
     Route::post('/settings/pricing', [SettingsController::class, 'updatePricing'])->name('settings.pricing.update');

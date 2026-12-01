@@ -433,6 +433,12 @@
                                         <span>نرخەکان</span>
                                     </a>
                                 @endif
+                                @if(auth()->user()->isAdmin())
+                                    <a href="{{ route('legal_blocks.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('legal_blocks.*') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
+                                        <i class="fa-solid fa-ban w-4 text-center"></i>
+                                        <span>ڕاگرتنی یاسایی / لیستی ڕەش</span>
+                                    </a>
+                                @endif
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.restore'))
                                     <div class="border-t border-slate-200 dark:border-slate-800 my-1"></div>
                                     <a href="{{ route('transactions.trash') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('transactions.trash') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
