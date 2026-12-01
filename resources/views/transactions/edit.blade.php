@@ -663,7 +663,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1.5">بەرواری دەرچوونی دەفتەر</label>
-                    <input type="date" name="booklet_issue_date" value="{{ old('booklet_issue_date', $transaction->booklet_issue_date?->format('Y-m-d')) }}"
+                    <input type="date" name="booklet_issue_date" value="{{ old('booklet_issue_date', $transaction->booklet_issue_date ? \Carbon\Carbon::parse($transaction->booklet_issue_date)->format('Y-m-d') : '') }}"
                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono">
                 </div>
                 <div>
