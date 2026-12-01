@@ -195,7 +195,8 @@ class Transaction extends Model
 
     /**
      * Check if the transaction can be edited by the given user based on workflow stages.
-     * Rule: If a transaction has NOT moved to the stage after it, the user can edit/modify.
+     * Rule: Data Entry and Inspector can edit at all stages before Audit (and subsequent stages).
+     * Once Audit or any later stage is completed, edit authority belongs strictly to Admin.
      */
     public function canBeEditedByUser($user = null): bool
     {
@@ -203,38 +204,27 @@ class Transaction extends Model
         if (!$user) return false;
         if ($this->is_cancelled) return false;
 
-        // 1. Admin or user with explicit 'transactions.edit' permission can edit non-financial/non-official-number fields at any non-cancelled stage
-        if ($user->isAdmin() || $user->hasPermission('transactions.edit')) {
+        // 1. Admin can edit at any non-cancelled stage (financial/official numbers remain protected after Audit)
+        if ($user->isAdmin()) {
             return true;
         }
 
-        // 2. If the transaction has completed final submission (سەبمیت و ئەرشیف), locked for regular stage users
-        if ($this->is_submitted) return false;
-
-        // 3. In Payment stage or after Payment, locked for regular stage users unless returned
-        if (($this->is_audited || $this->is_paid) && !$this->is_returned) {
+        // 2. Once Audit or any subsequent stage is completed, edit authority moves strictly to Admin
+        $hasPassedAuditOrLater = ($this->is_audited || $this->is_paid || $this->is_booklet_completed || $this->is_submitted);
+        if ($hasPassedAuditOrLater) {
             return false;
         }
 
-        // 4. If the transaction was returned (گەڕاوە بۆ ڕاستکردنەوە), it can be edited
-        if ($this->is_returned) return true;
-
-        // 6. Stage 1: Data Entry (تۆماری سەرەتایی داتائەنتەری)
-        // Has not moved to Inspection (!is_inspected)
-        if (!$this->is_inspected && !$this->is_audited && !$this->is_paid && !$this->is_booklet_completed) {
-            return in_array($user->role, ['data_entry', 'inspector', 'auditor', 'cashier'])
-                || $user->hasPermission('transactions.create')
-                || $user->hasPermission('transactions.edit');
+        // 3. Before Audit (whether in Data Entry, Inspection, or Returned):
+        //    Both Data Entry and Inspector/Estimator (as well as Auditor / explicit edit permission) can edit.
+        if ($this->is_returned) {
+            return true;
         }
 
-        // 7. Stage 2: Inspection (کەشف و تەخمین)
-        // Completed inspection, but has NOT moved to Audit (!is_audited)
-        if ($this->is_inspected && !$this->is_audited && !$this->is_paid && !$this->is_booklet_completed) {
-            return in_array($user->role, ['inspector', 'auditor'])
-                || $user->hasPermission('transactions.inspect');
-        }
-
-        return false;
+        return in_array($user->role, ['data_entry', 'inspector', 'auditor'])
+            || $user->hasPermission('transactions.create')
+            || $user->hasPermission('transactions.inspect')
+            || $user->hasPermission('transactions.edit');
     }
 
     /**
