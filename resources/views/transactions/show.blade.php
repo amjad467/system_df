@@ -106,7 +106,7 @@
     $canSubmitThisType = in_array($typeId, [1, 2, 3, 4, 5, 7, 8]);
 
     $isPledgeDirect = ($typeId === 6);
-    $bookletTx = $isPledgeDirect ? $linkedPledge : $transaction;
+    $bookletTx = $isPledgeDirect ? $linkedPledge : ($typeId === 1 ? $transaction : null);
     $pledgeTx = $isPledgeDirect ? ($transaction->is_guarantor_pledge ? ($bookletTx?->getLinkedPledgeOrParent()) : $transaction) : ($bookletTx?->getLinkedCompanions()->where('is_guarantor_pledge', false)->first() ?? $linkedPledge);
     $hasCompanion = (bool)($bookletTx && $pledgeTx);
     $bookletFee = $bookletTx ? (float)$bookletTx->total_pay : 0;
@@ -1533,8 +1533,8 @@
             <div class="pt-4 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
 
-                    <!-- فەرمانبەری یاسایی: چاپی بەڵێننامە (ڕاستەوخۆ دوای داتائەنتەری) -->
-                    @if(auth()->user()->isAdmin() || auth()->user()->isLegal())
+                    <!-- فەرمانبەری یاسایی: چاپی بەڵێننامە (تەنها بۆ دەرهێنانی دەفتەر یان بەڵێننامە) -->
+                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal()))
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-lg shadow-amber-600/30 transition flex items-center gap-1.5" title="چاپی بەڵێننامەی یاسایی لەلایەن فەرمانبەری یاسایی">
                             <i class="fa-solid fa-file-contract text-amber-200"></i> چاپی بەڵێننامەی یاسایی
                         </a>
@@ -2274,17 +2274,18 @@
                     پارەی مامەڵەکە بە سەرکەوتوویی وەرگیرا و ژمارەی پسوولەکان تۆمارکران:
                 </p>
                 <div class="text-xs text-emerald-200/90 space-y-1 font-mono">
-                    @if($bookletTx && $bookletTx->is_paid)
-                        <p>• وەسڵی دەرهێنانی دەفتەر ({{ number_format($bookletFee) }} د.ع): <strong class="text-white">{{ $bookletTx->receipt_37a_number }}</strong></p>
-                    @endif
-                    @if($pledgeTx && $pledgeTx->is_paid)
-                        <p>• وەسڵی بەڵێننامەی دەفتەر ({{ number_format($pledgeFee) }} د.ع): <strong class="text-amber-300">{{ $pledgeTx->receipt_37a_number }}</strong></p>
-                    @endif
-                    @if($guarantorPledge && $guarantorPledge->is_paid)
-                        <p>• وەسڵی بەڵێننامەی کەفیل ({{ number_format($guarantorFee) }} د.ع): <strong class="text-indigo-300">{{ $guarantorPledge->receipt_37a_number }}</strong></p>
-                    @endif
-                    @if(!$hasCompanion)
-                        <p>• وەسڵی سەرەکی ({{ $typeName }}): <strong class="text-white">{{ $transaction->receipt_37a_number }}</strong></p>
+                    @if($hasCompanion)
+                        @if($bookletTx && $bookletTx->is_paid)
+                            <p>• وەسڵی دەرهێنانی دەفتەر ({{ number_format($bookletFee) }} د.ع): <strong class="text-white">{{ $bookletTx->receipt_37a_number }}</strong></p>
+                        @endif
+                        @if($pledgeTx && $pledgeTx->is_paid)
+                            <p>• وەسڵی بەڵێننامەی دەفتەر ({{ number_format($pledgeFee) }} د.ع): <strong class="text-amber-300">{{ $pledgeTx->receipt_37a_number }}</strong></p>
+                        @endif
+                        @if($guarantorPledge && $guarantorPledge->is_paid)
+                            <p>• وەسڵی بەڵێننامەی کەفیل ({{ number_format($guarantorFee) }} د.ع): <strong class="text-indigo-300">{{ $guarantorPledge->receipt_37a_number }}</strong></p>
+                        @endif
+                    @else
+                        <p>• وەسڵی سەرەکی ({{ $typeName }} - {{ number_format($transaction->total_pay) }} د.ع): <strong class="text-white">{{ $transaction->receipt_37a_number }}</strong></p>
                     @endif
                 </div>
             </div>
@@ -3505,8 +3506,8 @@
                         @endif
                     @endif
 
-                    <!-- نوسراوە ئیدارییەکان بۆ وردبینی (نیشانەی ڕەفتارنەکردن & نووسراوی پووچەڵکردنەوە) -->
-                    @if(auth()->user()->isAdmin() || auth()->user()->isLegal() || auth()->user()->hasPermission('prints.pledge'))
+                    <!-- نوسراوە ئیدارییەکان (بەڵێننامەی یاسایی تەنها بۆ دەرهێنانی دەفتەر و بەڵێننامە) -->
+                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || auth()->user()->hasPermission('prints.pledge')))
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1" title="چاپی بەڵێننامەی یاسایی">
                             <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
                         </a>
