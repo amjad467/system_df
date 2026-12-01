@@ -137,7 +137,7 @@
     linkedReceipt: '',
     guarantorReceipt: '',
     singleUnifiedReceipt: false,
-    showExtraDetails: {{ (!$transaction->is_inspected || ($transaction->is_audited && !$transaction->is_paid)) ? 'false' : 'true' }},
+    showExtraDetails: false,
     hasLinked: {{ ($hasCompanion && !$pledgeTx->is_paid) ? 'true' : 'false' }},
     hasGuarantorPledge: {{ ($guarantorPledge && !$guarantorPledge->is_paid) ? 'true' : 'false' }},
     printChoice: '{{ session('payment_print_choice', 'both') }}',
