@@ -789,26 +789,26 @@
                         </label>
                         <span x-show="!residencyType" class="text-[10px] font-bold text-amber-500 animate-pulse">هەڵبژێرە</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5">
+                    <div class="grid grid-cols-2 gap-2">
                         <button type="button"
                                 @click="residencyType = 'kurdistan'; hasGuarantor = false; if (missingField === 'residencyType') missingField = ''; calculateFees()"
-                                :class="residencyType === 'kurdistan' ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/25 ring-1 ring-emerald-400' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-emerald-500/60'"
-                                class="px-2 py-2 rounded-lg border text-[11px] font-black transition flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
-                            <span class="flex items-center gap-1">
-                                <i class="fa-solid fa-house-user text-[10px]"></i>
+                                :class="residencyType === 'kurdistan' ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/40 ring-2 ring-emerald-400/70 scale-[1.02]' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 hover:border-emerald-500'"
+                                class="px-2.5 py-2.5 rounded-xl border-2 text-[11px] font-black transition-all duration-150 flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-house-user text-xs"></i>
                                 <span>هەرێمی کوردستان</span>
                             </span>
-                            <span class="text-[9px] font-semibold opacity-85">بێ کەفیل</span>
+                            <span class="text-[9px] font-bold opacity-90">بێ کەفیل</span>
                         </button>
                         <button type="button"
                                 @click="residencyType = 'outside'; hasGuarantor = true; if (missingField === 'residencyType') missingField = ''; calculateFees()"
-                                :class="residencyType === 'outside' ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25 ring-1 ring-indigo-400' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-indigo-500/60'"
-                                class="px-2 py-2 rounded-lg border text-[11px] font-black transition flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
-                            <span class="flex items-center gap-1">
-                                <i class="fa-solid fa-user-shield text-[10px]"></i>
+                                :class="residencyType === 'outside' ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/40 ring-2 ring-amber-400/70 scale-[1.02]' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 hover:border-amber-500'"
+                                class="px-2.5 py-2.5 rounded-xl border-2 text-[11px] font-black transition-all duration-150 flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-shield text-xs"></i>
                                 <span>دەرەوەی هەرێم</span>
                             </span>
-                            <span class="text-[9px] font-semibold opacity-85">عێراق / بیانی (بە کەفیل)</span>
+                            <span class="text-[9px] font-bold opacity-90">عێراق / بیانی (بە کەفیل)</span>
                         </button>
                     </div>
                 </div>

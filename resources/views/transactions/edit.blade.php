@@ -133,18 +133,18 @@
                         <i class="fa-solid fa-passport text-sky-400"></i>
                         <span>جۆری ناسنامە / دانیشتووی هاووڵاتی</span>
                     </label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button type="button"
                                 @click="hasGuarantor = false; calculateFees()"
-                                :class="!hasGuarantor ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/25 ring-1 ring-emerald-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-emerald-500/60'"
-                                class="px-3 py-2 rounded-xl border text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer">
+                                :class="!hasGuarantor ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/35 ring-2 ring-emerald-400/70' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'"
+                                class="px-3 py-2.5 rounded-xl border-2 text-xs font-black transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-house-user"></i>
                             <span>هەرێمی کوردستان (بێ کەفیل)</span>
                         </button>
                         <button type="button"
                                 @click="hasGuarantor = true; calculateFees()"
-                                :class="hasGuarantor ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25 ring-1 ring-indigo-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-indigo-500/60'"
-                                class="px-3 py-2 rounded-xl border text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer">
+                                :class="hasGuarantor ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/35 ring-2 ring-amber-400/70' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-900/60'"
+                                class="px-3 py-2.5 rounded-xl border-2 text-xs font-black transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-user-shield"></i>
                             <span>دەرەوەی هەرێم / عێراق و بیانی (بە کەفیل)</span>
                         </button>
