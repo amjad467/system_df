@@ -124,6 +124,8 @@
                             <th class="p-3">٣ ساڵ (د.ع)</th>
                             <th class="p-3">پول (د.ع)</th>
                             <th class="p-3">فۆڕم (د.ع)</th>
+                            <th class="p-3 text-emerald-400">ڕەسمی پوول (د.ع)</th>
+                            <th class="p-3 text-emerald-400">ڕەسمی تەسدیق (د.ع)</th>
                             <th class="p-3">سزا (د.ع)</th>
                             <th class="p-3">کەشف (د.ع)</th>
                             <th class="p-3">کەشفى پاس</th>
@@ -146,17 +148,37 @@
                                     <input type="number" name="prices[{{ $tt->id }}][pay_3_year]" value="{{ (int)$tt->pay_3_year }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
                                 </td>
                                 @php $isPledgeRow = ($tt->id == 6 || str_contains($tt->name_kurdish, 'بەڵێننامە')); @endphp
-                                <td class="p-2">
+                                <td class="p-2 text-center">
                                     @if($isPledgeRow)
-                                        <span class="block text-[10px] font-black text-emerald-400 mb-0.5">ڕەسمی پوول</span>
+                                        <input type="hidden" name="prices[{{ $tt->id }}][stamp_pay]" value="0">
+                                        <span class="text-slate-600 font-mono text-xs">—</span>
+                                    @else
+                                        <input type="number" name="prices[{{ $tt->id }}][stamp_pay]" value="{{ (int)$tt->stamp_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
                                     @endif
-                                    <input type="number" name="prices[{{ $tt->id }}][stamp_pay]" value="{{ (int)$tt->stamp_pay }}" class="w-20 bg-slate-900 border {{ $isPledgeRow ? 'border-emerald-500/50' : 'border-slate-700' }} rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
                                 </td>
-                                <td class="p-2">
+                                <td class="p-2 text-center">
                                     @if($isPledgeRow)
-                                        <span class="block text-[10px] font-black text-emerald-400 mb-0.5">ڕەسمی تەسدیق</span>
+                                        <input type="hidden" name="prices[{{ $tt->id }}][form_pay]" value="0">
+                                        <span class="text-slate-600 font-mono text-xs">—</span>
+                                    @else
+                                        <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
                                     @endif
-                                    <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-20 bg-slate-900 border {{ $isPledgeRow ? 'border-emerald-500/50' : 'border-slate-700' }} rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
+                                </td>
+                                <td class="p-2 text-center">
+                                    @if($isPledgeRow)
+                                        <input type="number" name="prices[{{ $tt->id }}][pledge_stamp_pay]" value="{{ (int)($tt->pledge_stamp_pay ?? $tt->stamp_pay ?? 4000) }}" class="w-20 bg-slate-900 border border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-mono text-emerald-300 font-bold">
+                                    @else
+                                        <input type="hidden" name="prices[{{ $tt->id }}][pledge_stamp_pay]" value="0">
+                                        <span class="text-slate-600 font-mono text-xs">—</span>
+                                    @endif
+                                </td>
+                                <td class="p-2 text-center">
+                                    @if($isPledgeRow)
+                                        <input type="number" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="{{ (int)($tt->pledge_tasdiq_pay ?? $tt->form_pay ?? 4000) }}" class="w-20 bg-slate-900 border border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-mono text-emerald-300 font-bold">
+                                    @else
+                                        <input type="hidden" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="0">
+                                        <span class="text-slate-600 font-mono text-xs">—</span>
+                                    @endif
                                 </td>
                                 <td class="p-2">
                                     <input type="number" name="prices[{{ $tt->id }}][fine_pay]" value="{{ (int)$tt->fine_pay }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-amber-400">

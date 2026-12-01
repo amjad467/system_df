@@ -9,6 +9,8 @@
             'pay_3_year' => (float)$t->pay_3_year,
             'stamp_pay' => (float)$t->stamp_pay,
             'form_pay' => (float)$t->form_pay,
+            'pledge_stamp_pay' => (float)($t->pledge_stamp_pay ?? 0),
+            'pledge_tasdiq_pay' => (float)($t->pledge_tasdiq_pay ?? 0),
             'fine_pay' => (float)$t->fine_pay,
             'inspection_pay' => (float)$t->inspection_pay,
             'bus_inspection_pay' => (float)$t->bus_inspection_pay,
@@ -745,8 +747,8 @@
 
                 if (typeId === 6) { // بەڵێننامە
                     payYears = 0;
-                    stamp = (r && r.stamp_pay !== undefined && r.stamp_pay !== null) ? parseFloat(r.stamp_pay) : 4000;
-                    form = (r && r.form_pay !== undefined && r.form_pay !== null) ? parseFloat(r.form_pay) : 4000;
+                    stamp = (r && r.pledge_stamp_pay && parseFloat(r.pledge_stamp_pay) > 0) ? parseFloat(r.pledge_stamp_pay) : ((r && r.stamp_pay && parseFloat(r.stamp_pay) > 0) ? parseFloat(r.stamp_pay) : 4000);
+                    form = (r && r.pledge_tasdiq_pay && parseFloat(r.pledge_tasdiq_pay) > 0) ? parseFloat(r.pledge_tasdiq_pay) : ((r && r.form_pay && parseFloat(r.form_pay) > 0) ? parseFloat(r.form_pay) : 4000);
                     fine = (r && r.fine_pay !== undefined && r.fine_pay !== null) ? parseFloat(r.fine_pay) : 0;
                     inspection = 0;
                 } else if (r) {

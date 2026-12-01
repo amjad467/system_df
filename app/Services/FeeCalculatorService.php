@@ -34,11 +34,11 @@ class FeeCalculatorService
             $endDate = $customEndDate ? Carbon::parse($customEndDate) : null;
         }
 
-        // Pledge Form (Type 6): Fee from database settings (default 4,000 ڕەسمی پوول + 4,000 ڕەسمی تەسدیق = 8,000)
+        // Pledge Form (Type 6): Fee from dedicated pledge columns (default 4,000 ڕەسمی پوول + 4,000 ڕەسمی تەسدیق = 8,000)
         if ($transactionTypeId == 6 || ($txType && str_contains($txType->name_kurdish, 'بەڵێننامە'))) {
             $payYears = 0;
-            $stamp = $txType ? (float)$txType->stamp_pay : 4000;
-            $form = $txType ? (float)$txType->form_pay : 4000;
+            $stamp = ($txType && (float)$txType->pledge_stamp_pay > 0) ? (float)$txType->pledge_stamp_pay : ($txType && (float)$txType->stamp_pay > 0 ? (float)$txType->stamp_pay : 4000);
+            $form = ($txType && (float)$txType->pledge_tasdiq_pay > 0) ? (float)$txType->pledge_tasdiq_pay : ($txType && (float)$txType->form_pay > 0 ? (float)$txType->form_pay : 4000);
             $fine = $txType ? (float)$txType->fine_pay : 0;
             $inspection = 0;
             $startDate = null;

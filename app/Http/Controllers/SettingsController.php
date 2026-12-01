@@ -69,6 +69,8 @@ class SettingsController extends Controller
                     'pay_3_year' => isset($data['pay_3_year']) && $data['pay_3_year'] !== '' ? (float)$data['pay_3_year'] : 0,
                     'stamp_pay' => isset($data['stamp_pay']) && $data['stamp_pay'] !== '' ? (float)$data['stamp_pay'] : 0,
                     'form_pay' => isset($data['form_pay']) && $data['form_pay'] !== '' ? (float)$data['form_pay'] : 0,
+                    'pledge_stamp_pay' => isset($data['pledge_stamp_pay']) && $data['pledge_stamp_pay'] !== '' ? (float)$data['pledge_stamp_pay'] : 0,
+                    'pledge_tasdiq_pay' => isset($data['pledge_tasdiq_pay']) && $data['pledge_tasdiq_pay'] !== '' ? (float)$data['pledge_tasdiq_pay'] : 0,
                     'fine_pay' => isset($data['fine_pay']) && $data['fine_pay'] !== '' ? (float)$data['fine_pay'] : 0,
                     'inspection_pay' => isset($data['inspection_pay']) && $data['inspection_pay'] !== '' ? (float)$data['inspection_pay'] : 0,
                     'bus_inspection_pay' => isset($data['bus_inspection_pay']) && $data['bus_inspection_pay'] !== '' ? (float)$data['bus_inspection_pay'] : 0,

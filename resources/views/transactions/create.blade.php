@@ -9,6 +9,8 @@
             'pay_3_year' => (float)$t->pay_3_year,
             'stamp_pay' => (float)$t->stamp_pay,
             'form_pay' => (float)$t->form_pay,
+            'pledge_stamp_pay' => (float)($t->pledge_stamp_pay ?? 0),
+            'pledge_tasdiq_pay' => (float)($t->pledge_tasdiq_pay ?? 0),
             'fine_pay' => (float)$t->fine_pay,
             'inspection_pay' => (float)$t->inspection_pay,
             'bus_inspection_pay' => (float)$t->bus_inspection_pay,
@@ -2369,10 +2371,10 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.fees.inspectionPay = inspection;
             this.fees.finePay = fine;
 
-            // نرخ و تێچووی فۆڕمی بەڵێننامە (Type 6) لە ڕێکخستنەکان وەردەگیرێت
+            // نرخ و تێچووی فۆڕمی بەڵێننامە (Type 6) لە ستوونە تایبەتەکانی ڕەسمی پوول و تەسدیق وەردەگیرێت
             const pledgeRate = this.rates[6] || {};
-            const pledgeStamp = (pledgeRate.stamp_pay !== undefined && pledgeRate.stamp_pay !== null && pledgeRate.stamp_pay !== '') ? parseFloat(pledgeRate.stamp_pay) : 4000;
-            const pledgeForm = (pledgeRate.form_pay !== undefined && pledgeRate.form_pay !== null && pledgeRate.form_pay !== '') ? parseFloat(pledgeRate.form_pay) : 4000;
+            const pledgeStamp = (pledgeRate.pledge_stamp_pay && parseFloat(pledgeRate.pledge_stamp_pay) > 0) ? parseFloat(pledgeRate.pledge_stamp_pay) : ((pledgeRate.stamp_pay && parseFloat(pledgeRate.stamp_pay) > 0) ? parseFloat(pledgeRate.stamp_pay) : 4000);
+            const pledgeForm = (pledgeRate.pledge_tasdiq_pay && parseFloat(pledgeRate.pledge_tasdiq_pay) > 0) ? parseFloat(pledgeRate.pledge_tasdiq_pay) : ((pledgeRate.form_pay && parseFloat(pledgeRate.form_pay) > 0) ? parseFloat(pledgeRate.form_pay) : 4000);
             const pledgeFee = pledgeStamp + pledgeForm;
             this.fees.pledgeTotal = (typeId === 1) ? pledgeFee : 0;
             this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeFee : 0;
