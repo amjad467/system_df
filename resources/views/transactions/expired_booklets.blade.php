@@ -108,10 +108,15 @@
             alert('هیچ ژمارە تەلەفۆنێکی دروست لەم لیستەدا نییە.');
             return;
         }
+        let blockedAlerted = false;
         items.forEach((item, idx) => {
             const url = (this.channel === 'whatsapp' ? item.whatsapp_url : item.viber_url);
             setTimeout(() => {
-                window.open(url, '_blank');
+                const win = window.open(url, '_blank');
+                if ((!win || win.closed || typeof win.closed === 'undefined') && !blockedAlerted) {
+                    blockedAlerted = true;
+                    alert('وێبگەڕەکەت (Browser) ڕێگری لە کردنەوەی باقی پەنجەرەکان کرد (Pop-up Blocked)!\n\nبۆ ئەوەی هەموویان پێکەوە بکرێنەوە:\n١. لە سەرەوەی وێبگەڕەکە (لای ناونیشانی سایتەکە) کلیک لەسەر نیشانەی (Pop-up blocked) بکە و هەڵبژێرە: Always allow pop-ups and redirects.\n٢. یان لە لیستەکەی خوارەوە یەک بە یەک کلیکیان لێ بکە، یان WhatsApp API بێبەرامبەر چالاک بکە.');
+                }
             }, idx * 450);
         });
     },
