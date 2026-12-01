@@ -1,3 +1,10 @@
+@php
+    if (!function_exists('toKurdishDigits')) {
+        function toKurdishDigits($number) {
+            return (string)$number;
+        }
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>

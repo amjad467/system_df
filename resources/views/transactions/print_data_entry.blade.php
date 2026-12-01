@@ -1,4 +1,10 @@
 @php
+    if (!function_exists('toKurdishDigits')) {
+        function toKurdishDigits($number) {
+            return (string)$number;
+        }
+    }
+
     $linked = $transaction->getLinkedPledgeOrParent();
     if ($linked && !$linked->relationLoaded('transactionType')) {
         $linked->load(['transactionType', 'trafficDirectorate', 'plateType', 'carMake', 'carColor']);
