@@ -114,9 +114,75 @@
     $guarantorFee = $guarantorPledge ? (float)$guarantorPledge->total_pay : 0;
     $totalCombinedPay = $hasCompanion ? ($bookletFee + $pledgeFee + $guarantorFee) : (float)$transaction->total_pay;
     $auditCombinedPay = (int)$totalCombinedPay;
+
+    // ڕێکخستنی ئاگادارکردنەوەی ڕیزبەندی قۆناغەکان (نەهێشتنی تێپەڕاندنی ستێپ پێش ستێپ)
+    $requiresBookletOrder = $transaction->requiresBooklet();
+    $currentTurnStep = 7;
+    $currentTurnSection = 'تەواوکراو و ئەرشیفکراو';
+
+    if (!$transaction->is_cancelled && !$transaction->is_submitted) {
+        if (!$transaction->is_inspected) {
+            $currentTurnStep = 2;
+            $currentTurnSection = 'بەشی کەشف و تەخمین (ئەندازیار)';
+        } elseif (!$transaction->is_audited) {
+            $currentTurnStep = 3;
+            $currentTurnSection = 'بەشی وردبینی';
+        } elseif (!$transaction->is_paid) {
+            $currentTurnStep = 4;
+            $currentTurnSection = 'بەشی وەسڵ و پارەدان (خەزنە)';
+        } elseif ($requiresBookletOrder && !$transaction->is_booklet_completed) {
+            $currentTurnStep = 5;
+            $currentTurnSection = 'بەشی چاپی دەفتەر';
+        } else {
+            $currentTurnStep = $requiresBookletOrder ? 6 : 5;
+            $currentTurnSection = 'بەشی ئەرشیف';
+        }
+    }
+
+    $stageOrderWarning = false;
+    $stageOrderTargetName = '';
+    if (auth()->check() && !auth()->user()->isAdmin() && !$transaction->is_cancelled && !$transaction->is_submitted) {
+        $u = auth()->user();
+        $uRole = $u->role;
+        $canInspect = ($uRole === 'inspector' || $u->hasPermission('transactions.inspect'));
+        $canAudit   = ($uRole === 'auditor'   || $u->hasPermission('transactions.audit'));
+        $canPay     = ($uRole === 'cashier'   || $u->hasPermission('transactions.pay'));
+        $canBooklet = ($uRole === 'booklet'   || $u->hasPermission('transactions.complete_booklet'));
+        $canArchive = ($uRole === 'archiver'  || $u->hasPermission('transactions.submit'));
+
+        if ($uRole === 'auditor' || ($canAudit && !$canInspect)) {
+            if ($currentTurnStep < 3) {
+                $stageOrderWarning = true;
+                $stageOrderTargetName = 'وردبینی';
+            }
+        } elseif ($uRole === 'cashier' || ($canPay && !$canInspect && !$canAudit)) {
+            if ($currentTurnStep < 4) {
+                $stageOrderWarning = true;
+                $stageOrderTargetName = 'وەسڵ و پارەدان';
+            }
+        } elseif ($uRole === 'booklet' || ($canBooklet && !$canInspect && !$canAudit && !$canPay)) {
+            if ($requiresBookletOrder && $currentTurnStep < 5) {
+                $stageOrderWarning = true;
+                $stageOrderTargetName = 'چاپی دەفتەر';
+            }
+        } elseif ($uRole === 'archiver' || ($canArchive && !$canInspect && !$canAudit && !$canPay && !$canBooklet)) {
+            $archiveStepNum = $requiresBookletOrder ? 6 : 5;
+            if ($currentTurnStep < $archiveStepNum) {
+                $stageOrderWarning = true;
+                $stageOrderTargetName = 'ئەرشیف';
+            }
+        }
+    }
 @endphp
 
 <div class="max-w-5xl mx-auto space-y-6 pb-24" x-data="{ 
+    showStageOrderModal: {{ $stageOrderWarning ? 'true' : 'false' }},
+    stageOrderAttempted: '{{ $stageOrderTargetName }}',
+    stageOrderCurrentSection: '{{ $currentTurnSection }}',
+    openStageOrderWarning(attemptedName) {
+        this.stageOrderAttempted = attemptedName || '';
+        this.showStageOrderModal = true;
+    },
     showPayModal: false, 
     showBookletModal: false, 
     showCancelModal: false,
@@ -1470,9 +1536,9 @@
                     <!-- Step 3: Audit (Auditor / Admin) -->
                     @if(!$transaction->is_audited)
                         @if(!$transaction->is_inspected)
-                            <!-- Estimation NOT done: Show disabled Audit button for auditor -->
-                            <button type="button" disabled class="px-4 py-2 bg-slate-800 text-slate-500 border border-slate-700 text-xs font-bold rounded-xl cursor-not-allowed opacity-60 flex items-center" title="کاری تەخمین ئەنجام بدە دواتر وەرە وردبینی">
-                                <i class="fa-solid fa-ban ml-1.5 text-rose-400"></i> ستێپی ٣: پەسەندکردنی وردبینی (لەکارخراوە - Disabled)
+                            <!-- Estimation NOT done: Clicking shows clear Stage Order Message Box -->
+                            <button type="button" @click="openStageOrderWarning('وردبینی')" class="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-xl cursor-pointer flex items-center transition" title="لە ئێستادا سەرەی بەشی کەشف و تەخمینە">
+                                <i class="fa-solid fa-lock ml-1.5 text-amber-400"></i> ستێپی ٣: پەسەندکردنی وردبینی (چاوەڕێی تەخمینە)
                             </button>
                         @elseif(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.audit'))
                             <button type="button" @click="showAuditModal = true" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-purple-600/20 transition flex items-center">
@@ -3467,6 +3533,42 @@
                 <!-- Scroll to Top button -->
                 <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl border border-slate-700 text-xs transition" title="بڕۆ بۆ سەرەوە">
                     <i class="fa-solid fa-arrow-up"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Stage Order Guard Message Box (ئاگادارکردنەوەی پێشوەختە: سەرەی کام بەشەیە) -->
+    <div x-show="showStageOrderModal" x-cloak class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[160] flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-amber-500/80 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-right ring-4 ring-amber-500/20" @click.away="showStageOrderModal = false">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-black text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                    </span>
+                    <span>ئاگاداری ڕیزبەندی قۆناغەکان!</span>
+                </h3>
+                <button type="button" @click="showStageOrderModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-600/50 space-y-2.5 text-center">
+                <p class="text-xs font-bold text-slate-700 dark:text-slate-300" x-show="stageOrderAttempted">
+                    ئەم مامەڵەیە هێشتا نەگەیشتووەتە قۆناغی (<strong class="text-amber-800 dark:text-amber-300" x-text="stageOrderAttempted"></strong>)!
+                </p>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-950 border-2 border-amber-500/70 shadow-sm">
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">لە ئێستادا سەرەی ئەم بەشەیە:</span>
+                    <span class="text-base font-black text-amber-700 dark:text-amber-300 block" x-text="stageOrderCurrentSection"></span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 leading-relaxed">
+                    تکایە پێش هەر کارێک دەبێت <strong class="text-slate-900 dark:text-white" x-text="stageOrderCurrentSection"></strong> کارەکەی خۆی لەسەر ئەم مامەڵەیە تەواو بکات، پاشان دەگوازرێتەوە بۆ قۆناغەکانی دواتر.
+                </p>
+            </div>
+
+            <div class="flex justify-end pt-1">
+                <button type="button" @click="showStageOrderModal = false" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-black text-xs rounded-xl shadow-lg shadow-amber-600/30 transition cursor-pointer">
+                    تێگەیشتم (داخستن)
                 </button>
             </div>
         </div>

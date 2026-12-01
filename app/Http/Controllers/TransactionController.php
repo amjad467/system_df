@@ -2374,7 +2374,7 @@ class TransactionController extends Controller
         }
 
         if (!$transaction->is_inspected) {
-            return redirect()->back()->with('error', 'کاری تەخمین ئەنجام بدە دواتر وەرە وردبینی! ناتوانرێت ستێپی تەخمین تێپەڕێندرێت.');
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی کەشف و تەخمین (ئەندازیار)ـە.');
         }
 
         $companions = $transaction->getLinkedCompanions();
@@ -2608,8 +2608,16 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', 'ئەم جۆرە مامەڵەیە پێویستی بە چاپی دەفتەر نییە!');
         }
 
+        if (!$transaction->is_inspected) {
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی کەشف و تەخمین (ئەندازیار)ـە.');
+        }
+
+        if (!$transaction->is_audited) {
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی وردبینییە.');
+        }
+
         if (!$transaction->is_paid) {
-            return redirect()->back()->with('error', 'پارەی مامەڵەکە وەرنەگیراوە و وەسڵی ۳۷/أ نەبراوە! ناتوانرێت دەفتەر دەربکرێت.');
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی وەسڵ و پارەدان (خەزنە)ـە.');
         }
 
         $request->validate([
@@ -2705,12 +2713,20 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', "ئەم جۆرە مامەڵەیە [{$typeName}] سەبمیتی کۆتایی ئەرشیفی نییە.");
         }
 
+        if (!$transaction->is_inspected) {
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی کەشف و تەخمین (ئەندازیار)ـە.');
+        }
+
+        if (!$transaction->is_audited) {
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی وردبینییە.');
+        }
+
         if (!$transaction->is_paid) {
-            return redirect()->back()->with('error', 'مامەڵەکە سەرجەم قۆناغەکانی تێنەپەڕاندووە (پارەدان تێنەپەڕیوە) بۆ سەبمیت.');
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی وەسڵ و پارەدان (خەزنە)ـە.');
         }
 
         if ($transaction->requiresBooklet() && !$transaction->is_booklet_completed) {
-            return redirect()->back()->with('error', 'ئەم مامەڵەیە پێویستی بە چاپی دەفتەر هەیە و دەفتەری بۆ تەواو نەکراوە!');
+            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی چاپی دەفتەرە.');
         }
 
         $updateData = [
