@@ -21,7 +21,7 @@ class BookletNoticeController extends Controller
             abort(401);
         }
 
-        if (!$user->isAdmin() && $user->role !== 'archiver') {
+        if (!$user->isAdmin() && $user->role !== 'archiver' && !$user->hasPermission('reports.expired_booklets')) {
             abort(403, 'دەسەڵاتی بینینی ئەم بەشە تەنها بۆ ئەدمین و ئەرشیفە!');
         }
     }
@@ -205,11 +205,20 @@ class BookletNoticeController extends Controller
                 $whatsappUrl = $normalizedPhone ? ('https://wa.me/' . $normalizedPhone . '?text=' . urlencode($messageText)) : null;
                 $viberUrl = $normalizedPhone ? ('viber://chat?number=%2B' . $normalizedPhone) : null;
 
+                $normalizedGuarantorPhone = BookletNotice::normalizePhoneNumber($tx->guarantor_phone);
+                $guarantorMsg = "بەڕێز ({$tx->guarantor_name}) وەک کەفیلی هاووڵاتی ({$tx->visitor_name})، دەفتەری ئۆتۆمبێلی ژمارە ({$tx->plate_number}) ژمارە دەفتەر ({$tx->booklet_number}) لە بەرواری ({$tx->end_date?->format('Y-m-d')}) بەسەرچووە؛ تکایە بە زووترین کات پابەندبن بە گەڕاندنەوەی ئۆتۆمبێلەکە بۆ بەڕێوەبەرایەتی گومرگی سلێمانی.";
+                $guarantorWhatsappUrl = $normalizedGuarantorPhone ? ('https://wa.me/' . $normalizedGuarantorPhone . '?text=' . urlencode($guarantorMsg)) : null;
+                $guarantorViberUrl = $normalizedGuarantorPhone ? ('viber://chat?number=%2B' . $normalizedGuarantorPhone) : null;
+
                 $createdNotices[] = [
                     'id' => $notice->id,
                     'visitor_name' => $tx->visitor_name,
                     'phone_number' => $tx->phone_number,
                     'normalized_phone' => $normalizedPhone,
+                    'guarantor_name' => $tx->guarantor_name,
+                    'guarantor_phone' => $tx->guarantor_phone,
+                    'guarantor_whatsapp_url' => $guarantorWhatsappUrl,
+                    'guarantor_viber_url' => $guarantorViberUrl,
                     'plate_number' => $tx->plate_number,
                     'booklet_number' => $tx->booklet_number,
                     'whatsapp_url' => $whatsappUrl,

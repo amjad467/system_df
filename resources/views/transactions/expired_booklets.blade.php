@@ -54,14 +54,16 @@
     async commitBatch() {
         this.batchSending = true;
         try {
+            let ids = this.selectedIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id));
             let res = await fetch('{{ route('booklet_notices.store_batch') }}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: JSON.stringify({
-                    transaction_ids: this.selectedIds,
+                    transaction_ids: ids,
                     channel: this.channel,
                     batch_name: this.batchName,
                     message_template: this.messageTemplate
@@ -70,7 +72,6 @@
             let data = await res.json();
             if (data.success) {
                 this.batchResult = data;
-                alert(data.message);
             } else {
                 alert(data.message || 'هەڵەیەک ڕوویدا');
             }
@@ -87,10 +88,27 @@
         let url = (this.channel === 'whatsapp' ? item.whatsapp_url : item.viber_url);
         if (url) {
             window.open(url, '_blank');
-            this.activeQueueIndex = index + 1;
+            if (index + 1 < this.batchResult.notices.length) {
+                this.activeQueueIndex = index + 1;
+            }
         } else {
             alert('ئەم هاووڵاتییە ژمارەی تەلەفۆنی دروستی نییە: ' + item.visitor_name);
         }
+    },
+
+    sendAllBatch() {
+        if (!this.batchResult || !this.batchResult.notices.length) return;
+        const items = this.batchResult.notices.filter(it => (this.channel === 'whatsapp' ? it.whatsapp_url : it.viber_url));
+        if (items.length === 0) {
+            alert('هیچ ژمارە تەلەفۆنێکی دروست لەم لیستەدا نییە.');
+            return;
+        }
+        items.forEach((item, idx) => {
+            const url = (this.channel === 'whatsapp' ? item.whatsapp_url : item.viber_url);
+            setTimeout(() => {
+                window.open(url, '_blank');
+            }, idx * 450);
+        });
     }
 }">
 
@@ -640,16 +658,52 @@
                             </div>
                         </template>
 
-                        <div class="flex items-center justify-center gap-2 pt-2">
+                        <div class="flex items-center justify-center gap-2 pt-2 flex-wrap">
                             <button type="button" @click="sendQueueItem(activeQueueIndex)" 
-                                    class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center gap-2 cursor-pointer">
+                                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center gap-2 cursor-pointer">
                                 <i class="fa-brands fa-whatsapp text-sm"></i>
-                                <span>ناردن لە WhatsApp / Viber 🚀</span>
+                                <span>ناردن بۆ ئەم کەسە 🚀</span>
+                            </button>
+                            <button type="button" @click="sendAllBatch()" 
+                                    class="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-black text-xs rounded-xl shadow-lg shadow-sky-600/30 transition flex items-center gap-2 cursor-pointer"
+                                    title="کردنەوەی هەموویان بە دوای یەکدا (Allow Pop-ups چالاک بکە)">
+                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                                <span>ناردن بۆ هەموویان پێکەوە</span>
                             </button>
                             <button type="button" @click="activeQueueIndex = Math.min(activeQueueIndex + 1, batchResult.notices.length - 1)" 
                                     class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition">
                                 تێپەڕاندن (Next)
                             </button>
+                        </div>
+
+                        <!-- Full List of Selected People with Direct WhatsApp / Viber (Citizen + Guarantor) -->
+                        <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-right max-h-56 overflow-y-auto space-y-1.5">
+                            <template x-for="(item, idx) in batchResult.notices" :key="item.id">
+                                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px]">
+                                    <div>
+                                        <span class="font-mono text-slate-400 ml-1" x-text="(idx + 1) + '.'"></span>
+                                        <strong class="text-slate-900 dark:text-white" x-text="item.visitor_name"></strong>
+                                        <span class="font-mono text-sky-500 mr-1" x-text="'(' + item.plate_number + ')'"></span>
+                                        <template x-if="item.guarantor_name">
+                                            <span class="block text-[10px] text-indigo-400 font-bold" x-text="'کەفیل: ' + item.guarantor_name + (item.guarantor_phone ? ' - ' + item.guarantor_phone : '')"></span>
+                                        </template>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <template x-if="item.whatsapp_url">
+                                            <a :href="item.whatsapp_url" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i></a>
+                                        </template>
+                                        <template x-if="item.viber_url">
+                                            <a :href="item.viber_url" target="_blank" class="px-2 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold flex items-center gap-1"><i class="fa-brands fa-viber"></i></a>
+                                        </template>
+                                        <template x-if="item.guarantor_whatsapp_url">
+                                            <a :href="item.guarantor_whatsapp_url" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-indigo-400/50 text-white font-bold flex items-center gap-1 text-[10px]"><i class="fa-brands fa-whatsapp"></i> کەفیل</a>
+                                        </template>
+                                        <template x-if="item.guarantor_viber_url">
+                                            <a :href="item.guarantor_viber_url" target="_blank" class="px-2 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold flex items-center gap-1 text-[10px]"><i class="fa-brands fa-viber"></i> کەفیل</a>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
