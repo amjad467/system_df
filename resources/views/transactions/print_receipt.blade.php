@@ -793,12 +793,22 @@
         @if($showUnified)
         @php
             $uCount = 1 + ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
+            $uPledgeCount = ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
             $uRasm = (float)$transaction->pay_amount_years;
             $uInspect = (float)$transaction->pay_inspection;
             $uFine = (float)$transaction->pay_fine + ($linkedPledge ? (float)$linkedPledge->pay_fine : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_fine : 0);
+            $uPledgeTasdiq = ($linkedPledge ? (float)$linkedPledge->pay_amount_years : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_amount_years : 0);
             $uStamp = (float)$transaction->pay_stamp + ($linkedPledge ? (float)$linkedPledge->pay_stamp : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_stamp : 0);
-            $uForm = (float)$transaction->pay_form + ($linkedPledge ? (float)$linkedPledge->pay_form : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_form : 0);
-            $uTotal = $uRasm + $uInspect + $uFine + $uStamp + $uForm;
+            $uFormRawPledge = ($linkedPledge ? (float)$linkedPledge->pay_form : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_form : 0);
+            if ($uPledgeTasdiq == 0 && $uFormRawPledge > 0) {
+                $uPledgeTasdiq = $uFormRawPledge;
+                $uForm = (float)$transaction->pay_form;
+            } else {
+                $uForm = (float)$transaction->pay_form + $uFormRawPledge;
+            }
+            $uStampCount = ((float)$transaction->pay_stamp > 0 ? 1 : 0) + (((float)($linkedPledge?->pay_stamp ?? 0) + (float)($guarantorPledge?->pay_stamp ?? 0)) > 0 ? 1 : 0);
+            $uFormCount = ((float)$transaction->pay_form > 0 ? 1 : 0) + (($uPledgeTasdiq > 0 && $uFormRawPledge > 0 && $uForm > (float)$transaction->pay_form) ? 1 : 0);
+            $uTotal = $uRasm + $uInspect + $uFine + $uStamp + $uForm + $uPledgeTasdiq;
         @endphp
         <div id="receiptSheetUnified" class="sheet-container studio-printable-target">
             <div>
@@ -866,46 +876,39 @@
                         <div class="space-y-1">
                             @if($uRasm > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">رسم (١ دەفتەر)</div>
-                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uRasm) }}</div>
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[175px] text-black font-extrabold">ڕەسمی دەفتەر</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uRasm) }}</div>
                                 </div>
                             @endif
                             @if($uInspect > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">اجورکشف (١ دانە)</div>
-                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uInspect) }}</div>
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[175px] text-black font-extrabold">اجورکشف</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uInspect) }}</div>
                                 </div>
                             @endif
                             @if($uFine > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[155px] text-black font-extrabold">سزا</div>
-                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">{{ number_format($uFine) }}</div>
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[175px] text-black font-extrabold">سزا</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uFine) }}</div>
                                 </div>
                             @endif
-                            @php
-                                $uPledgeCount = ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
-                                $uPledgeStamp = ($linkedPledge ? (float)$linkedPledge->pay_stamp : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_stamp : 0);
-                                $uPledgeTasdiq = ($linkedPledge ? (float)$linkedPledge->pay_form : 0) + ($guarantorPledge ? (float)$guarantorPledge->pay_form : 0);
-                            @endphp
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                <div class="bg-amber-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">پوول (١ دەفتەر)</div>
-                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($transaction->pay_stamp) }}</div>
+                                <div class="bg-amber-50 border-2 border-black px-3 py-1 text-center min-w-[175px] text-black font-extrabold">پوول ({{ $uStampCount }} دانە)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uStamp) }}</div>
                             </div>
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                <div class="bg-indigo-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">فۆڕم (١ دەفتەر)</div>
-                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($transaction->pay_form) }}</div>
+                                <div class="bg-indigo-50 border-2 border-black px-3 py-1 text-center min-w-[175px] text-black font-extrabold">فۆڕم ({{ $uFormCount }} دانە)</div>
+                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uForm) }}</div>
                             </div>
-                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                <div class="bg-emerald-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">ڕەسمی پوول ({{ $uPledgeCount }} بەڵێننامە)</div>
-                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uPledgeStamp) }}</div>
-                            </div>
-                            <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                <div class="bg-emerald-50 border-2 border-black px-3 py-1 text-center min-w-[165px] text-black font-extrabold">ڕەسمی تەسدیق ({{ $uPledgeCount }} بەڵێننامە)</div>
-                                <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uPledgeTasdiq) }}</div>
-                            </div>
+                            @if($uPledgeCount > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="bg-emerald-50 border-2 border-black px-3 py-1 text-center min-w-[175px] text-black font-extrabold">ڕەسمی تەسدیق بەڵێننامە ({{ $uPledgeCount }} دانە)</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[120px] text-black">{{ number_format($uPledgeTasdiq) }}</div>
+                                </div>
+                            @endif
                             <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-black pt-1">
-                                <div class="gray-label-bg border-2 border-black px-3 py-1.5 text-center min-w-[155px] text-black font-black text-sm">کۆی گشتی</div>
-                                <div class="bg-white border-2 border-black px-4 py-1.5 text-center font-mono font-black text-base min-w-[130px] text-black">{{ number_format($uTotal) }}</div>
+                                <div class="gray-label-bg border-2 border-black px-3 py-1.5 text-center min-w-[175px] text-black font-black text-sm">کۆی گشتی</div>
+                                <div class="bg-white border-2 border-black px-4 py-1.5 text-center font-mono font-black text-base min-w-[120px] text-black">{{ number_format($uTotal) }}</div>
                             </div>
                             <div class="border-2 border-black bg-emerald-50 px-2 py-1.5 rounded-sm">
                                 <span class="text-[10px] font-bold text-gray-700 block leading-tight">کۆی گشتی بەپیت:</span>
