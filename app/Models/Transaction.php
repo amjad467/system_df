@@ -115,6 +115,17 @@ class Transaction extends Model
     }
 
     /**
+     * Scope to exclude attached companion pledges (Type 6 with a parent transaction) from general lists.
+     */
+    public function scopeWithoutCompanionPledges($query)
+    {
+        return $query->where(function ($sub) {
+            $sub->where('transaction_type_id', '!=', 6)
+                ->orWhereNull('parent_transaction_id');
+        });
+    }
+
+    /**
      * Get the guarantor pledge if this is a Type 1 booklet (or sibling guarantor pledge).
      */
     public function getLinkedGuarantorPledge(bool $withTrashed = false): ?Transaction

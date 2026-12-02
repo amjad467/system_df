@@ -58,12 +58,14 @@ class DashboardController extends Controller
                 });
             };
 
-            // Today's registered count by this clerk
-            $todayMyEntriesCount = Transaction::whereDate('created_at', today())
+            // Today's registered count by this clerk (excluding companion pledges)
+            $todayMyEntriesCount = Transaction::withoutCompanionPledges()
+                ->whereDate('created_at', today())
                 ->when(!$user->isAdmin(), $filterByUser)->count();
 
             // Recent slips registered by this user today (or recent 15) - ZERO stats/income calculations!
             $recentMyTransactions = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->when(!$user->isAdmin(), $filterByUser)
                 ->whereDate('created_at', today())
                 ->latest()
@@ -72,6 +74,7 @@ class DashboardController extends Controller
 
             if ($recentMyTransactions->isEmpty()) {
                 $recentMyTransactions = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake', 'plateType'])
+                    ->withoutCompanionPledges()
                     ->when(!$user->isAdmin(), $filterByUser)
                     ->latest()
                     ->take(10)
@@ -80,6 +83,7 @@ class DashboardController extends Controller
 
             // Returned transactions for this data entry clerk (if any need correction)
             $myReturnedTransactions = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_returned', true)
                 ->when(!$user->isAdmin(), $filterByUser)
                 ->latest()
@@ -217,6 +221,7 @@ class DashboardController extends Controller
 
         if ($user->isAdmin() || $activeRole === 'inspector' || $user->hasPermission('transactions.inspect')) {
             $pendingInspectionList = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_inspected', false)
                 ->whereNull('cancelled_at')
                 ->latest()
@@ -226,6 +231,7 @@ class DashboardController extends Controller
 
         if ($user->isAdmin() || $activeRole === 'auditor' || $user->hasPermission('transactions.audit')) {
             $pendingAuditList = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_inspected', true)
                 ->where('is_audited', false)
                 ->whereNull('cancelled_at')
@@ -236,6 +242,7 @@ class DashboardController extends Controller
 
         if ($user->isAdmin() || $activeRole === 'cashier' || $user->hasPermission('transactions.pay')) {
             $pendingPaymentList = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_audited', true)
                 ->where('is_paid', false)
                 ->whereNull('cancelled_at')
@@ -244,6 +251,7 @@ class DashboardController extends Controller
                 ->get();
 
             $recentPaidTodayList = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_paid', true)
                 ->where(function ($q) {
                     $q->whereDate('paid_at', today())
@@ -258,6 +266,7 @@ class DashboardController extends Controller
 
         if ($user->isAdmin() || $activeRole === 'booklet' || $user->hasPermission('transactions.complete_booklet')) {
             $pendingBookletList = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_paid', true)
                 ->where('is_booklet_completed', false)
                 ->whereNull('cancelled_at')
@@ -268,6 +277,7 @@ class DashboardController extends Controller
 
         if ($user->isAdmin() || $activeRole === 'archiver' || $user->hasPermission('transactions.submit')) {
             $pendingSubmitList = Transaction::with(['transactionType', 'carMake', 'plateType'])
+                ->withoutCompanionPledges()
                 ->where('is_paid', true)
                 ->where(function ($q) {
                     $q->where('is_booklet_completed', true)
@@ -316,6 +326,7 @@ class DashboardController extends Controller
             ->get();
 
         $recentTransactions = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake'])
+            ->withoutCompanionPledges()
             ->latest()
             ->take(8)
             ->get();
