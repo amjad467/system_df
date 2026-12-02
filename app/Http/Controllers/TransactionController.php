@@ -3665,7 +3665,7 @@ class TransactionController extends Controller
     public function printPledge(Transaction $transaction)
     {
         $user = auth()->user();
-        if (!$user->isAdmin() && !$user->hasPermission('prints.pledge')) {
+        if (!$user->isAdmin() && $user->role !== 'archiver' && !$user->hasPermission('prints.pledge')) {
             return redirect()->back()->with('error', 'دەسەڵاتی چاپی بەڵێننامەت نییە بەپێی پێرمشنەکان.');
         }
 

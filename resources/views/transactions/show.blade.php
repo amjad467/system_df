@@ -1563,8 +1563,8 @@
             <div class="pt-4 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
 
-                    <!-- فەرمانبەری یاسایی: چاپی بەڵێننامە (تەنها بۆ دەرهێنانی دەفتەر یان بەڵێننامە) -->
-                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal()))
+                    <!-- فەرمانبەری یاسایی و ئەرشیف: چاپی بەڵێننامە (تەنها بۆ دەرهێنانی دەفتەر یان بەڵێننامە) -->
+                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || auth()->user()->role === 'archiver'))
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-lg shadow-amber-600/30 transition flex items-center gap-1.5" title="چاپی بەڵێننامەی یاسایی لەلایەن فەرمانبەری یاسایی">
                             <i class="fa-solid fa-file-contract text-amber-200"></i> چاپی بەڵێننامەی یاسایی
                         </a>
@@ -3537,10 +3537,15 @@
                     @endif
 
                     <!-- نوسراوە ئیدارییەکان (بەڵێننامەی یاسایی تەنها بۆ دەرهێنانی دەفتەر و بەڵێننامە) -->
-                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || auth()->user()->hasPermission('prints.pledge')))
+                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.pledge')))
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1" title="چاپی بەڵێننامەی یاسایی">
                             <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
                         </a>
+                        @if($guarantorPledge)
+                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1" title="چاپی بەڵێننامەی کەفیل">
+                                <i class="fa-solid fa-user-shield"></i> بەڵێننامەی کەفیل
+                            </a>
+                        @endif
                     @endif
 
                     <!-- 4. وەرگرتنی پارە و وەسڵی ۳۷/أ (Cashier / Admin) -->
