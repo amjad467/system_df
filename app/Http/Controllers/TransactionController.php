@@ -1855,13 +1855,20 @@ class TransactionController extends Controller
                 
                 $tx->created_pledge_barcode = $pledgeBarcode;
 
-                // ئەگەر کەفیل هەبێت، بەڵێننامەی دووەم (بەڵێننامەی کەفیل) بە هەمان نرخ و بارکۆدی سەربەخۆ دروست دەبێت
+                // ئەگەر کەفیل هەبێت، بەڵێننامەی دووەم (بەڵێننامەی کەفیل) تەنها ڕەسمی تەسدیقی (٣,٠٠٠) بۆ هەژمار دەکرێت لەسەر هەمان پسوولە (پوول و فۆڕم یەک جارن)
                 if ($request->boolean('has_guarantor')) {
                     $guarantorBarcode = BarcodeService::generateNextBarcode();
+                    $guarantorFees = FeeCalculatorService::calculate($pledgeTypeId, 1, false, null, null, true);
                     $guarantorPledgeData = array_merge($pledgeData, [
                         'barcode' => $guarantorBarcode,
                         'is_guarantor_pledge' => true,
                         'has_guarantor' => true,
+                        'pay_amount_years' => $guarantorFees['pay_amount_years'],
+                        'pay_stamp' => $guarantorFees['pay_stamp'],
+                        'pay_form' => $guarantorFees['pay_form'],
+                        'pay_fine' => $guarantorFees['pay_fine'],
+                        'pay_inspection' => $guarantorFees['pay_inspection'],
+                        'total_pay' => $guarantorFees['total_pay'],
                     ]);
                     $guarantorTx = Transaction::create($guarantorPledgeData);
                     AuditLogger::log('دروستکردنی بەڵێننامەی کەفیل (دووەم بەڵێننامە)', Transaction::class, $guarantorTx->id, "دروستکردنی بەڵێننامەی کەفیل بۆ دەرهێنانی دەفتەر بە بارکۆدی: {$guarantorBarcode}", null, $guarantorPledgeData);
@@ -2161,7 +2168,8 @@ class TransactionController extends Controller
         if ((int)$transaction->transaction_type_id === 1 && $request->boolean('has_guarantor') && !$transaction->getLinkedGuarantorPledge()) {
             $pledgeType = TransactionType::where('name_kurdish', 'like', '%بەڵێننامە%')->first();
             $pledgeTypeId = $pledgeType ? $pledgeType->id : 6;
-            $pledgeFees = FeeCalculatorService::calculate($pledgeTypeId, 1, false, null, null);
+            $hasExistingPrimaryPledge = (bool)$transaction->getLinkedPledgeOrParent();
+            $pledgeFees = FeeCalculatorService::calculate($pledgeTypeId, 1, false, null, null, $hasExistingPrimaryPledge);
             $guarantorBarcode = BarcodeService::generateNextBarcode();
             $guarantorPledge = Transaction::create([
                 'parent_transaction_id' => $transaction->id,

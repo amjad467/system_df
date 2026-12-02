@@ -2482,13 +2482,13 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.fees.inspectionPay = inspection;
             this.fees.finePay = fine;
 
-            // نرخ و تێچووی فۆڕمی بەڵێننامە (Type 6) لە ستوونە تایبەتەکانی ڕەسمی پوول و تەسدیق وەردەگیرێت
+            // نرخ و تێچووی فۆڕمی بەڵێننامە (Type 6): تەسدیق (٣,٠٠٠) بۆ هەر بەڵێننامەیەک، پوول (٤,٠٠٠) و فۆڕم (٥,٠٠٠) یەک جار بۆ پسوولە
             const pledgeRate = this.rates[6] || {};
+            const pledgeTasdiq = (pledgeRate.pledge_tasdiq_pay && parseFloat(pledgeRate.pledge_tasdiq_pay) > 0) ? parseFloat(pledgeRate.pledge_tasdiq_pay) : 3000;
             const pledgeStamp = (pledgeRate.pledge_stamp_pay && parseFloat(pledgeRate.pledge_stamp_pay) > 0) ? parseFloat(pledgeRate.pledge_stamp_pay) : ((pledgeRate.stamp_pay && parseFloat(pledgeRate.stamp_pay) > 0) ? parseFloat(pledgeRate.stamp_pay) : 4000);
-            const pledgeForm = (pledgeRate.pledge_tasdiq_pay && parseFloat(pledgeRate.pledge_tasdiq_pay) > 0) ? parseFloat(pledgeRate.pledge_tasdiq_pay) : ((pledgeRate.form_pay && parseFloat(pledgeRate.form_pay) > 0) ? parseFloat(pledgeRate.form_pay) : 4000);
-            const pledgeFee = pledgeStamp + pledgeForm;
-            this.fees.pledgeTotal = (typeId === 1) ? pledgeFee : 0;
-            this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeFee : 0;
+            const pledgeForm = (pledgeRate.form_pay && parseFloat(pledgeRate.form_pay) > 0) ? parseFloat(pledgeRate.form_pay) : 5000;
+            this.fees.pledgeTotal = (typeId === 1) ? (pledgeTasdiq + pledgeStamp + pledgeForm) : 0;
+            this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeTasdiq : 0;
 
             this.fees.totalPay = main + stamp + form + inspection + fine;
         },

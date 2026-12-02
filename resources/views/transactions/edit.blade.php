@@ -902,10 +902,10 @@
 
                 const r = (this.txTypeRates && this.txTypeRates[typeId]) ? this.txTypeRates[typeId] : null;
 
-                if (typeId === 6) { // بەڵێننامە
-                    payYears = 0;
+                if (typeId === 6) { // بەڵێننامە: تەسدیق (٣,٠٠٠) + پوول (٤,٠٠٠) + فۆڕم (٥,٠٠٠)
+                    payYears = (r && r.pledge_tasdiq_pay && parseFloat(r.pledge_tasdiq_pay) > 0) ? parseFloat(r.pledge_tasdiq_pay) : 3000;
                     stamp = (r && r.pledge_stamp_pay && parseFloat(r.pledge_stamp_pay) > 0) ? parseFloat(r.pledge_stamp_pay) : ((r && r.stamp_pay && parseFloat(r.stamp_pay) > 0) ? parseFloat(r.stamp_pay) : 4000);
-                    form = (r && r.pledge_tasdiq_pay && parseFloat(r.pledge_tasdiq_pay) > 0) ? parseFloat(r.pledge_tasdiq_pay) : ((r && r.form_pay && parseFloat(r.form_pay) > 0) ? parseFloat(r.form_pay) : 4000);
+                    form = (r && r.form_pay && parseFloat(r.form_pay) > 0) ? parseFloat(r.form_pay) : 5000;
                     fine = (r && r.fine_pay !== undefined && r.fine_pay !== null) ? parseFloat(r.fine_pay) : 0;
                     inspection = 0;
                 } else if (r) {

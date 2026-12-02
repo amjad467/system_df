@@ -157,12 +157,8 @@
                                     @endif
                                 </td>
                                 <td class="p-2 text-center">
-                                    @if($isPledgeRow)
-                                        <input type="hidden" name="prices[{{ $tt->id }}][form_pay]" value="0">
-                                        <span class="text-slate-600 font-mono text-xs">—</span>
-                                    @else
-                                        <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
-                                    @endif
+                                <td>
+                                    <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
                                 </td>
                                 <td class="p-2 text-center">
                                     @if($isPledgeRow)

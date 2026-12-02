@@ -7,7 +7,7 @@ use App\Models\TransactionType;
 
 class FeeCalculatorService
 {
-    public static function calculate(int $transactionTypeId, int $numYears = 1, bool $isBus = false, ?string $customStartDate = null, ?string $customEndDate = null): array
+    public static function calculate(int $transactionTypeId, int $numYears = 1, bool $isBus = false, ?string $customStartDate = null, ?string $customEndDate = null, bool $isAdditionalPledgeOnSameReceipt = false): array
     {
         $numYears = min(max($numYears, 1), 10); // Flexible duration limit
         
@@ -34,11 +34,14 @@ class FeeCalculatorService
             $endDate = $customEndDate ? Carbon::parse($customEndDate) : null;
         }
 
-        // Pledge Form (Type 6): Fee from dedicated pledge columns (default 4,000 ڕەسمی پوول + 4,000 ڕەسمی تەسدیق = 8,000)
+        // Pledge Form (Type 6):
+        // 1st pledge: ڕەسمی تەسدیق (3,000) + ڕەسمی پوول (4,000) + ڕەسمی فۆڕم (5,000) = 12,000
+        // Additional pledges on same receipt: ONLY ڕەسمی تەسدیق (3,000) per pledge; پوول و فۆڕم stay once!
         if ($transactionTypeId == 6 || ($txType && str_contains($txType->name_kurdish, 'بەڵێننامە'))) {
-            $payYears = 0;
-            $stamp = ($txType && (float)$txType->pledge_stamp_pay > 0) ? (float)$txType->pledge_stamp_pay : ($txType && (float)$txType->stamp_pay > 0 ? (float)$txType->stamp_pay : 4000);
-            $form = ($txType && (float)$txType->pledge_tasdiq_pay > 0) ? (float)$txType->pledge_tasdiq_pay : ($txType && (float)$txType->form_pay > 0 ? (float)$txType->form_pay : 4000);
+            $tasdiq = ($txType && (float)$txType->pledge_tasdiq_pay > 0) ? (float)$txType->pledge_tasdiq_pay : 3000;
+            $payYears = $tasdiq;
+            $stamp = $isAdditionalPledgeOnSameReceipt ? 0 : (($txType && (float)$txType->pledge_stamp_pay > 0) ? (float)$txType->pledge_stamp_pay : (($txType && (float)$txType->stamp_pay > 0) ? (float)$txType->stamp_pay : 4000));
+            $form = $isAdditionalPledgeOnSameReceipt ? 0 : (($txType && (float)$txType->form_pay > 0) ? (float)$txType->form_pay : 5000);
             $fine = $txType ? (float)$txType->fine_pay : 0;
             $inspection = 0;
             $startDate = null;
@@ -118,11 +121,11 @@ class FeeCalculatorService
                     break;
 
                 case 6: // Pledge Form
-                    $stamp = 4000;
-                    $form = 4000;
+                    $payYears = 3000;
+                    $stamp = $isAdditionalPledgeOnSameReceipt ? 0 : 4000;
+                    $form = $isAdditionalPledgeOnSameReceipt ? 0 : 5000;
                     $fine = 0;
                     $inspection = 0;
-                    $payYears = 0;
                     $startDate = null;
                     $endDate = null;
                     break;

@@ -464,7 +464,10 @@
                     @php
                         $pBase = $linkedPledge ?? $guarantorPledge;
                         $pCount = ($hasLinked ? 1 : 0) + ($hasGuarantor ? 1 : 0);
-                        $pTasdiq = (float)($linkedPledge?->pay_form ?? 0) + (float)($guarantorPledge?->pay_form ?? 0);
+                        $pRasmTasdiq = (float)($linkedPledge?->pay_amount_years ?? 0) + (float)($guarantorPledge?->pay_amount_years ?? 0);
+                        $pRawForm = (float)($linkedPledge?->pay_form ?? 0) + (float)($guarantorPledge?->pay_form ?? 0);
+                        $pTasdiq = $pRasmTasdiq > 0 ? $pRasmTasdiq : $pRawForm;
+                        $pForm = $pRasmTasdiq > 0 ? $pRawForm : 0;
                         $pStamp = (float)($linkedPledge?->pay_stamp ?? 0) + (float)($guarantorPledge?->pay_stamp ?? 0);
                         $pInspect = (float)($linkedPledge?->pay_inspection ?? 0) + (float)($guarantorPledge?->pay_inspection ?? 0);
                         $pTotal = (float)($linkedPledge?->total_pay ?? 0) + (float)($guarantorPledge?->total_pay ?? 0);
@@ -516,9 +519,18 @@
 
                             @if($pStamp > 0)
                                 <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
-                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[140px] text-black font-extrabold">ڕەسمی پوول{{ $pCount > 1 ? ' (' . toKurdishDigits($pCount) . ' دانە)' : '' }}</div>
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[140px] text-black font-extrabold">ڕەسمی پوول</div>
                                     <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">
                                         {{ number_format($pStamp) }}
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($pForm > 0)
+                                <div class="flex items-center justify-start space-x-2 space-x-reverse text-xs font-bold">
+                                    <div class="gray-label-bg border-2 border-black px-3 py-1 text-center min-w-[140px] text-black font-extrabold">ڕەسمی فۆڕم</div>
+                                    <div class="bg-white border-2 border-black px-4 py-1 text-center font-mono font-black text-sm min-w-[130px] text-black">
+                                        {{ number_format($pForm) }}
                                     </div>
                                 </div>
                             @endif
