@@ -136,38 +136,25 @@
             </div>
         </div>
 
-        <!-- BARCODES SECTION: Side-by-side barcodes with titles above each -->
+        <!-- BARCODES SECTION: Single Master Barcode for Booklet + Linked Pledges -->
         <div class="border-2 border-black p-2.5 bg-slate-50 rounded-sm">
             @if($pledgeTx)
-                <div class="grid {{ $gPledge ? 'grid-cols-3' : 'grid-cols-2' }} gap-3 text-center">
-                    <!-- Barcode 1: Booklet Issue -->
-                    <div class="bg-white border-2 border-black p-2 rounded flex flex-col items-center justify-between">
-                        <div class="w-full bg-blue-700 text-white text-xs font-black py-1 px-2 rounded mb-1 flex items-center justify-center gap-1">
-                            <span>جۆری مامەڵە:</span>
-                            <span class="text-amber-200 font-black">دەرهێنانی دەفتەر</span>
-                        </div>
-                        <svg id="barcodeSvgBooklet" class="h-20 w-full max-w-[340px]"></svg>
+                <div class="max-w-xl mx-auto bg-white border-2 border-black p-2.5 rounded text-center space-y-1.5">
+                    <div class="w-full bg-slate-900 text-white text-xs font-black py-1 px-3 rounded flex items-center justify-center gap-2">
+                        <span>بارکۆدی سەرەکی دۆسیە (دەرهێنانی دەفتەر):</span>
+                        <span class="text-amber-300 font-mono">{{ $bookletTx->barcode }}</span>
                     </div>
-
-                    <!-- Barcode 2: Legal Pledge -->
-                    <div class="bg-white border-2 border-black p-2 rounded flex flex-col items-center justify-between">
-                        <div class="w-full bg-amber-600 text-white text-xs font-black py-1 px-2 rounded mb-1 flex items-center justify-center gap-1">
-                            <span>جۆری مامەڵە:</span>
-                            <span class="text-white font-black">بەڵێننامەی دەفتەر</span>
-                        </div>
-                        <svg id="barcodeSvgPledge" class="h-20 w-full max-w-[340px]"></svg>
+                    <svg id="barcodeSvgBooklet" class="h-20 mx-auto w-full max-w-[360px]"></svg>
+                    <div class="flex items-center justify-center gap-2 flex-wrap text-[11px] font-bold pt-1 border-t border-gray-300">
+                        <span class="px-2 py-0.5 rounded bg-amber-100 border border-amber-500 text-black">
+                            بەڵێننامەی هاووڵاتی: <span class="font-mono font-black">{{ $pledgeTx->barcode }}</span>
+                        </span>
+                        @if($gPledge)
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 border border-indigo-500 text-black">
+                                بەڵێننامەی کەفیل: <span class="font-mono font-black">{{ $gPledge->barcode }}</span>
+                            </span>
+                        @endif
                     </div>
-
-                    @if($gPledge)
-                    <!-- Barcode 3: Guarantor Pledge -->
-                    <div class="bg-white border-2 border-black p-2 rounded flex flex-col items-center justify-between">
-                        <div class="w-full bg-indigo-700 text-white text-xs font-black py-1 px-2 rounded mb-1 flex items-center justify-center gap-1">
-                            <span>جۆری مامەڵە:</span>
-                            <span class="text-white font-black">بەڵێننامەی کەفیل</span>
-                        </div>
-                        <svg id="barcodeSvgGuarantor" class="h-20 w-full max-w-[340px]"></svg>
-                    </div>
-                    @endif
                 </div>
             @else
                 <!-- Single Barcode for Standalone Transaction -->

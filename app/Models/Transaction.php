@@ -126,6 +126,9 @@ class Transaction extends Model
             }
             return $query->where('transaction_type_id', 6)->where('is_guarantor_pledge', true)->first();
         }
+        if ((int)$this->transaction_type_id === 6 && $this->is_guarantor_pledge) {
+            return $this;
+        }
         if ((int)$this->transaction_type_id === 6 && !$this->is_guarantor_pledge && $this->parent_transaction_id) {
             $query = Transaction::where('parent_transaction_id', $this->parent_transaction_id)
                 ->where('transaction_type_id', 6)
