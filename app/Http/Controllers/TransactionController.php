@@ -1034,6 +1034,34 @@ class TransactionController extends Controller
         return redirect()->back()->with('success', "ژمارەی نووسراوی هاتوچۆ [{$transaction->no_nusraw_mrur}] بۆ مامەڵەی [{$transaction->barcode}] بە سەرکەوتوویی تۆمارکرا.");
     }
 
+    private function findDuplicateCustomsLetter(string $letterNumber, ?string $letterDate, int $excludeTxId = 0, string $column = 'no_nusraw_gumrg'): ?Transaction
+    {
+        $num = trim($letterNumber);
+        if ($num === '' || $num === '-') {
+            return null;
+        }
+        $dateCol = ($column === 'no_nusraw_puchal') ? 'date_nusraw_puchal' : 'date_nusraw_gumrg';
+        $year = $letterDate ? \Carbon\Carbon::parse($letterDate)->year : now()->year;
+
+        return Transaction::where('id', '!=', $excludeTxId)
+            ->where($column, $num)
+            ->where(function ($q) use ($dateCol, $year) {
+                $q->whereYear($dateCol, $year)
+                  ->orWhere(function ($q2) use ($dateCol, $year) {
+                      $q2->whereNull($dateCol)->whereYear('created_at', $year);
+                  });
+            })
+            ->whereNull('cancelled_at')
+            ->first();
+    }
+
+    private function formatDuplicateCustomsLetterMessage(Transaction $dup, string $num, ?string $letterDate): string
+    {
+        $year = $letterDate ? \Carbon\Carbon::parse($letterDate)->year : now()->year;
+        $bookletInfo = $dup->booklet_number ?: ('بێ دەفتەر / بارکۆد: ' . $dup->barcode);
+        return "تکایە ئەم ژمارە نووسراوە ({$num}) لە ساڵی ({$year}) دووبارەیە و دراوە بە ژمارە دەفتەری ({$bookletInfo}) — هاووڵاتی: {$dup->visitor_name} (بارکۆد: {$dup->barcode}).";
+    }
+
     public function updateCustomsLetter(Request $request, Transaction $transaction)
     {
         $validated = $request->validate([
@@ -1043,6 +1071,10 @@ class TransactionController extends Controller
             'no_nusraw_puchal.required' => 'تکایە ژمارەی نووسراوی گومرگ بنووسە.',
             'date_nusraw_puchal.required' => 'تکایە بەرواری نووسراوی گومرگ دیاری بکە.',
         ]);
+
+        if ($dup = $this->findDuplicateCustomsLetter($validated['no_nusraw_puchal'], $validated['date_nusraw_puchal'], $transaction->id, 'no_nusraw_puchal')) {
+            return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($validated['no_nusraw_puchal']), $validated['date_nusraw_puchal']));
+        }
         $transaction->update([
             'no_nusraw_puchal' => trim($validated['no_nusraw_puchal']),
             'date_nusraw_puchal' => $validated['date_nusraw_puchal'],
@@ -1691,6 +1723,18 @@ class TransactionController extends Controller
                 ->with('error', "ڕاگرتنی یاسایی لەسەر ئەم ئۆتۆمبێلە / هاووڵاتییە هەیە لەلایەن ئەدمینەوە! ناتوانرێت مامەڵەی بۆ ئەنجام بدرێت. هۆکار: {$blockingRecord->reason}");
         }
 
+        // 1d. پشکنینی دووبارەنەبوونەوەی ژمارەی نووسراوی گومرگ لە هەمان ساڵدا
+        if ($request->filled('no_nusraw_gumrg')) {
+            if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_gumrg, $request->date_nusraw_gumrg, 0, 'no_nusraw_gumrg')) {
+                return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_gumrg), $request->date_nusraw_gumrg));
+            }
+        }
+        if ((int)$request->transaction_type_id === 5 && $request->filled('no_nusraw_puchal')) {
+            if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_puchal, $request->date_nusraw_puchal, 0, 'no_nusraw_puchal')) {
+                return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_puchal), $request->date_nusraw_puchal));
+            }
+        }
+
         // 2. Auto-assign designated active Director if not explicitly selected
         if (empty($validated['director_id'])) {
             $activeDirector = Director::getActiveDirector();
@@ -2098,6 +2142,17 @@ class TransactionController extends Controller
         if ((int)$transaction->transaction_type_id !== 5) {
             $validated['no_nusraw_puchal'] = null;
             $validated['date_nusraw_puchal'] = null;
+        }
+
+        if ($request->filled('no_nusraw_gumrg')) {
+            if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_gumrg, $request->date_nusraw_gumrg ?? $transaction->date_nusraw_gumrg?->format('Y-m-d'), $transaction->id, 'no_nusraw_gumrg')) {
+                return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_gumrg), $request->date_nusraw_gumrg ?? $transaction->date_nusraw_gumrg?->format('Y-m-d')));
+            }
+        }
+        if ((int)$transaction->transaction_type_id === 5 && $request->filled('no_nusraw_puchal')) {
+            if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_puchal, $request->date_nusraw_puchal ?? $transaction->date_nusraw_puchal?->format('Y-m-d'), $transaction->id, 'no_nusraw_puchal')) {
+                return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_puchal), $request->date_nusraw_puchal ?? $transaction->date_nusraw_puchal?->format('Y-m-d')));
+            }
         }
 
         $transaction->update(array_merge($validated, [
@@ -2889,6 +2944,9 @@ class TransactionController extends Controller
                 'no_nusraw_gumrg.required' => 'تکایە ژمارەی نووسراوی گومرگ بنووسە لە قۆناغی ئەرشیف.',
                 'date_nusraw_gumrg.required' => 'تکایە بەرواری نووسراوی گومرگ دیاری بکە لە قۆناغی ئەرشیف.',
             ]);
+            if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_gumrg, $request->date_nusraw_gumrg, $transaction->id, 'no_nusraw_gumrg')) {
+                return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_gumrg), $request->date_nusraw_gumrg));
+            }
             $updateData['NO_boxfile'] = (int)$request->NO_boxfile;
             $updateData['no_nusraw_gumrg'] = trim($request->no_nusraw_gumrg);
             $updateData['date_nusraw_gumrg'] = $request->date_nusraw_gumrg;
@@ -2904,6 +2962,9 @@ class TransactionController extends Controller
                 'NO_boxfile_puchal.required' => 'تکایە ژمارەی بۆکسی پووچەڵ بنووسە.',
                 'NO_boxfile_puchal.numeric' => 'ژمارەی بۆکسی پووچەڵ دەبێت بە ژمارە بێت.',
             ]);
+            if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_puchal, $request->date_nusraw_puchal, $transaction->id, 'no_nusraw_puchal')) {
+                return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_puchal), $request->date_nusraw_puchal));
+            }
             $updateData['no_nusraw_puchal'] = trim($request->no_nusraw_puchal);
             $updateData['date_nusraw_puchal'] = $request->date_nusraw_puchal;
             $updateData['NO_boxfile_puchal'] = (int)$request->NO_boxfile_puchal;
@@ -2913,6 +2974,9 @@ class TransactionController extends Controller
                 $updateData['NO_boxfile'] = (int)$request->NO_boxfile;
             }
             if ($request->filled('no_nusraw_gumrg')) {
+                if ($dup = $this->findDuplicateCustomsLetter($request->no_nusraw_gumrg, $request->date_nusraw_gumrg, $transaction->id, 'no_nusraw_gumrg')) {
+                    return redirect()->back()->withInput()->with('error', $this->formatDuplicateCustomsLetterMessage($dup, trim($request->no_nusraw_gumrg), $request->date_nusraw_gumrg));
+                }
                 $updateData['no_nusraw_gumrg'] = trim($request->no_nusraw_gumrg);
             }
             if ($request->filled('date_nusraw_gumrg')) {
