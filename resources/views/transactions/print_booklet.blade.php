@@ -774,7 +774,33 @@
                             }
                         }
 
-                        $rawCarEn = trim(($transaction->carMake->name_english ?? $transaction->carMake->name_kurdish ?? 'CAR') . ($transaction->model_year ? " - {$transaction->model_year}" : ''));
+                        $carEnName = trim((string)($transaction->carMake->name_english ?? ''));
+                        $carKuFallback = trim((string)($transaction->carMake->name_kurdish ?? ''));
+                        if ($carEnName === '' || preg_match('/[\x{0600}-\x{06FF}]/u', $carEnName)) {
+                            $sourceText = $carEnName !== '' ? $carEnName : $carKuFallback;
+                            if ($sourceText !== '' && preg_match('/[\x{0600}-\x{06FF}]/u', $sourceText)) {
+                                $truckDict = [
+                                    'فالفو' => 'VOLVO', 'فۆلڤۆ' => 'VOLVO', 'ڤۆلڤۆ' => 'VOLVO', 'فولفو' => 'VOLVO',
+                                    'مەرسیدس' => 'MERCEDES', 'مرسيدس' => 'MERCEDES', 'سكانيا' => 'SCANIA', 'سکانیا' => 'SCANIA',
+                                    'تۆیۆتا' => 'TOYOTA', 'تويوتا' => 'TOYOTA', 'کیا' => 'KIA', 'كيا' => 'KIA',
+                                    'هۆندا' => 'HYUNDAI', 'هيونداي' => 'HYUNDAI', 'هێوندا' => 'HYUNDAI',
+                                    'داف' => 'DAF', 'رينو' => 'RENAULT', 'ڕینۆ' => 'RENAULT', 'ایفیکو' => 'IVECO',
+                                    'براد' => 'REFRIGERATED', 'عربة' => 'TRAILER', 'عەرەبە' => 'TRAILER', 'قارة' => 'TRAILER', 'قارە' => 'TRAILER',
+                                    'جيهاز' => 'UNIT', 'جهاز' => 'UNIT', 'تبريد' => 'COOLING', 'تبرید' => 'COOLING',
+                                    'تەن' => 'TON', 'تةن' => 'TON', 'طن' => 'TON',
+                                    'تایە' => 'TIRE', 'تاية' => 'TIRE', 'سحال' => 'AXLE', 'بالون' => 'BALLOON',
+                                    'بيلاد' => 'ORIGINAL', 'بیلاد' => 'ORIGINAL', 'دبل' => 'DOUBLE', 'جوت' => 'DUAL', 'جوتة' => 'DUAL', 'جوتە' => 'DUAL',
+                                    'تاك' => 'SINGLE', 'تاک' => 'SINGLE', 'ويل' => 'WHEEL', 'مع' => 'WITH', 'لەگەڵ' => 'WITH',
+                                ];
+                                $translated = strtr($sourceText, $truckDict);
+                                $carEnName = preg_match('/[\x{0600}-\x{06FF}]/u', $translated)
+                                    ? \App\Services\TransliterationService::kurdishToEnglish($translated)
+                                    : strtoupper($translated);
+                            } else {
+                                $carEnName = $sourceText !== '' ? strtoupper($sourceText) : 'CAR';
+                            }
+                        }
+                        $rawCarEn = trim($carEnName . ($transaction->model_year ? " (Model: {$transaction->model_year})" : ''));
                         $formattedCarEn = wrapBookletCarText($rawCarEn, 28);
                     @endphp
                     <div id="f-cen-make" class="calibrated-field field-en font-black uppercase multiline-field text-left" data-fid="f-cen-make" data-name-ku="جۆر و مۆدێل (ئینگلیزی)" data-name-en="Make & Model" style="top: 24.5mm; left: 45mm; min-width: 80mm;">
@@ -832,7 +858,7 @@
 
                     <!-- جۆرو مۆدێلی ئۆتۆمبێل -->
                     @php
-                        $rawCarKu = trim(($transaction->carMake->name_kurdish ?? '') . ($transaction->model_year ? " ({$transaction->model_year})" : ''));
+                        $rawCarKu = trim(($transaction->carMake->name_kurdish ?? '') . ($transaction->model_year ? " (مۆدێل: {$transaction->model_year})" : ''));
                         $formattedCarKu = wrapBookletCarText($rawCarKu, 28);
                     @endphp
                     <div id="f-cku-make" class="calibrated-field field-ku font-black multiline-field text-right" data-fid="f-cku-make" data-name-ku="جۆر و مۆدێلی ئۆتۆمبێل" data-name-en="Car Make & Model" style="top: 24.5mm; right: 75mm; min-width: 65mm;">
