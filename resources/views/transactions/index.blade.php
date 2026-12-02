@@ -756,6 +756,12 @@
                                 'lost_letter_number' => $tx->lost_letter_number,
                                 'lost_letter_date' => $tx->lost_letter_date ? $tx->lost_letter_date->format('Y-m-d') : null,
                                 'lost_directorate_name' => $tx->lost_directorate_name,
+                                'has_guarantor' => (bool)$tx->has_guarantor,
+                                'citizen_country' => $tx->citizen_country,
+                                'guarantor_name' => $tx->guarantor_name,
+                                'guarantor_phone' => $tx->guarantor_phone,
+                                'guarantor_passport_number' => $tx->guarantor_passport_number,
+                                'guarantor_address' => $tx->guarantor_address,
                                 'date' => $tx->transaction_date ? $tx->transaction_date->format('Y-m-d') : ($tx->created_at ? $tx->created_at->format('Y-m-d') : ''),
                                 'show_url' => route('transactions.show', $tx->id),
                             ];
@@ -1172,6 +1178,25 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- زانیاری کەفیل (ئەگەر هەبوو) -->
+                    <template x-if="previewTx?.has_guarantor || previewTx?.guarantor_name">
+                        <div class="p-3 rounded-xl border border-indigo-500/50 bg-indigo-950/40 text-indigo-100 text-xs space-y-1.5 shadow-inner">
+                            <div class="flex items-center justify-between font-black text-indigo-300 border-b border-indigo-500/30 pb-1">
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-shield text-indigo-400"></i>
+                                    <span>زانیاری کەفیل</span>
+                                </span>
+                                <span x-show="previewTx?.citizen_country" class="text-[10px] bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded border border-indigo-400/30" x-text="'دانیشتووی: ' + previewTx?.citizen_country"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                <div>ناو: <strong class="text-white" x-text="previewTx?.guarantor_name || '-'"></strong></div>
+                                <div>مۆبایل: <strong class="font-mono text-emerald-300" dir="ltr" x-text="previewTx?.guarantor_phone || '-'"></strong></div>
+                                <div>پاسپۆرت/ناسنامە: <strong class="font-mono text-sky-300" x-text="previewTx?.guarantor_passport_number || '-'"></strong></div>
+                                <div class="truncate">ناونیشان: <strong class="text-slate-200" x-text="previewTx?.guarantor_address || '-'"></strong></div>
+                            </div>
+                        </div>
+                    </template>
 
                     <!-- ئاگاداری دەفتەری ونبوو بۆ پێشبینی خێرا -->
                     <template x-if="previewTx?.is_booklet_lost">

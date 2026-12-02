@@ -778,6 +778,36 @@
                             </span>
                         </div>
                     @endif
+
+                    @if($transaction->has_guarantor || !empty($transaction->guarantor_name))
+                        <div class="p-2.5 rounded-lg bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-700/60 space-y-1.5 text-[11px]">
+                            <div class="flex items-center justify-between gap-2 border-b border-indigo-200/70 dark:border-indigo-800/60 pb-1">
+                                <span class="font-black text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-shield text-[10px]"></i>
+                                    <span>کەفیل</span>
+                                </span>
+                                @if($transaction->citizen_country)
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200">دانیشتووی: {{ $transaction->citizen_country }}</span>
+                                @endif
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-slate-900 dark:text-white">{{ $transaction->guarantor_name ?: '-' }}</span>
+                                @if($transaction->guarantor_phone)
+                                    <a href="tel:{{ $transaction->guarantor_phone }}" class="font-mono font-bold text-emerald-700 dark:text-emerald-300 hover:underline" dir="ltr">{{ $transaction->guarantor_phone }}</a>
+                                @endif
+                            </div>
+                            @if($transaction->guarantor_passport_number || $transaction->guarantor_address)
+                                <div class="flex items-center justify-between gap-2 text-[10px] text-slate-600 dark:text-slate-400">
+                                    @if($transaction->guarantor_passport_number)
+                                        <span class="font-mono">ناسنامە: <strong class="text-slate-800 dark:text-slate-200">{{ $transaction->guarantor_passport_number }}</strong></span>
+                                    @endif
+                                    @if($transaction->guarantor_address)
+                                        <span class="truncate">{{ $transaction->guarantor_address }}</span>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
 
