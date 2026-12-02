@@ -199,6 +199,14 @@ class TransactionController extends Controller
                 $q->where('transaction_type_id', $request->transaction_type_id);
             }
 
+            // شاردنەوەی بەڵێننامە هاوپێچەکان لە لیستە گشتییەکەدا تا تەنها ڕیکۆردە سەرەکییەکان پیشان بدرێن
+            if ((string)$request->get('transaction_type_id') !== '6') {
+                $q->where(function ($sub) {
+                    $sub->where('transaction_type_id', '!=', 6)
+                        ->orWhereNull('parent_transaction_id');
+                });
+            }
+
             // ٤. گەڕانی دەقی خێرا (بە هەردوو شێوازی ئاسایی و بێ سپەیس/پێشگر)
             if ($request->filled('search')) {
                 $search = trim($request->search);
