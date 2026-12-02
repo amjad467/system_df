@@ -13,6 +13,7 @@
     previewTx: null,
     plateInfo: null,
     openPreview(data) {
+        if (!data) return;
         this.previewTx = data;
         this.plateInfo = this.getPlateDetails(data.plate_number, data.plate_type);
         this.showDrawer = true;
@@ -594,16 +595,23 @@
                         'lost_letter_number' => $tx->lost_letter_number,
                         'lost_letter_date' => $tx->lost_letter_date ? $tx->lost_letter_date->format('Y-m-d') : null,
                         'lost_directorate_name' => $tx->lost_directorate_name,
+                        'has_guarantor' => (bool)$tx->has_guarantor,
+                        'citizen_country' => $tx->citizen_country,
+                        'guarantor_name' => $tx->guarantor_name,
+                        'guarantor_phone' => $tx->guarantor_phone,
+                        'guarantor_passport_number' => $tx->guarantor_passport_number,
+                        'guarantor_address' => $tx->guarantor_address,
                         'date' => $tx->transaction_date ? $tx->transaction_date->format('Y-m-d') : ($tx->created_at ? $tx->created_at->format('Y-m-d') : ''),
                         'show_url' => route('transactions.show', $tx->id),
                     ];
+                    $txJson = json_encode($txPayload, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?: '{}';
                 @endphp
                 <div class="bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl p-4 space-y-3 transition shadow-md dark:shadow-lg flex flex-col justify-between">
                     <div class="space-y-3">
                         <!-- Top Row: Barcode + Date + Stage Pill -->
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5">
-                                <button type="button" @click="openPreview({{ json_encode($txPayload) }})" 
+                                <button type="button" @click="openPreview({!! $txJson !!})" 
                                         class="font-mono text-xs font-black text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950/80 px-2.5 py-1 rounded-xl border border-sky-300 dark:border-sky-800/60 shadow-sm">
                                     {{ $tx->barcode }}
                                 </button>
@@ -636,7 +644,7 @@
                         <!-- Citizen Name & Phone -->
                         <div class="flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800/80 pt-2">
                             <div class="min-w-0">
-                                <button type="button" @click="openPreview({{ json_encode($txPayload) }})" class="text-xs font-black text-slate-950 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 transition text-right block truncate cursor-pointer">
+                                <button type="button" @click="openPreview({!! $txJson !!})" class="text-xs font-black text-slate-950 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 transition text-right block truncate cursor-pointer">
                                     {{ $tx->visitor_name }}
                                 </button>
                                 @if($tx->second_driver_name)
@@ -685,7 +693,7 @@
 
                     <!-- Touch Buttons -->
                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                        <button type="button" @click="openPreview({{ json_encode($txPayload) }})" 
+                        <button type="button" @click="openPreview({!! $txJson !!})" 
                                 class="py-2 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-400 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 flex items-center justify-center gap-1.5 transition">
                             <i class="fa-solid fa-eye text-xs"></i>
                             <span>پێشبینی</span>
@@ -765,6 +773,7 @@
                                 'date' => $tx->transaction_date ? $tx->transaction_date->format('Y-m-d') : ($tx->created_at ? $tx->created_at->format('Y-m-d') : ''),
                                 'show_url' => route('transactions.show', $tx->id),
                             ];
+                            $txJson = json_encode($txPayload, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?: '{}';
                         @endphp
                         <tr class="bg-white dark:bg-transparent hover:bg-sky-50 dark:hover:bg-slate-800/60 transition">
                             <!-- ژمارەی ڕیزبەند -->
@@ -774,7 +783,7 @@
 
                             <!-- بارکۆد و بەروار -->
                             <td class="py-2.5 px-3.5 whitespace-nowrap">
-                                <button type="button" @click="openPreview({{ json_encode($txPayload) }})" 
+                                <button type="button" @click="openPreview({!! $txJson !!})" 
                                         class="font-mono text-xs font-black text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950/60 hover:bg-sky-200 dark:hover:bg-sky-900 px-2 py-0.5 rounded border border-sky-300 dark:border-sky-800/50 transition cursor-pointer" 
                                         title="کلیک بکە بۆ پێشبینی خێرا">
                                     {{ $tx->barcode }}
@@ -787,7 +796,7 @@
 
                             <!-- ناوی هاووڵاتی -->
                             <td class="py-2.5 px-3.5 whitespace-nowrap min-w-[160px]">
-                                <button type="button" @click="openPreview({{ json_encode($txPayload) }})" 
+                                <button type="button" @click="openPreview({!! $txJson !!})" 
                                         class="font-extrabold text-slate-950 dark:text-white text-xs hover:text-sky-600 dark:hover:text-sky-400 transition text-right block w-full cursor-pointer" 
                                         title="کلیک بکە بۆ پێشبینی خێرا">
                                     {{ $tx->visitor_name }}
@@ -893,7 +902,7 @@
                                 <div class="flex items-center justify-center gap-1.5">
                                     <!-- دوگمەی چاو (پێشبینی خێرا) -->
                                     <button type="button" 
-                                            @click="openPreview({{ json_encode($txPayload) }})" 
+                                            @click="openPreview({!! $txJson !!})" 
                                             class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-sky-600 text-slate-700 dark:text-sky-400 hover:text-slate-950 dark:hover:text-white rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-sky-500 transition shadow-sm cursor-pointer flex items-center gap-1" 
                                             title="پێشبینی خێرا بەبێ چوونە دەرەوە">
                                         <i class="fa-solid fa-eye text-xs"></i>
