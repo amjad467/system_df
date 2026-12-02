@@ -1,20 +1,38 @@
 services:
   evolution-api:
-    image: atendai/evolution-api:v2.1.1
+    image: evoapicloud/evolution-api:latest
     container_name: customs_whatsapp_api
     restart: always
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8081:8080"
     environment:
-      - SERVER_URL=http://127.0.0.1:8080
+      - SERVER_PORT=8080
+      - SERVER_URL=http://172.17.0.1:8081
       - AUTHENTICATION_API_KEY=customs_secret_key_2026
       - DEL_INSTANCE=false
-      - DATABASE_ENABLED=false
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://postgres:customs_wa_pg_2026@wa-postgres:5432/evolution?schema=public
       - CACHE_REDIS_ENABLED=false
       - CACHE_LOCAL_ENABLED=true
+    depends_on:
+      - wa-postgres
     volumes:
       - evolution_instances:/evolution/instances
-    mem_limit: 384m
+    mem_limit: 512m
+
+  wa-postgres:
+    image: postgres:15-alpine
+    container_name: customs_whatsapp_db
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=customs_wa_pg_2026
+      - POSTGRES_DB=evolution
+    volumes:
+      - evolution_pgdata:/var/lib/postgresql/data
+    mem_limit: 128m
 
 volumes:
   evolution_instances:
+  evolution_pgdata:

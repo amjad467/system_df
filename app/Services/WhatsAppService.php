@@ -12,7 +12,7 @@ class WhatsAppService
     {
         return [
             'enabled' => SecuritySetting::get('whatsapp_enabled', '0') === '1',
-            'api_url' => rtrim((string)SecuritySetting::get('whatsapp_api_url', 'http://127.0.0.1:8080'), '/'),
+            'api_url' => rtrim((string)SecuritySetting::get('whatsapp_api_url', 'http://172.17.0.1:8081'), '/'),
             'api_key' => (string)SecuritySetting::get('whatsapp_api_key', 'customs_secret_key_2026'),
             'instance' => (string)SecuritySetting::get('whatsapp_instance_name', 'customs_bot'),
         ];

@@ -297,7 +297,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">ناونیشانی سێرڤەر (API URL)</label>
-                    <input type="text" name="whatsapp_api_url" value="{{ $whatsappConfig['api_url'] ?? 'http://127.0.0.1:8080' }}" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                    <input type="text" name="whatsapp_api_url" value="{{ $whatsappConfig['api_url'] ?? 'http://172.17.0.1:8081' }}" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">کلیلی نهێنی (API Key)</label>
