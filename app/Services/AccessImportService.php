@@ -206,6 +206,9 @@ class AccessImportService
 
             'is_pledge_completed' => true,
             'is_printed' => true,
+            'is_submitted' => true,
+            'submitted_by' => 'ئەکسس',
+            'submitted_at' => $txDate,
         ];
     }
 
