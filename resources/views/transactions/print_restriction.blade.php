@@ -32,8 +32,15 @@
                 border: 2px solid #000000 !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                padding: 16px !important;
+                height: 278mm !important;
+                max-height: 278mm !important;
+                box-sizing: border-box !important;
+                padding: 14px 16px !important;
                 margin: 0 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                overflow: hidden !important;
             }
         }
     </style>

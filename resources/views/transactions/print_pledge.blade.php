@@ -27,21 +27,25 @@
             }
             @page {
                 size: A4 portrait;
-                margin: 6mm;
+                margin: 8mm;
             }
             .print-card {
                 box-shadow: none !important;
                 border: 2px solid #000000 !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                padding: 18px !important;
+                height: 278mm !important;
+                max-height: 278mm !important;
+                box-sizing: border-box !important;
+                padding: 14px 16px !important;
                 margin: 0 auto !important;
-                min-height: 285mm;
+                overflow: hidden !important;
             }
         }
 
         .print-card {
-            min-height: 285mm;
+            min-height: 278mm;
+            box-sizing: border-box;
         }
 
         .pledge-watermark {
@@ -266,7 +270,7 @@
             @endif
 
             <!-- Legal Officer Signature Block (لای چەپ - تەنها ڕێکخەر و بەروار) -->
-            <div class="pt-8 pb-3 px-2 flex items-end justify-end">
+            <div class="pt-4 pb-2 px-2 flex items-end justify-end">
                 <div class="text-center font-black space-y-2 min-w-[230px]">
                     <p class="text-base font-extrabold text-gray-800">ڕێکخەر:</p>
                     <p class="pt-3">
