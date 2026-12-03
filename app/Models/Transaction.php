@@ -151,6 +151,17 @@ class Transaction extends Model
                               ->where('transactions.chassis_number', '!=', '')
                               ->where('transactions.chassis_number', '!=', '-')
                               ->whereColumn('t_newer.chassis_number', 'transactions.chassis_number');
+                        })
+                        ->orWhere(function ($ph) {
+                            $ph->where(function ($noChassis) {
+                                $noChassis->whereNull('transactions.chassis_number')
+                                          ->orWhere('transactions.chassis_number', '')
+                                          ->orWhere('transactions.chassis_number', '-');
+                            })
+                            ->whereNotNull('transactions.phone_number')
+                            ->where('transactions.phone_number', '!=', '')
+                            ->where('transactions.phone_number', '!=', '-')
+                            ->whereColumn('t_newer.phone_number', 'transactions.phone_number');
                         });
               });
         });
