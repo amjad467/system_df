@@ -919,7 +919,9 @@ class TransactionController extends Controller
         $status = $request->get('status', 'unreturned'); // 'unreturned', 'returned', 'all'
         $boxNumber = $request->get('box_number');
 
-        $query = Transaction::with(['trafficDirectorate', 'transactionType', 'carMake', 'carColor', 'plateType']);
+        $query = Transaction::with(['trafficDirectorate', 'transactionType', 'carMake', 'carColor', 'plateType'])
+            ->where('transaction_type_id', 1)
+            ->whereNull('cancelled_at');
 
         if ($status === 'returned') {
             $query->whereNotNull('no_nusraw_mrur')
@@ -970,13 +972,17 @@ class TransactionController extends Controller
         $transactions = $query->latest('id')->paginate(30)->withQueryString();
         $directorates = TrafficDirectorate::all();
 
-        $unreturnedCount = Transaction::where(function($q) {
-            $q->whereNull('no_nusraw_mrur')
-              ->orWhere('no_nusraw_mrur', '0')
-              ->orWhere('no_nusraw_mrur', '');
-        })->count();
+        $unreturnedCount = Transaction::where('transaction_type_id', 1)
+            ->whereNull('cancelled_at')
+            ->where(function($q) {
+                $q->whereNull('no_nusraw_mrur')
+                  ->orWhere('no_nusraw_mrur', '0')
+                  ->orWhere('no_nusraw_mrur', '');
+            })->count();
 
-        $returnedCount = Transaction::whereNotNull('no_nusraw_mrur')
+        $returnedCount = Transaction::where('transaction_type_id', 1)
+            ->whereNull('cancelled_at')
+            ->whereNotNull('no_nusraw_mrur')
             ->where('no_nusraw_mrur', '!=', '0')
             ->where('no_nusraw_mrur', '!=', '')
             ->count();
