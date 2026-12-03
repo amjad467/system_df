@@ -1023,12 +1023,14 @@ class TransactionController extends Controller
         // Clear dashboard cache
         \Illuminate\Support\Facades\Cache::forget('dashboard_pipeline_metrics_' . today()->toDateString());
 
-        \App\Models\ActivityLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'update_traffic_letter',
-            'description' => "ژمارەی نووسراوی هاتوچۆ بۆ مامەڵەی [{$transaction->barcode}] تۆمارکرا بۆ [{$transaction->no_nusraw_mrur}]" . ($transaction->NO_boxfile ? " (بۆکس: {$transaction->NO_boxfile})" : ""),
-            'ip_address' => $request->ip(),
-        ]);
+        AuditLogger::log(
+            'تۆمارکردنی ژمارەی نووسراوی هاتوچۆ',
+            Transaction::class,
+            $transaction->id,
+            "ژمارەی نووسراوی هاتوچۆ بۆ مامەڵەی [{$transaction->barcode}] تۆمارکرا بۆ [{$transaction->no_nusraw_mrur}]" . ($transaction->NO_boxfile ? " (بۆکس: {$transaction->NO_boxfile})" : ""),
+            null,
+            $updateData
+        );
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
