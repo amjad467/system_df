@@ -157,7 +157,6 @@
                                     @endif
                                 </td>
                                 <td class="p-2 text-center">
-                                <td>
                                     <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
                                 </td>
                                 <td class="p-2 text-center">
