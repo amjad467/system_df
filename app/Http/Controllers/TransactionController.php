@@ -1036,7 +1036,7 @@ class TransactionController extends Controller
         return redirect()->back()->with('success', "ژمارەی نووسراوی هاتوچۆ [{$transaction->no_nusraw_mrur}] بۆ مامەڵەی [{$transaction->barcode}] بە سەرکەوتوویی تۆمارکرا.");
     }
 
-    private function findDuplicateCustomsLetter(string $letterNumber, ?string $letterDate, int $excludeTxId = 0, string $column = 'no_nusraw_gumrg'): ?Transaction
+    private function findDuplicateCustomsLetter(string $letterNumber, ?string $letterDate, int $excludeTxId = 0, string $column = 'no_nusraw_gumrg', ?string $chassis = null, ?string $plate = null): ?Transaction
     {
         $num = trim($letterNumber);
         if ($num === '' || $num === '-') {
@@ -1044,6 +1044,19 @@ class TransactionController extends Controller
         }
         $dateCol = ($column === 'no_nusraw_puchal') ? 'date_nusraw_puchal' : 'date_nusraw_gumrg';
         $year = $letterDate ? \Carbon\Carbon::parse($letterDate)->year : now()->year;
+
+        if ($excludeTxId > 0 && (!$chassis || !$plate)) {
+            $currentTx = Transaction::find($excludeTxId);
+            if ($currentTx) {
+                $chassis = $chassis ?: $currentTx->chassis_number;
+                $plate = $plate ?: $currentTx->plate_number;
+            }
+        }
+
+        $cleanChassis = $chassis ? strtoupper(preg_replace('/[\s\-\_\/]+/', '', trim($chassis))) : null;
+        if ($cleanChassis === '' || $cleanChassis === '-') $cleanChassis = null;
+        $cleanPlate = $plate ? strtoupper(preg_replace('/[\s\-\_\/]+/', '', trim($plate))) : null;
+        if ($cleanPlate === '' || $cleanPlate === '-') $cleanPlate = null;
 
         return Transaction::where('id', '!=', $excludeTxId)
             ->where($column, $num)
@@ -1054,6 +1067,19 @@ class TransactionController extends Controller
                   });
             })
             ->whereNull('cancelled_at')
+            ->when($cleanChassis || $cleanPlate, function ($q) use ($cleanChassis, $cleanPlate) {
+                // ڕێگەدان بە دووبارەبوونەوەی هەمان ژمارە نووسراو بۆ هەمان ئۆتۆمبێل (لە کاتی تازەکردنەوە یان پووچەڵکردنەوە)
+                if ($cleanChassis) {
+                    $q->where(function ($sub) use ($cleanChassis) {
+                        $sub->whereNull('chassis_number')->orWhere('chassis_number', '!=', $cleanChassis);
+                    });
+                }
+                if ($cleanPlate) {
+                    $q->where(function ($sub) use ($cleanPlate) {
+                        $sub->whereNull('plate_number')->orWhere('plate_number', '!=', $cleanPlate);
+                    });
+                }
+            })
             ->first();
     }
 
@@ -1810,7 +1836,17 @@ class TransactionController extends Controller
 
             $tx = Transaction::create($transactionData);
 
-            // Auto-resolve customs letter from previous booklet for Cancellation if not explicitly provided
+            // Auto-resolve customs letter from previous booklet for Renewal/Replacement/NameChange (2, 3, 4, 7) and Cancellation (5)
+            if (in_array($typeId, [2, 3, 4, 7]) && empty($tx->no_nusraw_gumrg)) {
+                $resolvedNo = $tx->getResolvedCustomsLetterNumber();
+                $resolvedDate = $tx->getResolvedCustomsLetterDate();
+                if ($resolvedNo) {
+                    $tx->update([
+                        'no_nusraw_gumrg' => $resolvedNo,
+                        'date_nusraw_gumrg' => $resolvedDate ?? ($tx->start_date ?? now()->toDateString()),
+                    ]);
+                }
+            }
             if ($typeId === 5 && empty($tx->no_nusraw_puchal)) {
                 $resolvedNo = $tx->getResolvedCustomsLetterNumber();
                 $resolvedDate = $tx->getResolvedCustomsLetterDate();

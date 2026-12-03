@@ -3368,14 +3368,14 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-200 mb-1">ژمارەی نووسراوی گومرگ *</label>
                                 <input type="text" name="no_nusraw_gumrg" required
-                                       value="{{ old('no_nusraw_gumrg', $transaction->no_nusraw_gumrg) }}"
+                                       value="{{ old('no_nusraw_gumrg', $transaction->no_nusraw_gumrg ?: (in_array((int)$transaction->transaction_type_id, [2, 3, 4, 7]) ? $transaction->getResolvedCustomsLetterNumber() : '')) }}"
                                        placeholder="نموونە: 29357" dir="ltr"
                                        class="w-full bg-slate-950 border border-indigo-500/60 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-200 mb-1">بەرواری نووسراوی گومرگ *</label>
                                 <input type="date" name="date_nusraw_gumrg" required
-                                       value="{{ old('date_nusraw_gumrg', $transaction->date_nusraw_gumrg?->format('Y-m-d') ?? ($transaction->start_date ? $transaction->start_date->format('Y-m-d') : ($transaction->transaction_date ? $transaction->transaction_date->format('Y-m-d') : date('Y-m-d')))) }}"
+                                       value="{{ old('date_nusraw_gumrg', $transaction->date_nusraw_gumrg?->format('Y-m-d') ?? (in_array((int)$transaction->transaction_type_id, [2, 3, 4, 7]) ? $transaction->getResolvedCustomsLetterDate()?->format('Y-m-d') : null) ?? ($transaction->start_date ? $transaction->start_date->format('Y-m-d') : ($transaction->transaction_date ? $transaction->transaction_date->format('Y-m-d') : date('Y-m-d')))) }}"
                                        class="w-full bg-slate-950 border border-indigo-500/60 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
                             </div>
                         </div>
