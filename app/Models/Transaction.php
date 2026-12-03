@@ -115,6 +115,48 @@ class Transaction extends Model
     }
 
     /**
+     * Scope to exclude transactions that already have a newer non-cancelled transaction
+     * (matched by plate, prefix-normalized plate, chassis, booklet number, or parent_transaction_id).
+     */
+    public function scopeWhereNoNewerTransaction($query)
+    {
+        $isSqlite = (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite');
+        $prefixedExpr = $isSqlite
+            ? "('21' || transactions.plate_number), ('22' || transactions.plate_number), ('23' || transactions.plate_number), ('24' || transactions.plate_number)"
+            : "CONCAT('21', transactions.plate_number), CONCAT('22', transactions.plate_number), CONCAT('23', transactions.plate_number), CONCAT('24', transactions.plate_number)";
+
+        return $query->whereNotExists(function ($q) use ($prefixedExpr) {
+            $q->select(\Illuminate\Support\Facades\DB::raw(1))
+              ->from('transactions as t_newer')
+              ->where('t_newer.id', '>', \Illuminate\Support\Facades\DB::raw('transactions.id'))
+              ->whereNull('t_newer.deleted_at')
+              ->whereNull('t_newer.cancelled_at')
+              ->where(function ($match) use ($prefixedExpr) {
+                  $match->whereColumn('t_newer.plate_number', 'transactions.plate_number')
+                        ->orWhereColumn('t_newer.parent_transaction_id', 'transactions.id')
+                        ->orWhere(function ($p) use ($prefixedExpr) {
+                            $p->whereNotNull('transactions.plate_number')
+                              ->where('transactions.plate_number', '!=', '')
+                              ->where('transactions.plate_number', '!=', '-')
+                              ->whereRaw("t_newer.plate_number IN ({$prefixedExpr})");
+                        })
+                        ->orWhere(function ($b) {
+                            $b->whereNotNull('transactions.booklet_number')
+                              ->where('transactions.booklet_number', '!=', '')
+                              ->where('transactions.booklet_number', '!=', '-')
+                              ->whereColumn('t_newer.booklet_number', 'transactions.booklet_number');
+                        })
+                        ->orWhere(function ($c) {
+                            $c->whereNotNull('transactions.chassis_number')
+                              ->where('transactions.chassis_number', '!=', '')
+                              ->where('transactions.chassis_number', '!=', '-')
+                              ->whereColumn('t_newer.chassis_number', 'transactions.chassis_number');
+                        });
+              });
+        });
+    }
+
+    /**
      * Scope to exclude attached companion pledges (Type 6 with a parent transaction) from general lists.
      */
     public function scopeWithoutCompanionPledges($query)

@@ -295,23 +295,7 @@ class BookletNoticeController extends Controller
             ->where(function($q) {
                 $q->whereNull('transactions.is_cancelled')->orWhere('transactions.is_cancelled', 0);
             })
-            ->whereNotExists(function($q) {
-                $q->select(\Illuminate\Support\Facades\DB::raw(1))
-                  ->from('transactions as t_newer')
-                  ->where('t_newer.id', '>', \Illuminate\Support\Facades\DB::raw('transactions.id'))
-                  ->whereNull('t_newer.deleted_at')
-                  ->whereNull('t_newer.cancelled_at')
-                  ->where(function ($match) {
-                      $match->whereColumn('t_newer.plate_number', 'transactions.plate_number')
-                            ->orWhereColumn('t_newer.parent_transaction_id', 'transactions.id')
-                            ->orWhere(function ($c) {
-                                $c->whereNotNull('transactions.chassis_number')
-                                  ->where('transactions.chassis_number', '!=', '')
-                                  ->where('transactions.chassis_number', '!=', '-')
-                                  ->whereColumn('t_newer.chassis_number', 'transactions.chassis_number');
-                            });
-                  });
-            })
+            ->whereNoNewerTransaction()
             ->whereDoesntHave('bookletNotices')
             ->orderBy('end_date', 'asc')
             ->limit($limit)
