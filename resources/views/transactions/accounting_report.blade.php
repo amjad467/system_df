@@ -43,51 +43,78 @@
                 <i class="fa-solid fa-bolt text-amber-400"></i>
                 فلتەری کاتی خێرا:
             </span>
-            @if(request()->anyFilled(['preset', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year', 'receipt_from', 'receipt_to', 'status', 'search', 'transaction_type_id']))
+            @if(request()->anyFilled(['preset', 'ignore_date', 'date_from', 'date_to', 'single_number', 'receipt_from', 'receipt_to', 'status', 'search', 'transaction_type_id']))
                 <a href="{{ route('reports.accounting_66') }}" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1 font-semibold">
                     <i class="fa-solid fa-rotate-left"></i> پاقژکردنەوەی هەموو فلتەرەکان
                 </a>
             @endif
         </div>
         <div class="flex items-center gap-2 flex-wrap text-xs">
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'today'])) }}"
+            @php
+                $presetQueryBase = request()->except(['page', 'date_from', 'date_to', 'ignore_date', 'exact_date', 'filter_month', 'filter_year']);
+            @endphp
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'today'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'today' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 ئەمڕۆ
             </a>
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'yesterday'])) }}"
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'yesterday'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'yesterday' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 دوێنێ
             </a>
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'this_week'])) }}"
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'this_week'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_week' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 ئەم هەفتەیە
             </a>
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'this_month'])) }}"
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_week'])) }}"
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_week' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
+                هەفتەی پێشوو
+            </a>
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'this_month'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_month' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 ئەم مانگە
             </a>
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'last_month'])) }}"
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_month'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_month' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 مانگی پێشوو
             </a>
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'this_year'])) }}"
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_6_months'])) }}"
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_6_months' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
+                ٦ مانگی پێشوو
+            </a>
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'this_year'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_year' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 ئەمساڵ ({{ date('Y') }})
             </a>
-            <a href="{{ route('reports.accounting_66', array_merge(request()->except(['page', 'date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']), ['preset' => 'last_year'])) }}"
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_year'])) }}"
                class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_year' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
                 ساڵی پێشوو ({{ date('Y') - 1 }})
             </a>
-            <a href="{{ route('reports.accounting_66') }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ empty($activePreset) && !request()->anyFilled(['date_from', 'date_to', 'exact_date', 'filter_month', 'filter_year']) ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
-                هەموو کاتەکان
+            <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'all', 'ignore_date' => 1])) }}"
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ ($activePreset === 'all' || !empty($ignoreDate)) ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/30' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white' }}">
+                هەموو کاتەکان (بێ بەروار)
             </a>
         </div>
     </div>
 
     <!-- Advanced Filter & Search Box -->
-    <div class="bg-slate-800/80 border border-slate-700/80 p-5 rounded-2xl shadow-xl backdrop-blur">
-        <form action="{{ route('reports.accounting_66') }}" method="GET" class="space-y-4">
+    <div class="bg-slate-800/80 border border-slate-700/80 p-5 rounded-2xl shadow-xl backdrop-blur"
+         x-data="{
+            ignoreDate: {{ !empty($ignoreDate) ? 'true' : 'false' }},
+            dateFrom: '{{ $dateFrom ?? '' }}',
+            dateTo: '{{ $dateTo ?? '' }}',
+            searchWithoutDate() {
+                this.ignoreDate = true;
+                this.dateFrom = '';
+                this.dateTo = '';
+                this.$nextTick(() => this.$refs.filterForm.submit());
+            },
+            clearDates() {
+                this.dateFrom = '';
+                this.dateTo = '';
+                this.ignoreDate = true;
+            }
+         }">
+        <form x-ref="filterForm" action="{{ route('reports.accounting_66') }}" method="GET" class="space-y-4">
             
             <!-- Row 1: General Search, Status & Transaction Type -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -134,14 +161,14 @@
                 </div>
             </div>
 
-            <!-- Row 2: Search Between Two Numbers (گەڕان لە نێوان دوو ژمارە) -->
-            <div class="p-3.5 bg-slate-900/60 border border-amber-500/30 rounded-xl space-y-2">
+            <!-- Row 2: Search by Single Number OR Between Two Numbers -->
+            <div class="p-4 bg-slate-900/60 border border-amber-500/30 rounded-xl space-y-3">
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <span class="text-xs font-black text-amber-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-arrow-down-1-9 text-amber-400"></i>
-                        <span>گەڕان لە نێوان دوو ژمارە (لە ژمارەی ... بۆ ژمارەی ...):</span>
+                        <span>گەڕان بە ژمارە (تەنها یەک ژمارە یان نێوان دوو ژمارە):</span>
                     </span>
-                    <div class="flex items-center gap-2 text-xs">
+                    <div class="flex items-center gap-3 flex-wrap text-xs">
                         <span class="text-slate-400 font-semibold">گەڕان بەپێی:</span>
                         <label class="inline-flex items-center gap-1 text-slate-200 cursor-pointer text-xs">
                             <input type="radio" name="number_type" value="auto" {{ ($numberType ?? 'auto') === 'auto' ? 'checked' : '' }} class="accent-amber-500">
@@ -158,32 +185,62 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
-                    <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                    <!-- Single Exact Number -->
+                    <div class="lg:col-span-3">
+                        <label class="block text-[11px] font-bold text-emerald-300 mb-1">
+                            <i class="fa-solid fa-hashtag ml-1"></i>تەنها یەک ژمارە (دیاریکراو):
+                        </label>
+                        <input type="text" name="single_number" value="{{ $singleNumber ?? '' }}" placeholder="نموونە: 85501" dir="ltr"
+                               class="w-full bg-slate-900 text-sm text-emerald-300 font-mono text-center font-black rounded-xl border border-emerald-500/50 py-2 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400">
+                    </div>
+
+                    <!-- From Number -->
+                    <div class="lg:col-span-3">
                         <label class="block text-[11px] font-bold text-slate-300 mb-1">لە ژمارەی (From Number):</label>
-                        <input type="text" name="receipt_from" value="{{ request('receipt_from', request('num_from', $numFrom ?? '')) }}" placeholder="مثلاً: 1 یان 85501" dir="ltr"
+                        <input type="text" name="receipt_from" value="{{ request('receipt_from', request('num_from', $numFrom ?? '')) }}" placeholder="نموونە: 85501" dir="ltr"
                                class="w-full bg-slate-900 text-sm text-amber-300 font-mono text-center font-black rounded-xl border border-amber-500/50 py-2 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
                     </div>
-                    <div>
+
+                    <!-- To Number -->
+                    <div class="lg:col-span-3">
                         <label class="block text-[11px] font-bold text-slate-300 mb-1">بۆ ژمارەی (To Number):</label>
-                        <input type="text" name="receipt_to" value="{{ request('receipt_to', request('num_to', $numTo ?? '')) }}" placeholder="مثلاً: 50 یان 85550" dir="ltr"
+                        <input type="text" name="receipt_to" value="{{ request('receipt_to', request('num_to', $numTo ?? '')) }}" placeholder="نموونە: 85550" dir="ltr"
                                class="w-full bg-slate-900 text-sm text-amber-300 font-mono text-center font-black rounded-xl border border-amber-500/50 py-2 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
                     </div>
-                    <div class="sm:col-span-2 flex items-center text-xs text-slate-400 pt-5">
-                        <i class="fa-solid fa-circle-info text-amber-400/80 ml-1.5"></i>
-                        <span>دەتوانیت ژمارەی ئاسایی (1, 50) یان ژمارەی کوردی/عەرەبی (١، ٥٠) بنووسیت؛ سیستەمەکە خۆکارانە گۆڕین و ڕێکخستنی بۆ دەکات.</span>
+
+                    <!-- Quick Search Without Date Button -->
+                    <div class="lg:col-span-3">
+                        <button type="button" @click="searchWithoutDate()"
+                                class="w-full py-2 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>گەڕان تەنها بە ژمارە (بێ بەروار)</span>
+                        </button>
                     </div>
+                </div>
+
+                <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+                        <input type="checkbox" name="ignore_date" value="1" x-model="ignoreDate"
+                               @change="if(ignoreDate){ dateFrom=''; dateTo=''; }"
+                               class="w-4 h-4 rounded accent-emerald-500">
+                        <span class="font-bold text-emerald-300">بێ بەروار (پشتگوێخستنی بەروار بۆ گەڕان لە هەموو کاتەکاندا)</span>
+                    </label>
+                    <span class="text-[11px] text-slate-400">
+                        <i class="fa-solid fa-circle-info text-amber-400/80 ml-1"></i>
+                        دەتوانیت تەنها یەک ژمارە یان نێوان دوو ژمارە بنووسیت؛ بۆ گەڕان لەگەڵ بەروار، بەروارەکان دیاری بکە.
+                    </span>
                 </div>
             </div>
 
             <!-- Row 3: Search Between Two Dates (گەڕان لە نێوان دوو بەروار) -->
-            <div class="p-3.5 bg-slate-900/60 border border-sky-500/30 rounded-xl space-y-2">
+            <div class="p-4 bg-slate-900/60 border border-sky-500/30 rounded-xl space-y-3" :class="ignoreDate ? 'opacity-60' : ''">
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <span class="text-xs font-black text-sky-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-calendar-days text-sky-400"></i>
-                        <span>گەڕان لە نێوان دوو بەروار (لە بەرواری ... بۆ بەرواری ...):</span>
+                        <span>گەڕان بە بەروار یان نێوان دوو بەروار (ئارەزوومەندانە):</span>
                     </span>
-                    <div class="flex items-center gap-2 text-xs">
+                    <div class="flex items-center gap-3 flex-wrap text-xs">
                         <span class="text-slate-400 font-semibold">پێوەر:</span>
                         <label class="inline-flex items-center gap-1 text-slate-200 cursor-pointer text-xs">
                             <input type="radio" name="date_type" value="any" {{ ($dateType ?? 'any') === 'any' ? 'checked' : '' }} class="accent-sky-500">
@@ -201,20 +258,25 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 pt-1">
-                    <div class="md:col-span-4">
+                    <div class="md:col-span-3">
                         <label class="block text-[11px] font-bold text-slate-300 mb-1">لە بەرواری (From Date):</label>
-                        <input type="date" name="date_from" value="{{ $dateFrom }}"
+                        <input type="date" name="date_from" x-model="dateFrom" @input="if(dateFrom) ignoreDate = false"
                                class="w-full bg-slate-900 text-sm text-sky-200 font-mono rounded-xl border border-sky-500/40 py-2 px-3 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400">
                     </div>
-                    <div class="md:col-span-4">
+                    <div class="md:col-span-3">
                         <label class="block text-[11px] font-bold text-slate-300 mb-1">بۆ بەرواری (To Date):</label>
-                        <input type="date" name="date_to" value="{{ $dateTo }}"
+                        <input type="date" name="date_to" x-model="dateTo" @input="if(dateTo) ignoreDate = false"
                                class="w-full bg-slate-900 text-sm text-sky-200 font-mono rounded-xl border border-sky-500/40 py-2 px-3 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400">
                     </div>
-                    <div class="md:col-span-4 flex items-end gap-2 pt-2 md:pt-0">
+                    <div class="md:col-span-6 flex items-end gap-2 pt-2 md:pt-0 flex-wrap">
+                        <button type="button" @click="clearDates()"
+                                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs border border-sky-500/30 transition flex items-center justify-center gap-1 cursor-pointer"
+                                title="لابردنی بەروار">
+                            <i class="fa-solid fa-calendar-xmark"></i> بێ بەروار
+                        </button>
                         <button type="submit"
-                                class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2 transition hover:scale-102 active:scale-98">
-                            <i class="fa-solid fa-filter"></i> فلتەر و دەرهێنان
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2 transition hover:scale-102 active:scale-98 cursor-pointer">
+                            <i class="fa-solid fa-filter"></i> گەڕان و فلتەرکردن
                         </button>
                         <a href="{{ route('reports.accounting_66') }}"
                            class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs border border-slate-700 transition flex items-center justify-center"

@@ -144,20 +144,30 @@ class AccountingReportController extends Controller
 
         // 2. Date Filtering Logic
         $preset = $request->get('preset', '');
+        $ignoreDate = $request->boolean('ignore_date');
         $dateFrom = $request->get('date_from');
         $dateTo = $request->get('date_to');
         $dateType = $request->get('date_type', 'any'); // 'any', 'paid_at', 'transaction_date'
+        $singleNumRaw = $request->get('single_number');
         $numFromRaw = $request->get('num_from', $request->get('receipt_from'));
         $numToRaw = $request->get('num_to', $request->get('receipt_to'));
         $searchTerm = $request->get('search');
 
         // Default to 'today' if no filter or search has been specified, to avoid memory exhaustion
-        if (empty($preset) && empty($dateFrom) && empty($dateTo) && empty($numFromRaw) && empty($numToRaw) && empty($searchTerm)) {
+        if (empty($preset) && !$ignoreDate && empty($dateFrom) && empty($dateTo) && empty($singleNumRaw) && empty($numFromRaw) && empty($numToRaw) && empty($searchTerm)) {
             $preset = 'today';
         }
 
+        if ($ignoreDate || $preset === 'all') {
+            $dateFrom = null;
+            $dateTo = null;
+            if ($ignoreDate && empty($preset)) {
+                $preset = 'all';
+            }
+        }
+
         // Quick presets calculate exact start/end dates if not manually overridden
-        if ($preset && empty($dateFrom) && empty($dateTo)) {
+        if ($preset && $preset !== 'all' && !$ignoreDate && empty($dateFrom) && empty($dateTo)) {
             if ($preset === 'today') {
                 $dateFrom = Carbon::today()->toDateString();
                 $dateTo = Carbon::today()->toDateString();
@@ -167,6 +177,10 @@ class AccountingReportController extends Controller
             } elseif ($preset === 'this_week') {
                 $dateFrom = Carbon::now()->startOfWeek()->toDateString();
                 $dateTo = Carbon::now()->endOfWeek()->toDateString();
+            } elseif ($preset === 'last_week') {
+                $lastW = Carbon::now()->subWeek();
+                $dateFrom = $lastW->startOfWeek()->toDateString();
+                $dateTo = $lastW->endOfWeek()->toDateString();
             } elseif ($preset === 'this_month') {
                 $dateFrom = Carbon::now()->startOfMonth()->toDateString();
                 $dateTo = Carbon::now()->endOfMonth()->toDateString();
@@ -174,6 +188,9 @@ class AccountingReportController extends Controller
                 $lastM = Carbon::now()->subMonth();
                 $dateFrom = $lastM->startOfMonth()->toDateString();
                 $dateTo = $lastM->endOfMonth()->toDateString();
+            } elseif ($preset === 'last_6_months') {
+                $dateFrom = Carbon::now()->subMonthsNoOverflow(6)->toDateString();
+                $dateTo = Carbon::today()->toDateString();
             } elseif ($preset === 'this_year') {
                 $dateFrom = Carbon::now()->startOfYear()->toDateString();
                 $dateTo = Carbon::now()->endOfYear()->toDateString();
@@ -251,10 +268,17 @@ class AccountingReportController extends Controller
             });
         }
 
-        // 6. Number Range Extraction (Supports both Eastern and Western Digits)
+        // 6. Number Filtering (Single Number & Number Range, Supports Eastern and Western Digits)
         $numberType = $request->get('number_type', 'auto'); // 'auto', 'receipt', 'sequence'
+        $singleNumRaw = $request->get('single_number');
         $numFromRaw = $request->get('num_from', $request->get('receipt_from'));
         $numToRaw = $request->get('num_to', $request->get('receipt_to'));
+
+        $singleNum = null;
+        if ($singleNumRaw !== null && $singleNumRaw !== '') {
+            $d = preg_replace('/\D/', '', $normalizeNum($singleNumRaw));
+            if ($d !== '') $singleNum = (int)$d;
+        }
 
         $numFrom = null;
         $numTo = null;
@@ -288,6 +312,22 @@ class AccountingReportController extends Controller
             $digits = preg_replace('/\D/', '', $cleanReceipt);
             $tx->receipt_num_numeric = $digits !== '' ? (int)$digits : null;
         });
+
+        // Apply Single Number Exact Filter (if specified)
+        if ($singleNum !== null) {
+            $rawCollection = $rawCollection->filter(function ($tx) use ($singleNum, $numberType) {
+                $receiptMatch = ($tx->receipt_num_numeric !== null && $tx->receipt_num_numeric === $singleNum);
+                $seqMatch = ((int)$tx->id === $singleNum);
+
+                if ($numberType === 'receipt') {
+                    return $receiptMatch;
+                } elseif ($numberType === 'sequence') {
+                    return $seqMatch;
+                } else {
+                    return ($tx->receipt_num_numeric !== null) ? $receiptMatch : $seqMatch;
+                }
+            });
+        }
 
         // Apply Number Range Filter
         if ($numFrom !== null || $numTo !== null) {
@@ -376,8 +416,8 @@ class AccountingReportController extends Controller
         $grandTotalWords = KurdishNumberToWords::convert($grandTotal);
 
         // Detect default display range for print header
-        $receiptFrom = $numFrom;
-        $receiptTo = $numTo;
+        $receiptFrom = $numFrom ?? $singleNum;
+        $receiptTo = $numTo ?? $singleNum;
 
         if (empty($receiptFrom) && empty($receiptTo) && $transactions->isNotEmpty()) {
             $numericReceipts = $transactions->pluck('receipt_num_numeric')->filter()->values();
@@ -409,6 +449,8 @@ class AccountingReportController extends Controller
             'grandTotalWords' => $grandTotalWords,
             'receiptFrom' => $receiptFrom,
             'receiptTo' => $receiptTo,
+            'singleNumber' => $singleNumRaw,
+            'ignoreDate' => $ignoreDate,
             'numFrom' => $numFromRaw,
             'numTo' => $numToRaw,
             'numberType' => $numberType,
