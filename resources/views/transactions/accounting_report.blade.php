@@ -405,7 +405,10 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-700/60">
-                    @forelse($transactions as $index => $tx)
+                    @php
+                        $displayTransactions = $transactions->take(500);
+                    @endphp
+                    @forelse($displayTransactions as $index => $tx)
                         @php
                             $isCanc = $tx->is_cancelled || !empty($tx->cancelled_at);
                         @endphp
@@ -488,6 +491,12 @@
                 </tbody>
             </table>
         </div>
+        @if($transactions->count() > 500)
+            <div class="p-3 bg-amber-500/10 border-t border-amber-500/30 text-center text-xs text-amber-300 font-semibold">
+                <i class="fa-solid fa-gauge-high ml-1"></i>
+                بۆ خێراکردنی وێبگەڕ، تەنها یەکەم <strong>٥٠٠</strong> مامەڵە لە خشتەکەدا پیشاندراون لە کۆی <strong>{{ number_format($transactions->count()) }}</strong> مامەڵە. هەموو کۆیەکان دروستن و لە کاتی <strong>چاپ</strong> یان <strong>Excel</strong> هەموو مامەڵەکان دەردەچن.
+            </div>
+        @endif
     </div>
 
 </div>

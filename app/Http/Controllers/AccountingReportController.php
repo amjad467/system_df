@@ -18,7 +18,7 @@ class AccountingReportController extends Controller
         }
 
         $data = $this->prepareReportData($request);
-        $transactionTypes = TransactionType::all();
+        $transactionTypes = TransactionType::select('id', 'name_kurdish')->get();
 
         return view('transactions.accounting_report', array_merge($data, [
             'transactionTypes' => $transactionTypes,
@@ -118,14 +118,13 @@ class AccountingReportController extends Controller
 
         // Only include transactions that have an issued 37-A receipt OR real financial revenue
         $query = Transaction::select([
-                'id', 'visitor_name', 'plate_number', 'receipt_37a_number', 'transaction_type_id', 'traffic_directorate_id',
+                'id', 'visitor_name', 'plate_number', 'receipt_37a_number', 'transaction_type_id',
                 'num_years', 'transaction_date', 'paid_at', 'created_at',
                 'pay_amount_years', 'pay_inspection', 'pay_stamp', 'pay_form', 'total_pay',
                 'is_cancelled', 'cancelled_at'
             ])
             ->with([
                 'transactionType:id,name_kurdish',
-                'trafficDirectorate:id,name_kurdish'
             ])
             ->where(function ($q) {
                 $q->where(function ($sub) {
@@ -299,15 +298,64 @@ class AccountingReportController extends Controller
             $numTo = $temp;
         }
 
+        // Pre-filter in SQL so single-number and range searches never load the entire table into PHP
+        if ($singleNum !== null) {
+            if ($numberType === 'sequence') {
+                $query->where('id', $singleNum);
+            } else {
+                $singleStr = (string)$singleNum;
+                $easternSingle = str_replace(
+                    ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+                    ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'],
+                    $singleStr
+                );
+                $query->where(function ($q) use ($singleStr, $easternSingle, $singleNum, $numberType) {
+                    $q->where('receipt_37a_number', $singleStr)
+                      ->orWhere('receipt_37a_number', $easternSingle)
+                      ->orWhere('receipt_37a_number', 'like', "%{$singleStr}%")
+                      ->orWhere('receipt_37a_number', 'like', "%{$easternSingle}%");
+                    if ($numberType === 'auto') {
+                        $q->orWhere('id', $singleNum);
+                    }
+                });
+            }
+        } elseif ($numFrom !== null || $numTo !== null) {
+            $minNum = $numFrom ?? 0;
+            $maxNum = $numTo ?? 999999999;
+
+            if ($numberType === 'sequence') {
+                $query->whereBetween('id', [$minNum, $maxNum]);
+            } else {
+                $castType = DB::getDriverName() === 'sqlite' ? 'INTEGER' : 'UNSIGNED';
+                $query->where(function ($q) use ($minNum, $maxNum, $castType, $numberType) {
+                    $q->whereRaw("CAST(receipt_37a_number AS {$castType}) BETWEEN ? AND ?", [$minNum, $maxNum]);
+                    if ($numberType === 'auto') {
+                        $q->orWhere(function ($sub) use ($minNum, $maxNum) {
+                            $sub->where(function ($r) {
+                                    $r->whereNull('receipt_37a_number')->orWhere('receipt_37a_number', '');
+                                })
+                                ->whereBetween('id', [$minNum, $maxNum]);
+                        });
+                    }
+                });
+            }
+        }
+
         $rawCollection = $query->get();
 
-        // Parse formatted display date and natural numeric receipt
-        $rawCollection->each(function ($tx) {
+        // Parse formatted display date and natural numeric receipt (fast string slicing avoids Carbon::parse overhead)
+        $eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        $western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        $rawCollection->each(function ($tx) use ($eastern, $western) {
             $dateObj = $tx->paid_at ?? $tx->transaction_date ?? $tx->created_at;
-            $tx->display_date = $dateObj ? Carbon::parse($dateObj)->toDateString() : '';
-            
-            $eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-            $western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            if ($dateObj instanceof \DateTimeInterface) {
+                $tx->display_date = $dateObj->format('Y-m-d');
+            } elseif ($dateObj) {
+                $tx->display_date = substr((string)$dateObj, 0, 10);
+            } else {
+                $tx->display_date = '';
+            }
+
             $cleanReceipt = str_replace($eastern, $western, (string)$tx->receipt_37a_number);
             $digits = preg_replace('/\D/', '', $cleanReceipt);
             $tx->receipt_num_numeric = $digits !== '' ? (int)$digits : null;
