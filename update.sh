@@ -53,13 +53,13 @@ docker exec tourist-app sh -c "
     fi
 " || true
 
-echo "[4/5] Clearing view, config, route and application caches..."
+echo "[4/5] Rebuilding view, config, route and application caches..."
 docker exec tourist-app chmod -R 777 /var/www/storage /var/www/bootstrap/cache /var/www/database
-docker exec tourist-app php artisan view:clear || true
-docker exec tourist-app php artisan cache:clear || true
-docker exec tourist-app php artisan route:clear || true
-docker exec tourist-app php artisan config:clear || true
+docker exec tourist-app php artisan optimize:clear || true
 docker exec tourist-app php artisan migrate --force || true
+docker exec tourist-app php artisan config:cache || true
+docker exec tourist-app php artisan route:cache || true
+docker exec tourist-app php artisan view:cache || true
 
 echo "[5/5] Restarting application container..."
 docker restart tourist-app

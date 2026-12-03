@@ -114,57 +114,133 @@ class Transaction extends Model
         return collect();
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('tx_excluded_by_newer_ids');
+        });
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('tx_excluded_by_newer_ids');
+        });
+    }
+
     /**
-     * Scope to exclude transactions that already have a newer non-cancelled transaction
-     * (matched by plate, prefix-normalized plate, chassis, booklet number, or parent_transaction_id).
+     * Compute IDs of expired/booklet transactions that already have a newer non-cancelled transaction
+     * (O(N) cached hash-map lookup — avoids O(N^2) correlated NOT EXISTS scans on SQLite).
+     */
+    public static function getExcludedByNewerIds(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('tx_excluded_by_newer_ids', 60, function () {
+            $rows = \Illuminate\Support\Facades\DB::table('transactions')
+                ->whereNull('deleted_at')
+                ->whereNull('cancelled_at')
+                ->select('id', 'transaction_type_id', 'end_date', 'parent_transaction_id', 'plate_number', 'chassis_number', 'booklet_number', 'phone_number')
+                ->orderBy('id')
+                ->get();
+
+            $maxIdByPlate = [];
+            $maxIdByNormPlate = [];
+            $maxIdByChassis = [];
+            $maxIdByBooklet = [];
+            $maxIdByPhone = [];
+            $parentIdsWithNewer = [];
+
+            $normalizePlate = static function (?string $p): string {
+                $p = strtoupper(preg_replace('/[\s\-\_\/]+/', '', trim((string)$p)));
+                if ($p === '' || $p === '-') return '';
+                if (strlen($p) > 4 && preg_match('/^(21|22|23|24)(.+)$/', $p, $m)) {
+                    return $m[2];
+                }
+                return $p;
+            };
+
+            foreach ($rows as $r) {
+                $id = (int)$r->id;
+                if (!empty($r->parent_transaction_id)) {
+                    $parentIdsWithNewer[(int)$r->parent_transaction_id] = true;
+                }
+                $plate = strtoupper(trim((string)($r->plate_number ?? '')));
+                if ($plate !== '' && $plate !== '-') {
+                    $maxIdByPlate[$plate] = $id;
+                    $np = $normalizePlate($plate);
+                    if ($np !== '') {
+                        $maxIdByNormPlate[$np] = $id;
+                    }
+                }
+                $chassis = strtoupper(trim((string)($r->chassis_number ?? '')));
+                if ($chassis !== '' && $chassis !== '-') {
+                    $maxIdByChassis[$chassis] = $id;
+                }
+                $booklet = trim((string)($r->booklet_number ?? ''));
+                if ($booklet !== '' && $booklet !== '-') {
+                    $maxIdByBooklet[$booklet] = $id;
+                }
+                $phone = trim((string)($r->phone_number ?? ''));
+                if ($phone !== '' && $phone !== '-') {
+                    $maxIdByPhone[$phone] = $id;
+                }
+            }
+
+            $excluded = [];
+            $bookletTypes = [1, 2, 3, 4, 7];
+            foreach ($rows as $r) {
+                if (!in_array((int)$r->transaction_type_id, $bookletTypes, true) || empty($r->end_date)) {
+                    continue;
+                }
+                $id = (int)$r->id;
+                if (isset($parentIdsWithNewer[$id])) {
+                    $excluded[] = $id;
+                    continue;
+                }
+                $plate = strtoupper(trim((string)($r->plate_number ?? '')));
+                if ($plate !== '' && $plate !== '-') {
+                    if (($maxIdByPlate[$plate] ?? 0) > $id) {
+                        $excluded[] = $id;
+                        continue;
+                    }
+                    $np = $normalizePlate($plate);
+                    if ($np !== '' && ($maxIdByNormPlate[$np] ?? 0) > $id) {
+                        $excluded[] = $id;
+                        continue;
+                    }
+                }
+                $booklet = trim((string)($r->booklet_number ?? ''));
+                if ($booklet !== '' && $booklet !== '-' && ($maxIdByBooklet[$booklet] ?? 0) > $id) {
+                    $excluded[] = $id;
+                    continue;
+                }
+                $chassis = strtoupper(trim((string)($r->chassis_number ?? '')));
+                if ($chassis !== '' && $chassis !== '-') {
+                    if (($maxIdByChassis[$chassis] ?? 0) > $id) {
+                        $excluded[] = $id;
+                        continue;
+                    }
+                } else {
+                    $phone = trim((string)($r->phone_number ?? ''));
+                    if ($phone !== '' && $phone !== '-' && ($maxIdByPhone[$phone] ?? 0) > $id) {
+                        $excluded[] = $id;
+                        continue;
+                    }
+                }
+            }
+
+            return $excluded;
+        });
+    }
+
+    /**
+     * Scope to exclude transactions that already have a newer non-cancelled transaction.
      */
     public function scopeWhereNoNewerTransaction($query)
     {
-        $isSqlite = (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite');
-        $prefixedExpr = $isSqlite
-            ? "('21' || transactions.plate_number), ('22' || transactions.plate_number), ('23' || transactions.plate_number), ('24' || transactions.plate_number)"
-            : "CONCAT('21', transactions.plate_number), CONCAT('22', transactions.plate_number), CONCAT('23', transactions.plate_number), CONCAT('24', transactions.plate_number)";
-
-        return $query->whereNotExists(function ($q) use ($prefixedExpr) {
-            $q->select(\Illuminate\Support\Facades\DB::raw(1))
-              ->from('transactions as t_newer')
-              ->where('t_newer.id', '>', \Illuminate\Support\Facades\DB::raw('transactions.id'))
-              ->whereNull('t_newer.deleted_at')
-              ->whereNull('t_newer.cancelled_at')
-              ->where(function ($match) use ($prefixedExpr) {
-                  $match->whereColumn('t_newer.plate_number', 'transactions.plate_number')
-                        ->orWhereColumn('t_newer.parent_transaction_id', 'transactions.id')
-                        ->orWhere(function ($p) use ($prefixedExpr) {
-                            $p->whereNotNull('transactions.plate_number')
-                              ->where('transactions.plate_number', '!=', '')
-                              ->where('transactions.plate_number', '!=', '-')
-                              ->whereRaw("t_newer.plate_number IN ({$prefixedExpr})");
-                        })
-                        ->orWhere(function ($b) {
-                            $b->whereNotNull('transactions.booklet_number')
-                              ->where('transactions.booklet_number', '!=', '')
-                              ->where('transactions.booklet_number', '!=', '-')
-                              ->whereColumn('t_newer.booklet_number', 'transactions.booklet_number');
-                        })
-                        ->orWhere(function ($c) {
-                            $c->whereNotNull('transactions.chassis_number')
-                              ->where('transactions.chassis_number', '!=', '')
-                              ->where('transactions.chassis_number', '!=', '-')
-                              ->whereColumn('t_newer.chassis_number', 'transactions.chassis_number');
-                        })
-                        ->orWhere(function ($ph) {
-                            $ph->where(function ($noChassis) {
-                                $noChassis->whereNull('transactions.chassis_number')
-                                          ->orWhere('transactions.chassis_number', '')
-                                          ->orWhere('transactions.chassis_number', '-');
-                            })
-                            ->whereNotNull('transactions.phone_number')
-                            ->where('transactions.phone_number', '!=', '')
-                            ->where('transactions.phone_number', '!=', '-')
-                            ->whereColumn('t_newer.phone_number', 'transactions.phone_number');
-                        });
-              });
-        });
+        $excludedIds = static::getExcludedByNewerIds();
+        if (empty($excludedIds)) {
+            return $query;
+        }
+        foreach (array_chunk($excludedIds, 500) as $chunk) {
+            $query->whereNotIn('transactions.id', $chunk);
+        }
+        return $query;
     }
 
     /**
