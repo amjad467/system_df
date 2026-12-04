@@ -133,17 +133,22 @@ class DashboardController extends Controller
 
         // 1 & 2. Cached Workflow Pipeline Counters (Single Aggregate Query cached for 60s)
         $todayStr = today()->toDateString();
-        $pipelineData = \Illuminate\Support\Facades\Cache::remember('dashboard_pipeline_metrics_v2_' . $todayStr, 60, function () use ($todayStr) {
+        $pipelineData = \Illuminate\Support\Facades\Cache::remember('dashboard_pipeline_metrics_v3_' . $todayStr, 60, function () use ($todayStr) {
+            $notAdminCancelled = "((is_cancelled IS NULL OR is_cancelled = 0) AND (cancelled_at IS NULL OR cancellation_code = 'ACC-PUCHAL' OR cancelled_by = 'سیستەمی ئەکسس'))";
+            $isAdminCancelled = "((is_cancelled = 1 OR cancelled_at IS NOT NULL) AND (cancellation_code IS NULL OR cancellation_code != 'ACC-PUCHAL') AND (cancelled_by IS NULL OR cancelled_by != 'سیستەمی ئەکسس'))";
+            $notCompanion = "(transaction_type_id != 6 OR parent_transaction_id IS NULL)";
+
             $stats = DB::table('transactions')
                 ->whereNull('deleted_at')
                 ->selectRaw("
-                    COUNT(CASE WHEN (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as total_transactions,
-                    COUNT(CASE WHEN DATE(created_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_data_entry,
-                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND DATE(inspected_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_inspected,
-                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND DATE(audited_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_audited,
-                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_paid,
-                    COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND DATE(booklet_completed_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_booklets,
-                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_archived,
+                    COUNT(CASE WHEN {$notCompanion} THEN 1 END) as total_transactions,
+                    COUNT(CASE WHEN DATE(created_at) = '{$todayStr}' AND {$notCompanion} AND {$notAdminCancelled} THEN 1 END) as today_data_entry,
+                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND DATE(inspected_at) = '{$todayStr}' AND {$notCompanion} AND {$notAdminCancelled} THEN 1 END) as today_inspected,
+                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND DATE(audited_at) = '{$todayStr}' AND {$notCompanion} AND {$notAdminCancelled} THEN 1 END) as today_audited,
+                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) AND {$notCompanion} AND {$notAdminCancelled} THEN 1 END) as today_paid,
+                    COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND DATE(booklet_completed_at) = '{$todayStr}' AND {$notCompanion} AND {$notAdminCancelled} THEN 1 END) as today_booklets,
+                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStr}' AND {$notCompanion} AND {$notAdminCancelled} THEN 1 END) as today_archived,
+                    COUNT(CASE WHEN {$isAdminCancelled} AND (DATE(cancelled_at) = '{$todayStr}' OR DATE(created_at) = '{$todayStr}') AND {$notCompanion} THEN 1 END) as today_admin_cancelled,
                     COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_inspection,
                     COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_audit,
                     COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_payment,
@@ -179,6 +184,7 @@ class DashboardController extends Controller
                 'todayPaid'          => (int)($stats->today_paid ?? 0),
                 'todayBooklets'      => (int)($stats->today_booklets ?? 0),
                 'todayArchived'      => (int)($stats->today_archived ?? 0),
+                'todayAdminCancelled' => (int)($stats->today_admin_cancelled ?? 0),
                 'todayPendingInspection' => (int)($stats->today_pending_inspection ?? 0),
                 'todayPendingAudit'      => (int)($stats->today_pending_audit ?? 0),
                 'todayPendingPayment'    => (int)($stats->today_pending_payment ?? 0),
@@ -205,6 +211,7 @@ class DashboardController extends Controller
         $todayPaidCount       = $pipelineData['todayPaid'];
         $todayBookletsCount   = $pipelineData['todayBooklets'];
         $todayArchivedCount   = $pipelineData['todayArchived'];
+        $todayAdminCancelledCount = $pipelineData['todayAdminCancelled'] ?? 0;
         $todayPendingInspection = $pipelineData['todayPendingInspection'] ?? 0;
         $todayPendingAudit      = $pipelineData['todayPendingAudit'] ?? 0;
         $todayPendingPayment    = $pipelineData['todayPendingPayment'] ?? 0;
@@ -234,12 +241,13 @@ class DashboardController extends Controller
         $todayIncome = 0;
 
         if ($canSeeMoney) {
-            $finData = \Illuminate\Support\Facades\Cache::remember('dashboard_financials_' . $todayStr, 60, function () use ($todayStr) {
+            $finData = \Illuminate\Support\Facades\Cache::remember('dashboard_financials_v2_' . $todayStr, 60, function () use ($todayStr) {
+                $notAdminCancelled = "((is_cancelled IS NULL OR is_cancelled = 0) AND (cancelled_at IS NULL OR cancellation_code = 'ACC-PUCHAL' OR cancelled_by = 'سیستەمی ئەکسس'))";
                 $fin = DB::table('transactions')
                     ->whereNull('deleted_at')
                     ->selectRaw("
-                        SUM(CASE WHEN (is_paid = true OR is_paid = 1) THEN total_pay ELSE 0 END) as total_income,
-                        SUM(CASE WHEN (is_paid = true OR is_paid = 1) AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) THEN total_pay ELSE 0 END) as today_income
+                        SUM(CASE WHEN (is_paid = true OR is_paid = 1) AND {$notAdminCancelled} THEN total_pay ELSE 0 END) as total_income,
+                        SUM(CASE WHEN (is_paid = true OR is_paid = 1) AND {$notAdminCancelled} AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) THEN total_pay ELSE 0 END) as today_income
                     ")->first();
                 return [
                     'total' => (float)($fin->total_income ?? 0),
@@ -389,6 +397,7 @@ class DashboardController extends Controller
             'todayPaidCount',
             'todayBookletsCount',
             'todayArchivedCount',
+            'todayAdminCancelledCount',
             'todayPendingInspection',
             'todayPendingAudit',
             'todayPendingPayment',

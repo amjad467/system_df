@@ -57,7 +57,7 @@
             <div class="flex items-center gap-2.5 shrink-0">
                 <!-- Non-Admin Today Summary Pill -->
                 @if(!auth()->user()->isAdmin())
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs shadow-inner">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs shadow-inner flex-wrap">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                         <span class="text-slate-400">چالاکیی ئەمڕۆت:</span>
                         <span class="font-mono font-black text-emerald-400 text-sm">
@@ -75,6 +75,11 @@
                                 {{ $todayDataEntryCount }} تۆمار
                             @endif
                         </span>
+                        @if(($todayAdminCancelledCount ?? 0) > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                {{ $todayAdminCancelledCount }} هەڵوەشاوە
+                            </span>
+                        @endif
                     </div>
                 @endif
 
@@ -360,9 +365,16 @@
                     <div class="text-2xl sm:text-3xl font-black text-sky-400 font-mono tracking-tight">
                         {{ number_format($todayDataEntryCount) }}
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                        ئەمڕۆ
-                    </span>
+                    <div class="flex items-center gap-1">
+                        @if(($todayAdminCancelledCount ?? 0) > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                {{ $todayAdminCancelledCount }} هەڵوەشاوە
+                            </span>
+                        @endif
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            ئەمڕۆ
+                        </span>
+                    </div>
                 </div>
                 <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
                     <span>بەشی تۆمارکردن:</span>
@@ -520,9 +532,16 @@
                 <i class="fa-solid fa-diagram-project text-sky-400"></i>
                 <span>ڕەوتی مامەڵەکانی ئەمڕۆ (هەر قۆناغێک چەندی تێدایە)</span>
             </h3>
-            <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                تەنها ئەمڕۆ: {{ now()->format('Y-m-d') }}
-            </span>
+            <div class="flex items-center gap-2 flex-wrap">
+                @if(($todayAdminCancelledCount ?? 0) > 0)
+                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                        {{ $todayAdminCancelledCount }} هەڵوەشاوە
+                    </span>
+                @endif
+                <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    تەنها ئەمڕۆ: {{ now()->format('Y-m-d') }}
+                </span>
+            </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
             <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
