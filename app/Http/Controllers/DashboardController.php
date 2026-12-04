@@ -94,6 +94,10 @@ class DashboardController extends Controller
             $todayStrDe = today()->toDateString();
             $deStageStats = DB::table('transactions')
                 ->whereNull('deleted_at')
+                ->where(function ($cp) {
+                    $cp->where('transaction_type_id', '!=', 6)
+                       ->orWhereNull('parent_transaction_id');
+                })
                 ->where(function ($q) use ($todayStrDe) {
                     $q->whereDate('created_at', $todayStrDe)
                       ->orWhereDate('transaction_date', $todayStrDe);
@@ -129,22 +133,22 @@ class DashboardController extends Controller
 
         // 1 & 2. Cached Workflow Pipeline Counters (Single Aggregate Query cached for 60s)
         $todayStr = today()->toDateString();
-        $pipelineData = \Illuminate\Support\Facades\Cache::remember('dashboard_pipeline_metrics_' . $todayStr, 60, function () use ($todayStr) {
+        $pipelineData = \Illuminate\Support\Facades\Cache::remember('dashboard_pipeline_metrics_v2_' . $todayStr, 60, function () use ($todayStr) {
             $stats = DB::table('transactions')
                 ->whereNull('deleted_at')
                 ->selectRaw("
                     COUNT(id) as total_transactions,
-                    COUNT(CASE WHEN DATE(created_at) = '{$todayStr}' THEN 1 END) as today_data_entry,
-                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND DATE(inspected_at) = '{$todayStr}' THEN 1 END) as today_inspected,
-                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND DATE(audited_at) = '{$todayStr}' THEN 1 END) as today_audited,
-                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) THEN 1 END) as today_paid,
-                    COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND DATE(booklet_completed_at) = '{$todayStr}' THEN 1 END) as today_booklets,
-                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStr}' THEN 1 END) as today_archived,
-                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_inspection,
-                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_audit,
-                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_payment,
-                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_booklet,
-                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_submit,
+                    COUNT(CASE WHEN DATE(created_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_data_entry,
+                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND DATE(inspected_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_inspected,
+                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND DATE(audited_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_audited,
+                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_paid,
+                    COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND DATE(booklet_completed_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_booklets,
+                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_archived,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_inspection,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_audit,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_payment,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_booklet,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_submit,
                     COUNT(CASE WHEN (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_inspection,
                     COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_audit,
                     COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_payment,
