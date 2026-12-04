@@ -36,10 +36,18 @@ class TransactionController extends Controller
         }
 
         $today = now()->toDateString();
+        $user = auth()->user();
+        $userRole = $user?->role ?? '';
+        $isTodayOnlyRole = $user && !$user->isAdmin() && in_array($userRole, ['data_entry', 'inspector', 'auditor']);
+        $isCashierRole = $user && !$user->isAdmin() && $userRole === 'cashier';
+        $isBookletRole = $user && !$user->isAdmin() && $userRole === 'booklet';
 
-        // ڕێکخستنی بەروار و گەڕان: ئەگەر فلتەر دیارینەکرابوو، بە شێوەی بنەڕەتی 'all' (گشت کاتەکان) بەکاربێنە
+        // ڕێکخستنی بەروار و گەڕان بەپێی ڕۆڵی بەکارهێنەر
         $dateFilter = $request->get('date_filter');
-        if (!$dateFilter) {
+        if ($isTodayOnlyRole) {
+            // داتائەنتەری، کەشف، وردبینی: تەنها تۆمارەکانی ئەمڕۆ (هیچ گەڕانێکی کۆن نییە)
+            $dateFilter = 'today';
+        } elseif (!$dateFilter) {
             if ($request->filled('number_from') && $request->filled('number_to')) {
                 $dateFilter = 'number_between';
             } elseif ($request->filled('number_exact_val')) {
@@ -48,6 +56,11 @@ class TransactionController extends Controller
                 $dateFilter = 'exact';
             } elseif ($request->filled('from_date') || $request->filled('to_date')) {
                 $dateFilter = 'custom';
+            } elseif ($isCashierRole) {
+                // قۆناغی پارەدان: ئەگەر گەڕان هەبوو لە هەموو پارەدانەکان بگەڕێت، بەڵام بێ گەڕان تەنها ئەمڕۆ پیشانبدات بۆ کەمکردنەوەی لۆد
+                $dateFilter = $request->filled('search') ? 'all' : 'today';
+            } elseif ($isBookletRole) {
+                $dateFilter = 'today';
             } else {
                 $dateFilter = 'all';
             }
@@ -80,10 +93,19 @@ class TransactionController extends Controller
         }
 
         // فانکشنی هاوبەش بۆ سەپاندنی هەموو مەرجەکانی فلتەر
-        $applyCommonFilters = function($q) use ($request, $dateFilter, $today) {
-            $isNumberFilter = in_array($dateFilter, ['number_exact', 'number_between'])
-                              || $request->filled('number_exact_val')
-                              || ($request->filled('number_from') && $request->filled('number_to'));
+        $applyCommonFilters = function($q) use ($request, $dateFilter, $today, $isTodayOnlyRole, $isCashierRole) {
+            // قۆناغی پارەدان: تەنها ئەو مامەڵانەی گەیشتوونەتە قۆناغی پارەدان یان پارەیان داوە
+            if ($isCashierRole) {
+                $q->where(function ($p) {
+                    $p->where('is_audited', true)->orWhere('is_paid', true);
+                });
+            }
+
+            $isNumberFilter = !$isTodayOnlyRole && (
+                in_array($dateFilter, ['number_exact', 'number_between'])
+                || $request->filled('number_exact_val')
+                || ($request->filled('number_from') && $request->filled('number_to'))
+            );
 
             // ئەگەر گەڕان بەپێی ژمارە نەبوو، مەرجەکانی بەروار و ساڵ دەسەپێندرێن
             if (!$isNumberFilter) {
@@ -124,7 +146,7 @@ class TransactionController extends Controller
                 }
 
                 // ٢. فلتەری ساڵ
-                if ($request->filled('year') && $request->year !== 'all') {
+                if (!$isTodayOnlyRole && $request->filled('year') && $request->year !== 'all') {
                     $q->whereYear('transaction_date', $request->year);
                 }
             } else {
@@ -3997,12 +4019,29 @@ class TransactionController extends Controller
             return response()->json(['found' => false]);
         }
 
+        $user = auth()->user();
+        $isTodayOnlyRole = $user && !$user->isAdmin() && in_array($user->role, ['data_entry', 'inspector', 'auditor']);
+        $isCashierRole = $user && !$user->isAdmin() && $user->role === 'cashier';
+
         $tx = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake', 'carColor', 'plateType', 'director'])
-            ->where('barcode', $term)
-            ->orWhere('plate_number', $term)
-            ->orWhere('chassis_number', $term)
-            ->orWhere('phone_number', $term)
-            ->orWhere('booklet_number', $term)
+            ->when($isTodayOnlyRole, function ($q) {
+                $q->where(function ($d) {
+                    $d->whereDate('created_at', today())
+                      ->orWhereDate('transaction_date', today());
+                });
+            })
+            ->when($isCashierRole, function ($q) {
+                $q->where(function ($p) {
+                    $p->where('is_audited', true)->orWhere('is_paid', true);
+                });
+            })
+            ->where(function ($q) use ($term) {
+                $q->where('barcode', $term)
+                  ->orWhere('plate_number', $term)
+                  ->orWhere('chassis_number', $term)
+                  ->orWhere('phone_number', $term)
+                  ->orWhere('booklet_number', $term);
+            })
             ->latest()
             ->first();
 

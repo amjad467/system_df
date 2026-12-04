@@ -253,7 +253,21 @@
             <!-- پاراستنی باری قۆناغ لە فۆڕمدا -->
             <input type="hidden" name="stage" value="{{ $stage ?? 'all' }}">
 
+            @php
+                $isRestrictedTodayOnly = auth()->check() && !auth()->user()->isAdmin() && in_array(auth()->user()->role, ['data_entry', 'inspector', 'auditor']);
+            @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-2.5 items-center">
+                @if($isRestrictedTodayOnly)
+                    <div class="lg:col-span-5">
+                        <div class="flex items-center justify-between bg-sky-500/10 border border-sky-500/30 rounded-xl px-3 py-2 text-xs font-bold text-sky-300">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-calendar-day text-sky-400"></i>
+                                <span>تەنها تۆمارەکانی ئەمڕۆ ({{ $today }})</span>
+                            </span>
+                            <span class="text-[10px] text-slate-400">بێ گەڕانی کۆن</span>
+                        </div>
+                    </div>
+                @else
                 <!-- ١. درۆپ داونی مەرجی بەروار (Date Condition) -->
                 <div class="lg:col-span-3">
                     <div class="relative flex items-center bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500/40 transition">
@@ -295,6 +309,7 @@
                         </select>
                     </div>
                 </div>
+                @endif
 
                 <!-- ٣. درۆپ داونی جۆری مامەڵە (Transaction Type) -->
                 <div class="lg:col-span-2">

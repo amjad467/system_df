@@ -33,11 +33,17 @@ class DashboardController extends Controller
 
             if (!empty($searchTerm)) {
                 $searchedTransaction = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake', 'carColor', 'plateType', 'director'])
-                    ->where('barcode', $searchTerm)
-                    ->orWhere('plate_number', $searchTerm)
-                    ->orWhere('chassis_number', $searchTerm)
-                    ->orWhere('phone_number', $searchTerm)
-                    ->orWhere('booklet_number', $searchTerm)
+                    ->where(function ($d) {
+                        $d->whereDate('created_at', today())
+                          ->orWhereDate('transaction_date', today());
+                    })
+                    ->where(function ($q) use ($searchTerm) {
+                        $q->where('barcode', $searchTerm)
+                          ->orWhere('plate_number', $searchTerm)
+                          ->orWhere('chassis_number', $searchTerm)
+                          ->orWhere('phone_number', $searchTerm)
+                          ->orWhere('booklet_number', $searchTerm);
+                    })
                     ->latest()
                     ->first();
 
@@ -63,31 +69,44 @@ class DashboardController extends Controller
                 ->whereDate('created_at', today())
                 ->when(!$user->isAdmin(), $filterByUser)->count();
 
-            // Recent slips registered by this user today (or recent 15) - ZERO stats/income calculations!
+            // Recent slips registered by this user TODAY ONLY - ZERO old/historical data & ZERO stats/income!
             $recentMyTransactions = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake', 'plateType'])
                 ->withoutCompanionPledges()
                 ->when(!$user->isAdmin(), $filterByUser)
                 ->whereDate('created_at', today())
                 ->latest()
-                ->take(15)
+                ->take(20)
                 ->get();
 
-            if ($recentMyTransactions->isEmpty()) {
-                $recentMyTransactions = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake', 'plateType'])
-                    ->withoutCompanionPledges()
-                    ->when(!$user->isAdmin(), $filterByUser)
-                    ->latest()
-                    ->take(10)
-                    ->get();
-            }
-
-            // Returned transactions for this data entry clerk (if any need correction)
+            // Returned transactions for this data entry clerk TODAY (if any need correction)
             $myReturnedTransactions = Transaction::with(['transactionType', 'carMake', 'plateType'])
                 ->withoutCompanionPledges()
                 ->where('is_returned', true)
+                ->where(function ($d) {
+                    $d->whereDate('created_at', today())
+                      ->orWhereDate('transaction_date', today());
+                })
                 ->when(!$user->isAdmin(), $filterByUser)
                 ->latest()
                 ->get();
+
+            // Today-only pipeline stage counts (shared across all roles)
+            $todayStrDe = today()->toDateString();
+            $deStageStats = DB::table('transactions')
+                ->whereNull('deleted_at')
+                ->where(function ($q) use ($todayStrDe) {
+                    $q->whereDate('created_at', $todayStrDe)
+                      ->orWhereDate('transaction_date', $todayStrDe);
+                })
+                ->selectRaw("
+                    COUNT(CASE WHEN DATE(created_at) = '{$todayStrDe}' THEN 1 END) as today_data_entry,
+                    COUNT(CASE WHEN (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_inspection,
+                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_audit,
+                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_payment,
+                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_booklet,
+                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_submit,
+                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStrDe}' THEN 1 END) as today_archived
+                ")->first();
 
             return view('dashboard_data_entry', compact(
                 'searchedTransaction',
@@ -95,7 +114,8 @@ class DashboardController extends Controller
                 'searchNotFound',
                 'todayMyEntriesCount',
                 'recentMyTransactions',
-                'myReturnedTransactions'
+                'myReturnedTransactions',
+                'deStageStats'
             ));
         }
 
@@ -120,6 +140,11 @@ class DashboardController extends Controller
                     COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (DATE(paid_at) = '{$todayStr}' OR (paid_at IS NULL AND DATE(transaction_date) = '{$todayStr}')) THEN 1 END) as today_paid,
                     COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND DATE(booklet_completed_at) = '{$todayStr}' THEN 1 END) as today_booklets,
                     COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStr}' THEN 1 END) as today_archived,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_inspection,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_audit,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_payment,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_booklet,
+                    COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_submit,
                     COUNT(CASE WHEN (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_inspection,
                     COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_audit,
                     COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_payment,
@@ -150,6 +175,11 @@ class DashboardController extends Controller
                 'todayPaid'          => (int)($stats->today_paid ?? 0),
                 'todayBooklets'      => (int)($stats->today_booklets ?? 0),
                 'todayArchived'      => (int)($stats->today_archived ?? 0),
+                'todayPendingInspection' => (int)($stats->today_pending_inspection ?? 0),
+                'todayPendingAudit'      => (int)($stats->today_pending_audit ?? 0),
+                'todayPendingPayment'    => (int)($stats->today_pending_payment ?? 0),
+                'todayPendingBooklet'    => (int)($stats->today_pending_booklet ?? 0),
+                'todayPendingSubmit'     => (int)($stats->today_pending_submit ?? 0),
                 'pendingInspection'  => (int)($stats->pending_inspection ?? 0),
                 'pendingAudit'       => (int)($stats->pending_audit ?? 0),
                 'pendingPayment'     => (int)($stats->pending_payment ?? 0),
@@ -171,6 +201,11 @@ class DashboardController extends Controller
         $todayPaidCount       = $pipelineData['todayPaid'];
         $todayBookletsCount   = $pipelineData['todayBooklets'];
         $todayArchivedCount   = $pipelineData['todayArchived'];
+        $todayPendingInspection = $pipelineData['todayPendingInspection'] ?? 0;
+        $todayPendingAudit      = $pipelineData['todayPendingAudit'] ?? 0;
+        $todayPendingPayment    = $pipelineData['todayPendingPayment'] ?? 0;
+        $todayPendingBooklet    = $pipelineData['todayPendingBooklet'] ?? 0;
+        $todayPendingSubmit     = $pipelineData['todayPendingSubmit'] ?? 0;
         $pendingInspection    = $pipelineData['pendingInspection'];
         $pendingAudit         = $pipelineData['pendingAudit'];
         $pendingPayment       = $pipelineData['pendingPayment'];
@@ -224,6 +259,7 @@ class DashboardController extends Controller
                 ->withoutCompanionPledges()
                 ->where('is_inspected', false)
                 ->whereNull('cancelled_at')
+                ->when(!$user->isAdmin(), fn($q) => $q->where(fn($d) => $d->whereDate('created_at', today())->orWhereDate('transaction_date', today())))
                 ->latest()
                 ->take(8)
                 ->get();
@@ -235,6 +271,7 @@ class DashboardController extends Controller
                 ->where('is_inspected', true)
                 ->where('is_audited', false)
                 ->whereNull('cancelled_at')
+                ->when(!$user->isAdmin(), fn($q) => $q->where(fn($d) => $d->whereDate('created_at', today())->orWhereDate('transaction_date', today())))
                 ->latest()
                 ->take(8)
                 ->get();
@@ -246,6 +283,7 @@ class DashboardController extends Controller
                 ->where('is_audited', true)
                 ->where('is_paid', false)
                 ->whereNull('cancelled_at')
+                ->when(!$user->isAdmin(), fn($q) => $q->where(fn($d) => $d->whereDate('created_at', today())->orWhereDate('transaction_date', today())))
                 ->latest()
                 ->take(8)
                 ->get();
@@ -270,6 +308,7 @@ class DashboardController extends Controller
                 ->where('is_paid', true)
                 ->where('is_booklet_completed', false)
                 ->whereNull('cancelled_at')
+                ->when(!$user->isAdmin(), fn($q) => $q->where(fn($d) => $d->whereDate('paid_at', today())->orWhereDate('transaction_date', today())->orWhereDate('created_at', today())))
                 ->latest()
                 ->take(8)
                 ->get();
@@ -346,6 +385,11 @@ class DashboardController extends Controller
             'todayPaidCount',
             'todayBookletsCount',
             'todayArchivedCount',
+            'todayPendingInspection',
+            'todayPendingAudit',
+            'todayPendingPayment',
+            'todayPendingBooklet',
+            'todayPendingSubmit',
             'pendingInspection',
             'pendingAudit',
             'pendingPayment',

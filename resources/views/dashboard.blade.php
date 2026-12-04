@@ -462,15 +462,15 @@
                 <div class="mt-3 flex items-baseline justify-between">
                     <div class="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight">
                         @if($activeRole === 'inspector')
-                            {{ number_format($pendingInspection) }}
+                            {{ number_format($todayPendingInspection) }}
                         @elseif($activeRole === 'auditor')
-                            {{ number_format($pendingAudit) }}
+                            {{ number_format($todayPendingAudit) }}
                         @elseif($activeRole === 'cashier')
-                            {{ number_format($pendingPayment) }}
+                            {{ number_format($todayPendingPayment) }}
                         @elseif($activeRole === 'booklet')
-                            {{ number_format($pendingBooklet) }}
+                            {{ number_format($todayPendingBooklet) }}
                         @else
-                            {{ number_format($pendingInspection) }}
+                            {{ number_format($todayPendingInspection) }}
                         @endif
                     </div>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -509,6 +509,51 @@
                 </div>
             </div>
         @endif
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 3B. TODAY-ONLY LIVE PIPELINE OVERVIEW (VISIBLE TO ALL ROLES)              -->
+    <!-- ========================================================================= -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project text-sky-400"></i>
+                <span>ڕەوتی مامەڵەکانی ئەمڕۆ (هەر قۆناغێک چەندی تێدایە)</span>
+            </h3>
+            <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                تەنها ئەمڕۆ: {{ now()->format('Y-m-d') }}
+            </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                <span class="block text-[10px] font-bold text-slate-400">١. داتائەنتەری ئەمڕۆ</span>
+                <span class="block text-lg font-black text-sky-400 font-mono mt-0.5">{{ number_format($todayDataEntryCount) }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-orange-500/30">
+                <span class="block text-[10px] font-bold text-orange-300">٢. چاوەڕێی تەخمین</span>
+                <span class="block text-lg font-black text-orange-400 font-mono mt-0.5">{{ number_format($todayPendingInspection) }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-purple-500/30">
+                <span class="block text-[10px] font-bold text-purple-300">٣. چاوەڕێی وردبینی</span>
+                <span class="block text-lg font-black text-purple-400 font-mono mt-0.5">{{ number_format($todayPendingAudit) }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-amber-500/30">
+                <span class="block text-[10px] font-bold text-amber-300">٤. چاوەڕێی پارەدان</span>
+                <span class="block text-lg font-black text-amber-400 font-mono mt-0.5">{{ number_format($todayPendingPayment) }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-indigo-500/30">
+                <span class="block text-[10px] font-bold text-indigo-300">٥. چاوەڕێی دەفتەر</span>
+                <span class="block text-lg font-black text-indigo-400 font-mono mt-0.5">{{ number_format($todayPendingBooklet) }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-teal-500/30">
+                <span class="block text-[10px] font-bold text-teal-300">٦. چاوەڕێی ئەرشیف</span>
+                <span class="block text-lg font-black text-teal-400 font-mono mt-0.5">{{ number_format($todayPendingSubmit) }}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30">
+                <span class="block text-[10px] font-bold text-emerald-300">٧. ئەرشیفکراوی ئەمڕۆ</span>
+                <span class="block text-lg font-black text-emerald-400 font-mono mt-0.5">{{ number_format($todayArchivedCount) }}</span>
+            </div>
+        </div>
     </div>
 
     <!-- ========================================================================= -->
