@@ -2787,7 +2787,7 @@
                 <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
                     <input type="checkbox" name="block_old_receipt" value="1" class="mt-0.5 w-4 h-4 rounded border-slate-600 text-amber-500 focus:ring-amber-500 bg-slate-900">
                     <span class="text-[11px] text-slate-300 font-bold leading-relaxed">
-                        ژمارە کۆنەکەی وەسڵ بخرێتە لیستی پووچەڵکراوەکان (Blocked)
+                        ژمارە کۆنەکەی وەسڵ بخرێتە لیستی بلۆککراوەکان (Blocked)
                         <span class="block text-[10px] text-slate-400 font-normal">تەنها کاتێک چێکی بکە کە وەسڵە کۆنەکە تێکچووبێت و وەسڵێکی نوێت بڕیبێت (بۆ هەڵەی تایپ پێویست ناکات).</span>
                     </span>
                 </label>

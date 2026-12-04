@@ -531,7 +531,7 @@ class Transaction extends Model
     public function getCurrentStageName(): string
     {
         if ($this->is_cancelled) {
-            return 'پووچەڵکراوە';
+            return 'هەڵوەشاوە';
         }
         if ($this->is_submitted) {
             return 'سەبمیت و ئەرشیفکراو (کۆتایی)';
@@ -562,8 +562,8 @@ class Transaction extends Model
     {
         if ($this->is_cancelled) {
             return [
-                'title' => 'پووچەڵکراوەتەوە',
-                'description' => 'ئەم مامەڵەیە بە تەواوی ڕاگیراوە و پووچەڵکراوەتەوە' . ($this->cancellation_reason ? " (هۆکار: {$this->cancellation_reason})" : ''),
+                'title' => 'هەڵوەشاوە',
+                'description' => 'ئەم مامەڵەیە بە تەواوی ڕاگیراوە و هەڵوەشاوەتەوە' . ($this->cancellation_reason ? " (هۆکار: {$this->cancellation_reason})" : ''),
                 'badge_color' => 'rose',
                 'icon' => 'fa-ban',
                 'step' => 0,
