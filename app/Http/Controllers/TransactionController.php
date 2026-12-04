@@ -1053,6 +1053,12 @@ class TransactionController extends Controller
         $baseQuery = Transaction::where(function ($q) {
             $q->whereNotNull('cancelled_at')
               ->orWhere('is_cancelled', true);
+        })->where(function ($q) {
+            $q->whereNull('cancellation_code')
+              ->orWhere('cancellation_code', '!=', 'ACC-PUCHAL');
+        })->where(function ($q) {
+            $q->whereNull('cancelled_by')
+              ->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس');
         });
 
         $totalCancelled = (clone $baseQuery)->count();
@@ -1064,6 +1070,12 @@ class TransactionController extends Controller
             ->where(function ($q) {
                 $q->whereNotNull('cancelled_at')
                   ->orWhere('is_cancelled', true);
+            })->where(function ($q) {
+                $q->whereNull('cancellation_code')
+                  ->orWhere('cancellation_code', '!=', 'ACC-PUCHAL');
+            })->where(function ($q) {
+                $q->whereNull('cancelled_by')
+                  ->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس');
             });
 
         if ($search !== '') {

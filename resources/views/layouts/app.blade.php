@@ -386,7 +386,7 @@
                                         <span>مامەڵە هەڵوەشاوەکان</span>
                                     </div>
                                     <span class="text-[10px] bg-rose-500/20 text-rose-600 dark:text-rose-300 px-1.5 py-0.5 rounded-md font-mono font-bold">
-                                        {{ \App\Models\Transaction::where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->count() }}
+                                        {{ \App\Models\Transaction::where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->where(fn($q) => $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL'))->where(fn($q) => $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس'))->count() }}
                                     </span>
                                 </a>
                             </div>
@@ -720,7 +720,7 @@
                         </a>
 
                         <a href="{{ route('reports.cancelled_transactions') }}" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-ban text-rose-500"></i> هەڵوەشاوەکان ({{ \App\Models\Transaction::where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->count() }})
+                            <i class="fa-solid fa-ban text-rose-500"></i> هەڵوەشاوەکان ({{ \App\Models\Transaction::where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->where(fn($q) => $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL'))->where(fn($q) => $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس'))->count() }})
                         </a>
                     @endif
 
