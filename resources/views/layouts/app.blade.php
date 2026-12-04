@@ -380,6 +380,15 @@
                                     <i class="fa-solid fa-users-viewfinder w-4 text-center text-indigo-500"></i>
                                     <span>هاوڵاتیانی فرە ئۆتۆمبێل</span>
                                 </a>
+                                <a href="{{ route('reports.cancelled_transactions') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.cancelled_transactions*') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
+                                    <div class="flex items-center gap-2.5">
+                                        <i class="fa-solid fa-ban w-4 text-center text-rose-500"></i>
+                                        <span>مامەڵە هەڵوەشاوەکان</span>
+                                    </div>
+                                    <span class="text-[10px] bg-rose-500/20 text-rose-600 dark:text-rose-300 px-1.5 py-0.5 rounded-md font-mono font-bold">
+                                        {{ \App\Models\Transaction::where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->count() }}
+                                    </span>
+                                </a>
                             </div>
                         </div>
                     @endif
@@ -708,6 +717,10 @@
 
                         <a href="{{ route('reports.citizens_multiple_cars') }}" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-users-viewfinder text-indigo-500"></i> فرە ئۆتۆمبێل
+                        </a>
+
+                        <a href="{{ route('reports.cancelled_transactions') }}" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-ban text-rose-500"></i> هەڵوەشاوەکان ({{ \App\Models\Transaction::where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->count() }})
                         </a>
                     @endif
 

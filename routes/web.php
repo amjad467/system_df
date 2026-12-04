@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/reports/expired-booklets/batches/{batch}/print-no-shows', [BookletNoticeController::class, 'printNoShows'])->name('booklet_notices.print_no_shows');
     Route::post('/transactions/reports/expired-booklets/sync-attendance', [BookletNoticeController::class, 'syncAttendance'])->name('booklet_notices.sync');
     Route::get('/reports/unreturned-traffic-letters', [TransactionController::class, 'unreturnedTrafficLettersReport'])->name('reports.unreturned_mrur');
+    Route::get('/reports/cancelled-transactions', [TransactionController::class, 'cancelledTransactionsReport'])->name('reports.cancelled_transactions');
     Route::post('/transactions/{transaction}/update-traffic-letter', [TransactionController::class, 'updateTrafficLetter'])->name('transactions.update_traffic_letter');
     Route::post('/transactions/{transaction}/update-customs-letter', [TransactionController::class, 'updateCustomsLetter'])->name('transactions.update_customs_letter');
     Route::get('/reports/citizens-multiple-cars', [TransactionController::class, 'citizensMultipleCarsReport'])->name('reports.citizens_multiple_cars');

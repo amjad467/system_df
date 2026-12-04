@@ -17,7 +17,7 @@
                         <span>ڕاپۆرتی فەرمی ژمێریاری (محاسبة ٦٦)</span>
                         <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">بەشی وەسڵ و داهات</span>
                     </h1>
-                    <p class="text-xs md:text-sm text-slate-400 mt-0.5">بەڕێوەبەرایەتی گومرگی سلێمانی • بەدواداچوونی وەسڵەکان، داهات و پووچەڵکراوەکان</p>
+                    <p class="text-xs md:text-sm text-slate-400 mt-0.5">بەڕێوەبەرایەتی گومرگی سلێمانی • بەدواداچوونی وەسڵەکان، داهات و هەڵوەشاوەکان</p>
                 </div>
             </div>
         </div>
@@ -140,7 +140,7 @@
                     <select name="status" class="w-full bg-slate-900 text-sm text-slate-200 rounded-xl border border-slate-700 py-2.5 px-3 focus:outline-none focus:border-amber-500 font-semibold">
                         <option value="all" {{ $status === 'all' ? 'selected' : '' }}>هەموو پسولەکان (گشتی)</option>
                         <option value="paid" {{ $status === 'paid' ? 'selected' : '' }}>تەنها پارەدراوەکان</option>
-                        <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>تەنها پووچەڵکراوەکان</option>
+                        <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>تەنها هەڵوەشاوەکان</option>
                     </select>
                 </div>
 
@@ -456,7 +456,7 @@
                             <td class="py-3 px-3 text-center">
                                 @if($isCanc)
                                     <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-bold">
-                                        پووچەڵکراوەتەوە
+                                        هەڵوەشاوەتەوە
                                     </span>
                                 @else
                                     <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">

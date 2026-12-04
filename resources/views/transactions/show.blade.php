@@ -670,7 +670,7 @@
                 @elseif($transaction->is_cancelled)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 text-xs font-bold rounded-xl">
                         <i class="fa-solid fa-ban text-xs"></i>
-                        <span>مامەڵەی پووچەڵکراوە</span>
+                        <span>مامەڵەی هەڵوەشاوە</span>
                     </span>
                 @elseif($transaction->is_submitted)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 text-xs font-bold rounded-xl">
@@ -1413,7 +1413,7 @@
             <div>
                 @if($isCancelled)
                     <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center gap-1.5">
-                        <i class="fa-solid fa-ban"></i> ئەم مامەڵەیە پووچەڵکراوەتەوە
+                        <i class="fa-solid fa-ban"></i> ئەم مامەڵەیە هەڵوەشاوەتەوە
                     </span>
                 @elseif($isSubmitted)
                     <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
@@ -1742,7 +1742,7 @@
                             </button>
                         @endif
                         <button @click="showCancelModal = true" class="px-3 py-2 bg-rose-950/60 hover:bg-rose-900 border border-rose-600/40 text-rose-300 text-xs font-bold rounded-xl transition flex items-center">
-                            <i class="fa-solid fa-ban ml-1.5"></i> پووچەڵکردنەوەی مامەڵە (ئەدمین)
+                            <i class="fa-solid fa-ban ml-1.5"></i> هەڵوەشاندنەوەی مامەڵە (ئەدمین)
                         </button>
                         <button type="button" @click="showLegalBlockModal = true" class="px-3 py-2 bg-red-950/80 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold rounded-xl transition flex items-center cursor-pointer" title="دانانی ڕاگرتنی یاسایی یان تێبینی ئاگادارکردنەوە لەسەر ئەم ئۆتۆمبێلە / هاووڵاتییە">
                             <i class="fa-solid fa-shield-halved ml-1.5 text-red-400"></i> ڕاگرتنی یاسایی / تێبینی ئەدمین
@@ -2681,7 +2681,7 @@
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-700 pb-2">
                 <h3 class="text-lg font-bold text-rose-400 flex items-center">
-                    <i class="fa-solid fa-ban ml-2"></i> پووچەڵکردنەوەی مامەڵە (تەنها ئەدمین)
+                    <i class="fa-solid fa-ban ml-2"></i> هەڵوەشاندنەوەی مامەڵە (تەنها ئەدمین)
                 </h3>
                 <button type="button" @click="showCancelModal = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -2708,17 +2708,17 @@
                 <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 cursor-pointer">
                     <input type="checkbox" name="cancel_all_linked" value="1" checked class="mt-0.5 w-4 h-4 rounded border-rose-500 text-rose-600 focus:ring-rose-500 bg-slate-900">
                     <span class="text-xs text-rose-200 font-bold leading-relaxed">
-                        پووچەڵکردنەوەی گشتگیر (دەفتەر + بەڵێننامەی هاووڵاتی{{ $guarantorPledge ? ' + بەڵێننامەی کەفیل' : '' }} پێکەوە)
+                        هەڵوەشاندنەوەی گشتگیر (دەفتەر + بەڵێننامەی هاووڵاتی{{ $guarantorPledge ? ' + بەڵێننامەی کەفیل' : '' }} پێکەوە)
                         <span class="block text-[10px] text-rose-300/80 font-normal mt-0.5">هەر وەسڵێکی ٣٧/أ بڕدرابێت بە شێوەی ئۆتۆماتیکی بلۆک دەکرێت و لە کۆی داهاتی ڕاپۆرتی حسابی لادەبرێت.</span>
                     </span>
                 </label>
                 @endif
                 <div x-data="{ reasonText: '' }">
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-semibold text-slate-300">هۆکاری پووچەڵکردنەوە * <span class="text-[10px] text-amber-400">(لانی کەم ٢٠ پیت)</span></label>
+                        <label class="block text-xs font-semibold text-slate-300">هۆکاری هەڵوەشاندنەوە * <span class="text-[10px] text-amber-400">(لانی کەم ٥ پیت)</span></label>
                         <span class="text-[10px] font-mono" :class="reasonText.trim().length >= 20 ? 'text-emerald-400' : 'text-rose-400'" x-text="reasonText.trim().length + ' / 20'"></span>
                     </div>
-                    <textarea name="cancellation_reason" required minlength="20" x-model="reasonText" rows="3" placeholder="هۆکاری پووچەڵکردنەوە بە وردی بنووسە (نابێت لە ٢٠ پیت کەمتر بێت)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100"></textarea>
+                    <textarea name="cancellation_reason" required minlength="5" x-model="reasonText" rows="3" placeholder="هۆکاری هەڵوەشاندنەوە بە وردی بنووسە (نابێت لە ٥ پیت کەمتر بێت)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100"></textarea>
                 </div>
                 <div class="flex justify-end space-x-2 space-x-reverse pt-2">
                     <button type="button" @click="showCancelModal = false" class="px-4 py-2 bg-slate-800 text-slate-400 hover:text-slate-200 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
@@ -3473,7 +3473,7 @@
             <div class="flex items-center gap-2 shrink-0">
                 @if($isCancelled)
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1">
-                        <i class="fa-solid fa-ban"></i> مامەڵە پووچەڵکراوەتەوە
+                        <i class="fa-solid fa-ban"></i> مامەڵە هەڵوەشاوەتەوە
                     </span>
                 @elseif($isSubmitted)
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">

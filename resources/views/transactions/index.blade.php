@@ -239,7 +239,7 @@
             <a href="{{ route('transactions.index', array_merge($currentParams, ['stage' => 'cancelled'])) }}"
                class="px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 whitespace-nowrap {{ ($stage ?? '') === 'cancelled' ? 'bg-rose-700 text-white shadow-md shadow-rose-700/30 ring-2 ring-rose-500/40' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60' }}">
                 <i class="fa-solid fa-ban text-rose-400"></i>
-                <span>پووچەڵکراوەکان</span>
+                <span>هەڵوەشاوەکان</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-mono {{ ($stage ?? '') === 'cancelled' ? 'bg-white/20 text-white' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30' }}">
                     {{ number_format($stageCounts['cancelled'] ?? 0) }}
                 </span>
@@ -550,7 +550,7 @@
                         @elseif(($stage ?? '') === 'payment') ٣. ژمێریاری
                         @elseif(($stage ?? '') === 'booklet') ٤. بەشی دەفتەر
                         @elseif(($stage ?? '') === 'completed') تەواوکراوەکان
-                        @elseif(($stage ?? '') === 'cancelled') پووچەڵکراوەکان
+                        @elseif(($stage ?? '') === 'cancelled') هەڵوەشاوەکان
                         @else گشت قۆناغەکان
                         @endif
                     </span>
@@ -621,7 +621,7 @@
                             </div>
                             <div>
                                 @if($tx->is_cancelled)
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/40">پووچەڵکراوە</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/40">هەڵوەشاوە</span>
                                 @elseif($tx->is_booklet_completed)
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">تەواوکراوە</span>
                                 @elseif($tx->is_paid)
@@ -868,7 +868,7 @@
                             <td class="py-2.5 px-3.5 text-center whitespace-nowrap">
                                 @if($tx->is_cancelled)
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center gap-1">
-                                        <i class="fa-solid fa-ban text-[8px]"></i> پووچەڵکراوە
+                                        <i class="fa-solid fa-ban text-[8px]"></i> هەڵوەشاوە
                                     </span>
                                 @elseif($tx->is_submitted)
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 flex items-center justify-center gap-1">

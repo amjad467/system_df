@@ -1044,6 +1044,61 @@ class TransactionController extends Controller
         return redirect()->back()->with('success', "ژمارەی نووسراوی هاتوچۆ [{$transaction->no_nusraw_mrur}] بۆ مامەڵەی [{$transaction->barcode}] بە سەرکەوتوویی تۆمارکرا.");
     }
 
+    public function cancelledTransactionsReport(Request $request)
+    {
+        $search = trim((string)$request->get('search', ''));
+        $dateFrom = $request->get('date_from');
+        $dateTo = $request->get('date_to');
+
+        $baseQuery = Transaction::where(function ($q) {
+            $q->whereNotNull('cancelled_at')
+              ->orWhere('is_cancelled', true);
+        });
+
+        $totalCancelled = (clone $baseQuery)->count();
+        $withReceiptCount = (clone $baseQuery)->whereNotNull('receipt_37a_number')->where('receipt_37a_number', '!=', '')->count();
+        $withBookletCount = (clone $baseQuery)->whereNotNull('booklet_number')->where('booklet_number', '!=', '')->count();
+        $totalCancelledAmount = (clone $baseQuery)->sum('total_pay');
+
+        $query = Transaction::with(['transactionType:id,name_kurdish'])
+            ->where(function ($q) {
+                $q->whereNotNull('cancelled_at')
+                  ->orWhere('is_cancelled', true);
+            });
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('barcode', 'like', "%{$search}%")
+                  ->orWhere('visitor_name', 'like', "%{$search}%")
+                  ->orWhere('plate_number', 'like', "%{$search}%")
+                  ->orWhere('receipt_37a_number', 'like', "%{$search}%")
+                  ->orWhere('booklet_number', 'like', "%{$search}%")
+                  ->orWhere('cancellation_reason', 'like', "%{$search}%")
+                  ->orWhere('cancelled_by', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($dateFrom)) {
+            $query->whereDate('cancelled_at', '>=', $dateFrom);
+        }
+        if (!empty($dateTo)) {
+            $query->whereDate('cancelled_at', '<=', $dateTo);
+        }
+
+        $transactions = $query->orderByDesc('cancelled_at')->orderByDesc('id')->paginate(50)->withQueryString();
+
+        return view('transactions.reports.cancelled_transactions', compact(
+            'transactions',
+            'totalCancelled',
+            'withReceiptCount',
+            'withBookletCount',
+            'totalCancelledAmount',
+            'search',
+            'dateFrom',
+            'dateTo'
+        ));
+    }
+
     private function findDuplicateCustomsLetter(string $letterNumber, ?string $letterDate, int $excludeTxId = 0, string $column = 'no_nusraw_gumrg', ?string $chassis = null, ?string $plate = null): ?Transaction
     {
         $num = trim($letterNumber);
@@ -3514,14 +3569,14 @@ class TransactionController extends Controller
     public function cancel(Request $request, Transaction $transaction)
     {
         if (!auth()->check() || (!auth()->user()->isAdmin() && !auth()->user()->hasPermission('transactions.cancel'))) {
-            return redirect()->back()->with('error', 'دەسەڵاتی پووچەڵکردنەوەی مامەڵەت نییە بەپێی پێرمشنەکان.');
+            return redirect()->back()->with('error', 'دەسەڵاتی هەڵوەشاندنەوەی مامەڵەت نییە بەپێی پێرمشنەکان.');
         }
 
         $request->validate([
-            'cancellation_reason' => 'required|string|min:20',
+            'cancellation_reason' => 'required|string|min:5',
         ], [
-            'cancellation_reason.required' => 'تکایە هۆکاری پووچەڵکردنەوە بنووسە.',
-            'cancellation_reason.min' => 'هۆکاری پووچەڵکردنەوە نابێت لە ٢٠ پیت کەمتر بێت.',
+            'cancellation_reason.required' => 'تکایە هۆکاری هەڵوەشاندنەوە بنووسە.',
+            'cancellation_reason.min' => 'هۆکاری هەڵوەشاندنەوە نابێت لە ٥ پیت کەمتر بێت.',
         ]);
 
         // Ensure is_cancelled column exists on transactions table prior to update
@@ -3553,40 +3608,58 @@ class TransactionController extends Controller
 
         $cancelledBarcodes = [];
         $blockedReceipts = [];
+        $blockedBooklets = [];
         $batchCode = 'CNCL-' . strtoupper(Str::random(6));
+        $reasonText = trim($request->cancellation_reason);
 
-        DB::transaction(function () use ($targets, $request, $batchCode, &$cancelledBarcodes, &$blockedReceipts) {
+        DB::transaction(function () use ($targets, $reasonText, $batchCode, &$cancelledBarcodes, &$blockedReceipts, &$blockedBooklets) {
+            $adminName = auth()->user()?->name ?? 'ئەدمین';
             foreach ($targets as $tx) {
-                if ($tx->receipt_37a_number) {
+                if (!empty($tx->receipt_37a_number)) {
                     BlockedReceiptNumber::firstOrCreate(
-                        ['receipt_number' => $tx->receipt_37a_number],
+                        ['receipt_number' => trim((string)$tx->receipt_37a_number)],
                         [
-                            'cancellation_reason' => $request->cancellation_reason,
-                            'blocked_by' => auth()->user()?->name ?? 'ئەدمین',
+                            'cancellation_reason' => $reasonText,
+                            'blocked_by' => $adminName,
                             'transaction_id' => $tx->id,
                         ]
                     );
                     $blockedReceipts[] = $tx->receipt_37a_number;
                 }
 
+                if (!empty($tx->booklet_number)) {
+                    BlockedReceiptNumber::firstOrCreate(
+                        ['receipt_number' => trim((string)$tx->booklet_number)],
+                        [
+                            'cancellation_reason' => "دەفتەری هەڵوەشاوە: {$reasonText}",
+                            'blocked_by' => $adminName,
+                            'transaction_id' => $tx->id,
+                        ]
+                    );
+                    $blockedBooklets[] = $tx->booklet_number;
+                }
+
                 $tx->update([
                     'is_cancelled' => true,
                     'cancellation_code' => $batchCode,
-                    'cancellation_reason' => trim($request->cancellation_reason),
-                    'cancelled_by' => auth()->user()?->name ?? 'بەکارهێنەر',
+                    'cancellation_reason' => $reasonText,
+                    'cancelled_by' => $adminName,
                     'cancelled_at' => now(),
                 ]);
                 $cancelledBarcodes[] = $tx->barcode;
             }
         });
 
-        $details = "کۆدی پووچەڵکردنەوە: {$batchCode} | مامەڵەکان: " . implode(', ', $cancelledBarcodes) . " | هۆکار: {$request->cancellation_reason}";
+        $details = "کۆدی هەڵوەشاندنەوە: {$batchCode} | مامەڵەکان: " . implode(', ', $cancelledBarcodes) . " | هۆکار: {$reasonText}";
         if (!empty($blockedReceipts)) {
             $details .= " | وەسڵە بلۆککراوەکان: " . implode(', ', array_unique($blockedReceipts));
         }
-        AuditLogger::log('پووچەڵکردنەوەی گشتگیری مامەڵە', Transaction::class, $rootTx->id, $details);
+        if (!empty($blockedBooklets)) {
+            $details .= " | دەفتەرە بلۆککراوەکان: " . implode(', ', array_unique($blockedBooklets));
+        }
+        AuditLogger::log('هەڵوەشاندنەوەی مامەڵە (ئەدمین)', Transaction::class, $rootTx->id, $details);
 
-        return redirect()->back()->with('success', 'مامەڵەکە و هەموو پاشکۆکانی بە سەرکەوتوویی پووچەڵکرانەوە و وەسڵەکان پارێزران.');
+        return redirect()->back()->with('success', 'مامەڵەکە و هەموو پاشکۆکانی بە سەرکەوتوویی هەڵوەشێنرانەوە و ژمارەی پسوولە و دەفتەرەکان بلۆککران بۆ ئەوەی دووبارە بەکارنەیەنەوە.');
     }
 
     public function printReceipt(Request $request, Transaction $transaction)
