@@ -169,7 +169,7 @@
                                 </td>
                                 <td class="p-2 text-center">
                                     @if($isPledgeRow)
-                                        <input type="number" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="{{ (int)($tt->pledge_tasdiq_pay ?? $tt->form_pay ?? 4000) }}" class="w-20 bg-slate-900 border border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-mono text-emerald-300 font-bold">
+                                        <input type="number" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="{{ (int)($tt->pledge_tasdiq_pay ?? 3000) }}" class="w-20 bg-slate-900 border border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-mono text-emerald-300 font-bold">
                                     @else
                                         <input type="hidden" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="0">
                                         <span class="text-slate-600 font-mono text-xs">—</span>
