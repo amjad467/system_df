@@ -1261,30 +1261,108 @@
                 </div>
                 @endif
 
-                <!-- پوختەی پارە و ڕسوومات -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-slate-400 text-[11px]">ڕسووماتی دەفتەر / مامەڵە:</span>
-                        <span class="font-mono font-bold text-white">{{ number_format($transaction->total_pay) }} د.ع</span>
+                <!-- وردەکاری تەواوی پارە و ڕسوومات بۆ وردبینی -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <span class="font-black text-purple-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>وردەکاری تەواوی تێچووەکان:</span>
+                        </span>
+                        <span class="text-[10px] text-slate-400 font-bold">{{ $typeName }}</span>
                     </div>
+
+                    <!-- ١. مامەڵەی سەرەکی -->
+                    <div class="space-y-1 bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                        <div class="text-[11px] font-black text-sky-300 mb-1">١. مامەڵەی سەرەکی:</div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">ڕەسمی ساڵانە ({{ $transaction->num_years ?? 1 }} ساڵ):</span>
+                            <span class="font-mono font-bold text-slate-200">{{ number_format($transaction->pay_amount_years ?? 0) }} د.ع</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">اجور کەشف ({{ $transaction->is_bus ? 'پاس' : 'ئۆتۆمبێل' }}):</span>
+                            <span class="font-mono font-bold text-teal-300">{{ number_format($transaction->pay_inspection ?? 0) }} د.ع</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">پوولی گومرگ:</span>
+                            <span class="font-mono font-bold text-indigo-300">{{ number_format($transaction->pay_stamp ?? 0) }} د.ع</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">فۆڕمی گومرگ:</span>
+                            <span class="font-mono font-bold text-violet-300">{{ number_format($transaction->pay_form ?? 0) }} د.ع</span>
+                        </div>
+                        @if(($transaction->pay_fine ?? 0) > 0)
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-rose-400 font-bold">سزا (غەرامە):</span>
+                            <span class="font-mono font-bold text-rose-400">{{ number_format($transaction->pay_fine) }} د.ع</span>
+                        </div>
+                        @endif
+                        <div class="pt-1 border-t border-slate-800 flex justify-between items-center text-[11px]">
+                            <span class="text-slate-300 font-bold">کۆی مامەڵەی سەرەکی:</span>
+                            <span class="font-mono font-black text-white">{{ number_format($transaction->total_pay) }} د.ع</span>
+                        </div>
+                    </div>
+
+                    <!-- ٢. بەڵێننامەی دەفتەر -->
                     @if($linkedPledge)
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-slate-400 text-[11px]">ڕسووماتی بەڵێننامەی دەفتەر:</span>
-                        <span class="font-mono font-bold text-amber-300">{{ number_format($linkedPledge->total_pay) }} د.ع</span>
+                    <div class="space-y-1 bg-amber-950/20 p-2 rounded-lg border border-amber-500/30">
+                        <div class="text-[11px] font-black text-amber-300 mb-1">٢. بەڵێننامەی دەفتەر ({{ $linkedPledge->barcode }}):</div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">ڕەسمی تەسدیق:</span>
+                            <span class="font-mono font-bold text-amber-200">{{ number_format($linkedPledge->pay_amount_years ?? 0) }} د.ع</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">ڕەسمی پوول:</span>
+                            <span class="font-mono font-bold text-amber-200">{{ number_format($linkedPledge->pay_stamp ?? 0) }} د.ع</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">فۆڕمی بەڵێننامە:</span>
+                            <span class="font-mono font-bold text-amber-200">{{ number_format($linkedPledge->pay_form ?? 0) }} د.ع</span>
+                        </div>
+                        @if(($linkedPledge->pay_fine ?? 0) > 0)
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-rose-400">سزا:</span>
+                            <span class="font-mono font-bold text-rose-400">{{ number_format($linkedPledge->pay_fine) }} د.ع</span>
+                        </div>
+                        @endif
+                        <div class="pt-1 border-t border-amber-500/20 flex justify-between items-center text-[11px]">
+                            <span class="text-amber-200 font-bold">کۆی بەڵێننامەی دەفتەر:</span>
+                            <span class="font-mono font-black text-amber-300">{{ number_format($linkedPledge->total_pay) }} د.ع</span>
+                        </div>
                     </div>
                     @endif
+
+                    <!-- ٣. بەڵێننامەی کەفیل -->
                     @if($guarantorPledge)
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-indigo-300 text-[11px] font-bold">ڕسووماتی بەڵێننامەی کەفیل:</span>
-                        <span class="font-mono font-bold text-indigo-300">{{ number_format($guarantorPledge->total_pay) }} د.ع</span>
+                    <div class="space-y-1 bg-indigo-950/30 p-2 rounded-lg border border-indigo-500/40">
+                        <div class="text-[11px] font-black text-indigo-300 mb-1">٣. بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }}):</div>
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">ڕەسمی تەسدیق (کەفیل):</span>
+                            <span class="font-mono font-bold text-indigo-200">{{ number_format($guarantorPledge->pay_amount_years ?? 0) }} د.ع</span>
+                        </div>
+                        @if(($guarantorPledge->pay_stamp ?? 0) > 0)
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">ڕەسمی پوول:</span>
+                            <span class="font-mono font-bold text-indigo-200">{{ number_format($guarantorPledge->pay_stamp) }} د.ع</span>
+                        </div>
+                        @endif
+                        @if(($guarantorPledge->pay_form ?? 0) > 0)
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">فۆڕم:</span>
+                            <span class="font-mono font-bold text-indigo-200">{{ number_format($guarantorPledge->pay_form) }} د.ع</span>
+                        </div>
+                        @endif
+                        <div class="pt-1 border-t border-indigo-500/20 flex justify-between items-center text-[11px]">
+                            <span class="text-indigo-200 font-bold">کۆی بەڵێننامەی کەفیل:</span>
+                            <span class="font-mono font-black text-indigo-300">{{ number_format($guarantorPledge->total_pay) }} د.ع</span>
+                        </div>
                     </div>
                     @endif
-                    @if($linkedPledge || $guarantorPledge)
-                    <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center text-xs">
-                        <span class="text-slate-200 font-black text-[11px]">کۆی هەموو پارەکان:</span>
+
+                    <!-- کۆی گشتی -->
+                    <div class="pt-2 border-t border-slate-700 flex justify-between items-center text-xs bg-emerald-950/30 px-2.5 py-2 rounded-lg border border-emerald-500/30">
+                        <span class="text-emerald-200 font-black">کۆی گشتی هەموو پارەکان:</span>
                         <span class="font-mono font-black text-emerald-400 text-sm">{{ number_format($totalCombinedPay) }} د.ع</span>
                     </div>
-                    @endif
                 </div>
 
                 <!-- فۆرمی فەرمی پەسەندکردنی وردبینی -->
@@ -3212,30 +3290,34 @@
                 <!-- لای چەپ (5 لە 12): بڕیاری وردبینی و پەسەندکردن -->
                 <div class="lg:col-span-5 bg-slate-950/90 border border-purple-500/40 rounded-2xl p-4 space-y-4">
                     
-                    <!-- ڕسوومات -->
-                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-400">بڕی تێچووی سەرەکی:</span>
-                            <strong class="font-mono text-white">{{ number_format($transaction->total_pay) }} د.ع</strong>
+                    <!-- وردەکاری تەواوی ڕسوومات بۆ وردبینی -->
+                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2 text-[11px]">
+                        <div class="font-black text-purple-300 border-b border-slate-800 pb-1">وردەکاری هەموو تێچووەکان:</div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between"><span class="text-slate-400">ڕەسمی ساڵانە ({{ $transaction->num_years ?? 1 }} ساڵ):</span><strong class="font-mono text-slate-200">{{ number_format($transaction->pay_amount_years ?? 0) }} د.ع</strong></div>
+                            <div class="flex justify-between"><span class="text-slate-400">اجور کەشف ({{ $transaction->is_bus ? 'پاس' : 'ئۆتۆمبێل' }}):</span><strong class="font-mono text-teal-300">{{ number_format($transaction->pay_inspection ?? 0) }} د.ع</strong></div>
+                            <div class="flex justify-between"><span class="text-slate-400">پوولی گومرگ:</span><strong class="font-mono text-indigo-300">{{ number_format($transaction->pay_stamp ?? 0) }} د.ع</strong></div>
+                            <div class="flex justify-between"><span class="text-slate-400">فۆڕمی گومرگ:</span><strong class="font-mono text-violet-300">{{ number_format($transaction->pay_form ?? 0) }} د.ع</strong></div>
+                            @if(($transaction->pay_fine ?? 0) > 0)
+                                <div class="flex justify-between"><span class="text-rose-400">سزا (غەرامە):</span><strong class="font-mono text-rose-400">{{ number_format($transaction->pay_fine) }} د.ع</strong></div>
+                            @endif
                         </div>
                         @if($linkedPledge)
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-400">ڕسووماتی بەڵێننامە:</span>
-                            <strong class="font-mono text-amber-300">{{ number_format($linkedPledge->total_pay) }} د.ع</strong>
+                        <div class="pt-1.5 border-t border-slate-800 space-y-1">
+                            <div class="font-bold text-amber-300">بەڵێننامەی دەفتەر:</div>
+                            <div class="flex justify-between"><span class="text-slate-400">ڕەسمی تەسدیق:</span><strong class="font-mono text-amber-200">{{ number_format($linkedPledge->pay_amount_years ?? 0) }} د.ع</strong></div>
+                            <div class="flex justify-between"><span class="text-slate-400">ڕەسمی پوول + فۆڕم:</span><strong class="font-mono text-amber-200">{{ number_format(($linkedPledge->pay_stamp ?? 0) + ($linkedPledge->pay_form ?? 0)) }} د.ع</strong></div>
                         </div>
                         @endif
                         @if($guarantorPledge)
-                        <div class="flex justify-between items-center">
-                            <span class="text-indigo-300 font-bold">ڕسووماتی بەڵێننامەی کەفیل:</span>
-                            <strong class="font-mono text-indigo-300">{{ number_format($guarantorPledge->total_pay) }} د.ع</strong>
+                        <div class="pt-1.5 border-t border-slate-800 space-y-1">
+                            <div class="flex justify-between"><span class="text-indigo-300 font-bold">ڕەسمی تەسدیقی بەڵێننامەی کەفیل:</span><strong class="font-mono text-indigo-300">{{ number_format($guarantorPledge->total_pay) }} د.ع</strong></div>
                         </div>
                         @endif
-                        @if($linkedPledge || $guarantorPledge)
-                        <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center">
-                            <span class="text-slate-200 font-bold">کۆی گشتی:</span>
+                        <div class="pt-1.5 border-t border-slate-700 flex justify-between items-center text-xs">
+                            <span class="text-emerald-200 font-bold">کۆی گشتی:</span>
                             <strong class="font-mono text-emerald-400 text-sm font-black">{{ number_format($totalCombinedPay) }} د.ع</strong>
                         </div>
-                        @endif
                     </div>
 
                     @if($transaction->is_booklet_lost || !empty($transaction->lost_letter_number))
