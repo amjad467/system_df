@@ -1078,7 +1078,7 @@ class TransactionController extends Controller
         $dateFrom = $request->get('date_from');
         $dateTo = $request->get('date_to');
 
-        $baseQuery = Transaction::where(function ($q) {
+        $baseQuery = Transaction::withoutCompanionPledges()->where(function ($q) {
             $q->whereNotNull('cancelled_at')
               ->orWhere('is_cancelled', true);
         })->where(function ($q) {
@@ -1095,6 +1095,7 @@ class TransactionController extends Controller
         $totalCancelledAmount = (clone $baseQuery)->sum('total_pay');
 
         $query = Transaction::with(['transactionType:id,name_kurdish'])
+            ->withoutCompanionPledges()
             ->where(function ($q) {
                 $q->whereNotNull('cancelled_at')
                   ->orWhere('is_cancelled', true);
@@ -3698,6 +3699,11 @@ class TransactionController extends Controller
             $details .= " | دەفتەرە بلۆککراوەکان: " . implode(', ', array_unique($blockedBooklets));
         }
         AuditLogger::log('هەڵوەشاندنەوەی مامەڵە (ئەدمین)', Transaction::class, $rootTx->id, $details);
+
+        \Illuminate\Support\Facades\Cache::forget('nav_badge_cancelled_tx');
+        \Illuminate\Support\Facades\Cache::forget('nav_badge_unreturned_mrur');
+        \Illuminate\Support\Facades\Cache::forget('dashboard_pipeline_metrics_v3_' . today()->toDateString());
+        \Illuminate\Support\Facades\Cache::forget('dashboard_financials_v2_' . today()->toDateString());
 
         return redirect()->back()->with('success', 'مامەڵەکە و هەموو پاشکۆکانی بە سەرکەوتوویی هەڵوەشێنرانەوە و ژمارەی پسوولە و دەفتەرەکان بلۆککران بۆ ئەوەی دووبارە بەکارنەیەنەوە.');
     }
