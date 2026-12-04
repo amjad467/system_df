@@ -353,6 +353,11 @@
         }
 
         /* Print Media Styles */
+        @media screen {
+            #canvasWorkspace .page {
+                zoom: 0.85;
+            }
+        }
         @media print {
             .no-print,
             .edge-dock-btn,
@@ -492,7 +497,7 @@
         <!-- ===================================================================== -->
         <!-- LEFT SIDEBAR: PROPERTY INSPECTOR (پشکنەری تایبەتمەندییەکان) -->
         <!-- ===================================================================== -->
-        <aside id="studioLeftSidebar" class="no-print w-72 bg-slate-900 border-l border-slate-800 p-3.5 overflow-y-auto space-y-3.5 shadow-2xl flex-shrink-0 text-xs">
+        <aside id="studioLeftSidebar" class="no-print w-52 bg-slate-900 border-l border-slate-800 p-2.5 overflow-y-auto space-y-2.5 shadow-2xl flex-shrink-0 text-xs">
             
             <!-- SECTION 1: ACTIVE FIELD INSPECTOR -->
             <div class="bg-slate-950/70 rounded-2xl border border-indigo-500/30 p-3 shadow-inner space-y-3">
@@ -616,7 +621,7 @@
         <!-- ===================================================================== -->
         <!-- CENTER WORKSPACE CANVAS: A4 REPORT SHEETS -->
         <!-- ===================================================================== -->
-        <main id="canvasWorkspace" class="flex-1 bg-slate-950 p-6 overflow-auto flex flex-col items-center justify-start">
+        <main id="canvasWorkspace" class="flex-1 bg-slate-950 p-3 overflow-auto flex flex-col items-center justify-start">
             
             @php
                 $rowsPerPage = 25;
@@ -885,7 +890,7 @@
         <!-- ===================================================================== -->
         <!-- RIGHT SIDEBAR: FIELDS EXPLORER (لیستی بەشەکان) -->
         <!-- ===================================================================== -->
-        <aside id="studioRightSidebar" class="no-print w-64 bg-slate-900 border-r border-slate-800 p-3 overflow-y-auto flex-shrink-0 text-xs flex flex-col gap-2.5 shadow-2xl">
+        <aside id="studioRightSidebar" class="no-print w-56 bg-slate-900 border-r border-slate-800 p-2.5 overflow-y-auto flex-shrink-0 text-xs flex flex-col gap-2 shadow-2xl">
             
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                 <span class="font-black text-slate-200 flex items-center gap-1.5">
