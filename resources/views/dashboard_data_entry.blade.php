@@ -288,51 +288,6 @@
         </div>
     </div>
 
-    <!-- Today-Only Live Pipeline Overview for Data Entry -->
-    @if(isset($deStageStats))
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-                <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
-                    <i class="fa-solid fa-diagram-project text-sky-400"></i>
-                    <span>ڕەوتی مامەڵەکانی ئەمڕۆ (هەر قۆناغێک چەندی تێدایە)</span>
-                </h3>
-                <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                    تەنها ئەمڕۆ: {{ now()->format('Y-m-d') }}
-                </span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-                    <span class="block text-[10px] font-bold text-slate-400">١. داتائەنتەری ئەمڕۆ</span>
-                    <span class="block text-lg font-black text-sky-400 font-mono mt-0.5">{{ number_format($deStageStats->today_data_entry ?? 0) }}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-orange-500/30">
-                    <span class="block text-[10px] font-bold text-orange-300">٢. چاوەڕێی تەخمین</span>
-                    <span class="block text-lg font-black text-orange-400 font-mono mt-0.5">{{ number_format($deStageStats->today_pending_inspection ?? 0) }}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-purple-500/30">
-                    <span class="block text-[10px] font-bold text-purple-300">٣. چاوەڕێی وردبینی</span>
-                    <span class="block text-lg font-black text-purple-400 font-mono mt-0.5">{{ number_format($deStageStats->today_pending_audit ?? 0) }}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-amber-500/30">
-                    <span class="block text-[10px] font-bold text-amber-300">٤. چاوەڕێی پارەدان</span>
-                    <span class="block text-lg font-black text-amber-400 font-mono mt-0.5">{{ number_format($deStageStats->today_pending_payment ?? 0) }}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-indigo-500/30">
-                    <span class="block text-[10px] font-bold text-indigo-300">٥. چاوەڕێی دەفتەر</span>
-                    <span class="block text-lg font-black text-indigo-400 font-mono mt-0.5">{{ number_format($deStageStats->today_pending_booklet ?? 0) }}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-teal-500/30">
-                    <span class="block text-[10px] font-bold text-teal-300">٦. چاوەڕێی ئەرشیف</span>
-                    <span class="block text-lg font-black text-teal-400 font-mono mt-0.5">{{ number_format($deStageStats->today_pending_submit ?? 0) }}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30">
-                    <span class="block text-[10px] font-bold text-emerald-300">٧. ئەرشیفکراوی ئەمڕۆ</span>
-                    <span class="block text-lg font-black text-emerald-400 font-mono mt-0.5">{{ number_format($deStageStats->today_archived ?? 0) }}</span>
-                </div>
-            </div>
-        </div>
-    @endif
-
     <!-- ========================================================================= -->
     <!-- 4. SEARCHED RECORD & EXACT LOCATION TRACKER (ئێستا لەکوێدایە؟) -->
     <!-- ========================================================================= -->
