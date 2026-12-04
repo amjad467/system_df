@@ -116,22 +116,20 @@ class AccountingReportController extends Controller
     {
         @ini_set('memory_limit', '512M');
 
-        // Only include transactions that have an issued 37-A receipt OR real financial revenue
+        // Only include transactions that have been paid AND have an issued 37-A receipt
+        // (Cancelled transactions that had a receipt issued stay visible in the list, but their amounts are excluded from totals)
         $query = Transaction::select([
                 'id', 'visitor_name', 'plate_number', 'receipt_37a_number', 'transaction_type_id',
                 'num_years', 'transaction_date', 'paid_at', 'created_at',
                 'pay_amount_years', 'pay_inspection', 'pay_stamp', 'pay_form', 'total_pay',
-                'is_cancelled', 'cancelled_at'
+                'is_paid', 'is_cancelled', 'cancelled_at', 'cancellation_reason'
             ])
             ->with([
                 'transactionType:id,name_kurdish',
             ])
-            ->where(function ($q) {
-                $q->where(function ($sub) {
-                    $sub->whereNotNull('receipt_37a_number')
-                        ->where('receipt_37a_number', '!=', '');
-                })->orWhere('total_pay', '>', 0);
-            });
+            ->where('is_paid', true)
+            ->whereNotNull('receipt_37a_number')
+            ->where('receipt_37a_number', '!=', '');
 
         // 1. Helper function to normalize Eastern Arabic / Persian / Kurdish numerals to ASCII 0-9
         $normalizeNum = function ($val) {

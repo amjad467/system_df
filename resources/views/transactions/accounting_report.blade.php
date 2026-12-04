@@ -438,26 +438,32 @@
                             <td class="py-3 px-3 text-center font-mono text-[11px] text-slate-400">
                                 {{ $tx->display_date }}
                             </td>
-                            <td class="py-3 px-3 text-center font-mono text-slate-200">
+                            <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-400/70' : 'text-slate-200' }}">
                                 {{ number_format($tx->pay_amount_years ?? 0) }}
                             </td>
-                            <td class="py-3 px-3 text-center font-mono text-teal-400">
+                            <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-400/70' : 'text-teal-400' }}">
                                 {{ number_format($tx->pay_inspection ?? 0) }}
                             </td>
-                            <td class="py-3 px-3 text-center font-mono text-indigo-400">
+                            <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-400/70' : 'text-indigo-400' }}">
                                 {{ number_format($tx->pay_stamp ?? 0) }}
                             </td>
-                            <td class="py-3 px-3 text-center font-mono text-violet-400">
+                            <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-400/70' : 'text-violet-400' }}">
                                 {{ number_format($tx->pay_form ?? 0) }}
                             </td>
-                            <td class="py-3 px-3 text-center font-mono font-bold text-amber-400">
+                            <td class="py-3 px-3 text-center font-mono font-bold {{ $isCanc ? 'line-through text-rose-400/70' : 'text-amber-400' }}">
                                 {{ number_format($tx->total_pay ?? 0) }}
                             </td>
                             <td class="py-3 px-3 text-center">
                                 @if($isCanc)
-                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-bold">
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-bold inline-block"
+                                          title="{{ $tx->cancellation_reason ?? 'هەڵوەشاوەتەوە' }}">
                                         هەڵوەشاوەتەوە
                                     </span>
+                                    @if(!empty($tx->cancellation_reason))
+                                        <span class="block text-[10px] text-rose-300/80 mt-0.5 max-w-[140px] mx-auto truncate" title="{{ $tx->cancellation_reason }}">
+                                            {{ $tx->cancellation_reason }}
+                                        </span>
+                                    @endif
                                 @else
                                     <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
                                         پارەدراوە
