@@ -719,17 +719,17 @@
                             <table class="accounting-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 32px;">ز</th>
-                                        <th style="width: 220px;">ناوی لێوەوەرگیراو</th>
-                                        <th style="width: 75px;">ژ. پسولە</th>
-                                        <th style="width: 120px;">جۆری مامەڵە</th>
-                                        <th style="width: 55px;">بڕی ساڵ</th>
-                                        <th style="width: 90px;">بەروار</th>
-                                        <th style="width: 80px;">رەسم</th>
-                                        <th style="width: 80px;">اجور</th>
-                                        <th style="width: 65px;">پول</th>
-                                        <th style="width: 65px;">فۆرم</th>
-                                        <th style="width: 90px;">کۆی گشتی</th>
+                                        <th data-col="seq" style="width: 32px;">ز</th>
+                                        <th data-col="visitor_name" style="width: 220px;">ناوی لێوەوەرگیراو</th>
+                                        <th data-col="receipt_no" style="width: 75px;">ژ. پسولە</th>
+                                        <th data-col="tx_type" style="width: 120px;">جۆری مامەڵە</th>
+                                        <th data-col="num_years" style="width: 55px;">بڕی ساڵ</th>
+                                        <th data-col="tx_date" style="width: 90px;">بەروار</th>
+                                        <th data-col="rasm" style="width: 80px;">رەسم</th>
+                                        <th data-col="inspection" style="width: 80px;">اجور</th>
+                                        <th data-col="stamp" style="width: 65px;">پول</th>
+                                        <th data-col="form" style="width: 65px;">فۆرم</th>
+                                        <th data-col="total" style="width: 90px;">کۆی گشتی</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -739,26 +739,26 @@
                                             $cleanTypeName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $tx->transactionType->name_kurdish ?? '-'));
                                         @endphp
                                         <tr style="{{ $isCanc ? 'background-color: #fff1f2; color: #9f1239;' : '' }}">
-                                            <td class="font-num">{{ $globalIndex++ }}</td>
-                                            <td class="col-name" title="{{ $tx->visitor_name }}">
+                                            <td data-col="seq" class="font-num">{{ $globalIndex++ }}</td>
+                                            <td data-col="visitor_name" class="col-name" title="{{ $tx->visitor_name }}">
                                                 {{ $tx->visitor_name }}
                                             </td>
-                                            <td class="font-num" style="{{ $isCanc ? 'text-decoration: line-through; color: #be123c; font-weight: 800;' : '' }}">
+                                            <td data-col="receipt_no" class="font-num" style="{{ $isCanc ? 'text-decoration: line-through; color: #be123c; font-weight: 800;' : '' }}">
                                                 {{ $tx->receipt_37a_number ?? '-' }}
                                             </td>
-                                            <td class="col-type" title="{{ $cleanTypeName }}">
+                                            <td data-col="tx_type" class="col-type" title="{{ $cleanTypeName }}">
                                                 {{ $cleanTypeName }}
                                                 @if($isCanc)
                                                     <span style="font-weight: 900; color: #be123c; font-size: 10px;">(هەڵوەشاوەتەوە)</span>
                                                 @endif
                                             </td>
-                                            <td class="font-num">{{ $tx->num_years ?? 1 }}</td>
-                                            <td class="font-num">{{ $tx->display_date }}</td>
-                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_amount_years ?? 0) }}</td>
-                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_inspection ?? 0) }}</td>
-                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_stamp ?? 0) }}</td>
-                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_form ?? 0) }}</td>
-                                            <td class="font-num" style="font-weight: 800;">{{ $isCanc ? '0' : number_format($tx->total_pay ?? 0) }}</td>
+                                            <td data-col="num_years" class="font-num">{{ $tx->num_years ?? 1 }}</td>
+                                            <td data-col="tx_date" class="font-num">{{ $tx->display_date }}</td>
+                                            <td data-col="rasm" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_amount_years ?? 0) }}</td>
+                                            <td data-col="inspection" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_inspection ?? 0) }}</td>
+                                            <td data-col="stamp" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_stamp ?? 0) }}</td>
+                                            <td data-col="form" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_form ?? 0) }}</td>
+                                            <td data-col="total" class="font-num" style="font-weight: 800;">{{ $isCanc ? '0' : number_format($tx->total_pay ?? 0) }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -807,17 +807,17 @@
                         <table class="accounting-table" style="margin-bottom: 20px;">
                             <thead>
                                 <tr>
-                                    <th style="width: 32px;">ز</th>
-                                    <th style="width: 220px;">ناوی لێوەوەرگیراو</th>
-                                    <th style="width: 75px;">ژ. پسولە</th>
-                                    <th style="width: 120px;">جۆری مامەڵە</th>
-                                    <th style="width: 55px;">بڕی ساڵ</th>
-                                    <th style="width: 90px;">بەروار</th>
-                                    <th style="width: 80px;">رەسم</th>
-                                    <th style="width: 80px;">اجور</th>
-                                    <th style="width: 65px;">پول</th>
-                                    <th style="width: 65px;">فۆرم</th>
-                                    <th style="width: 90px;">کۆی گشتی</th>
+                                    <th data-col="seq" style="width: 32px;">ز</th>
+                                    <th data-col="visitor_name" style="width: 220px;">ناوی لێوەوەرگیراو</th>
+                                    <th data-col="receipt_no" style="width: 75px;">ژ. پسولە</th>
+                                    <th data-col="tx_type" style="width: 120px;">جۆری مامەڵە</th>
+                                    <th data-col="num_years" style="width: 55px;">بڕی ساڵ</th>
+                                    <th data-col="tx_date" style="width: 90px;">بەروار</th>
+                                    <th data-col="rasm" style="width: 80px;">رەسم</th>
+                                    <th data-col="inspection" style="width: 80px;">اجور</th>
+                                    <th data-col="stamp" style="width: 65px;">پول</th>
+                                    <th data-col="form" style="width: 65px;">فۆرم</th>
+                                    <th data-col="total" style="width: 90px;">کۆی گشتی</th>
                                 </tr>
                             </thead>
                         </table>
@@ -902,8 +902,23 @@
             </div>
 
             <!-- Fields Dynamic List -->
-            <div id="fieldsListContainer" class="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+            <div id="fieldsListContainer" class="space-y-1.5 overflow-y-auto max-h-44 pr-0.5">
                 <!-- Dynamically populated by JavaScript -->
+            </div>
+
+            <!-- Table Columns Visibility & Ordering -->
+            <div class="border-t border-slate-800 pt-2 flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-black text-amber-300 text-[11px] flex items-center gap-1">
+                        <span>⚙️</span> ستوونەکان (دەرکەوتن و ڕیزبەندی)
+                    </span>
+                    <button type="button" onclick="resetColumnConfig()" class="text-[10px] text-rose-400 hover:text-rose-300 font-bold cursor-pointer" title="گێڕانەوەی ستوونەکان">
+                        ↺ ڕێکخستنەوە
+                    </button>
+                </div>
+                <div id="columnsListContainer" class="flex-1 space-y-1 overflow-y-auto pr-0.5">
+                    <!-- Dynamically populated by JavaScript -->
+                </div>
             </div>
 
             <!-- Quick Tips Footer -->
@@ -923,12 +938,123 @@
     <script>
         const STORAGE_KEY = 'accounting_66_custom_positions';
         const STORAGE_GLOBAL_KEY = 'accounting_66_global_offsets';
+        const STORAGE_COLUMNS_KEY = 'accounting_66_columns_config';
 
+        const DEFAULT_COLUMNS = [
+            { key: 'seq', label: 'ز (زنجیرە)', visible: true },
+            { key: 'visitor_name', label: 'ناوی لێوەوەرگیراو', visible: true },
+            { key: 'receipt_no', label: 'ژ. پسولە', visible: true },
+            { key: 'tx_type', label: 'جۆری مامەڵە', visible: true },
+            { key: 'num_years', label: 'بڕی ساڵ', visible: true },
+            { key: 'tx_date', label: 'بەروار', visible: true },
+            { key: 'rasm', label: 'رەسم', visible: true },
+            { key: 'inspection', label: 'اجور (کەشف)', visible: true },
+            { key: 'stamp', label: 'پول', visible: true },
+            { key: 'form', label: 'فۆرم', visible: true },
+            { key: 'total', label: 'کۆی گشتی', visible: true },
+        ];
+
+        let columnsConfig = [];
         let showRulerGrid = false;
         let selectedFid = null;
         let nudgeStep = 1.0; // mm
 
         let customPositions = {};
+
+        function loadColumnConfig() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_COLUMNS_KEY) || 'null');
+                if (Array.isArray(saved) && saved.length > 0) {
+                    const savedMap = {};
+                    saved.forEach(item => { if (item && item.key) savedMap[item.key] = item; });
+                    columnsConfig = [];
+                    saved.forEach(item => {
+                        const def = DEFAULT_COLUMNS.find(d => d.key === item.key);
+                        if (def) columnsConfig.push({ key: def.key, label: def.label, visible: item.visible !== false });
+                    });
+                    DEFAULT_COLUMNS.forEach(def => {
+                        if (!savedMap[def.key]) columnsConfig.push({ ...def });
+                    });
+                    return;
+                }
+            } catch (e) {}
+            columnsConfig = DEFAULT_COLUMNS.map(c => ({ ...c }));
+        }
+
+        function saveColumnConfig() {
+            try {
+                localStorage.setItem(STORAGE_COLUMNS_KEY, JSON.stringify(columnsConfig));
+            } catch (e) {}
+        }
+
+        function applyColumnConfig() {
+            const visibilityMap = {};
+            columnsConfig.forEach(c => { visibilityMap[c.key] = c.visible; });
+
+            document.querySelectorAll('table.accounting-table tr').forEach(tr => {
+                const cellByCol = {};
+                Array.from(tr.children).forEach(cell => {
+                    const col = cell.getAttribute('data-col');
+                    if (col) cellByCol[col] = cell;
+                });
+                columnsConfig.forEach(c => {
+                    const cell = cellByCol[c.key];
+                    if (cell) {
+                        cell.style.display = c.visible ? '' : 'none';
+                        tr.appendChild(cell);
+                    }
+                });
+            });
+        }
+
+        function buildColumnsControlList() {
+            const container = document.getElementById('columnsListContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            columnsConfig.forEach((col, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/80 text-[11px]';
+                row.innerHTML = `
+                    <label class="flex items-center gap-1.5 cursor-pointer select-none flex-1 min-w-0">
+                        <input type="checkbox" ${col.visible ? 'checked' : ''} onchange="toggleColumnVisibility('${col.key}')" class="accent-amber-500 w-3.5 h-3.5 rounded shrink-0">
+                        <span class="truncate font-semibold ${col.visible ? 'text-slate-200' : 'text-slate-500 line-through'}">${col.label}</span>
+                    </label>
+                    <div class="flex items-center gap-0.5 shrink-0">
+                        <button type="button" onclick="moveColumn(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 cursor-pointer" title="بردنە پێش">▲</button>
+                        <button type="button" onclick="moveColumn(${idx}, 1)" ${idx === columnsConfig.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 cursor-pointer" title="بردنە دوا">▼</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function toggleColumnVisibility(key) {
+            const col = columnsConfig.find(c => c.key === key);
+            if (!col) return;
+            col.visible = !col.visible;
+            saveColumnConfig();
+            applyColumnConfig();
+            buildColumnsControlList();
+        }
+
+        function moveColumn(index, delta) {
+            const targetIndex = index + delta;
+            if (targetIndex < 0 || targetIndex >= columnsConfig.length) return;
+            const temp = columnsConfig[index];
+            columnsConfig[index] = columnsConfig[targetIndex];
+            columnsConfig[targetIndex] = temp;
+            saveColumnConfig();
+            applyColumnConfig();
+            buildColumnsControlList();
+        }
+
+        function resetColumnConfig() {
+            columnsConfig = DEFAULT_COLUMNS.map(c => ({ ...c }));
+            saveColumnConfig();
+            applyColumnConfig();
+            buildColumnsControlList();
+        }
 
         function loadInitialState() {
             try {
@@ -937,6 +1063,8 @@
                 console.error(e);
             }
 
+            loadColumnConfig();
+            applyColumnConfig();
             applyAllCustomPositions();
 
             if (localStorage.getItem('acct_left_collapsed') === 'true') {
@@ -947,6 +1075,7 @@
             }
 
             buildFieldsExplorerList();
+            buildColumnsControlList();
             initDragAndDrop();
         }
 
@@ -1176,7 +1305,8 @@
         function savePositions(showAlert = true) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(customPositions));
-                if (showAlert) alert('ڕێکخستنی شوێنی بەشەکان پاشەکەوتکرا! ✓');
+                saveColumnConfig();
+                if (showAlert) alert('ڕێکخستنی شوێنی بەشەکان و ستوونەکان پاشەکەوتکرا! ✓');
             } catch(e) {
                 if (showAlert) alert('خەتایەک لە پاشەکەوتکردن ڕوویدا');
             }
@@ -1186,6 +1316,7 @@
             if (!confirm('ئایا دڵنیایت لە گێڕانەوەی تەواوی ڕێکخستنەکان بۆ باری بنەڕەتی سەرەتایی؟')) return;
             try {
                 localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(STORAGE_COLUMNS_KEY);
                 location.reload();
             } catch(e) {}
         }
