@@ -955,7 +955,7 @@
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300">شوێنی دەرچوونی بەڵگەنامە</label>
                             <button type="button" 
-                                    @click="showPassportPlaceModal = true" 
+                                    @click="passportPlaceTarget = 'driver'; showPassportPlaceModal = true" 
                                     class="text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold flex items-center gap-1 transition cursor-pointer">
                                 <i class="fa-solid fa-plus-circle"></i>
                                 <span>زیادکردن</span>
@@ -1009,14 +1009,14 @@
                         </label>
 
                         <div x-show="hasGuarantor" x-cloak class="mt-3 pt-2.5 border-t border-indigo-500/30 space-y-2 text-xs">
-                            <!-- وڵاتی دانیشتووی هاووڵاتی -->
+                            <!-- وڵاتی کەفیل -->
                             <div>
-                                <label class="block text-[10px] font-black text-indigo-800 dark:text-indigo-300 mb-1">دانیشتووی (وڵاتی هاووڵاتی) *</label>
+                                <label class="block text-[10px] font-black text-indigo-800 dark:text-indigo-300 mb-1">وڵاتی کەفیل (دانیشتووی) *</label>
                                 <select name="citizen_country" x-model="citizenCountry" :required="typeId == 1 && hasGuarantor"
                                         class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+                                    <option value="عێراق">عێراق</option>
                                     <option value="ئێران">ئێران</option>
                                     <option value="تورکیا">تورکیا</option>
-                                    <option value="عێراق">عێراق</option>
                                     <option value="سوریا">سوریا</option>
                                     <option value="ئوردن">ئوردن</option>
                                     <option value="لوبنان">لوبنان</option>
@@ -1058,10 +1058,23 @@
                                            class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-900 dark:text-slate-100">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">دەرچووە لە</label>
-                                    <input type="text" name="guarantor_passport_issue_place" x-model="guarantorPassportIssuePlace"
-                                           placeholder="سلێمانی"
-                                           class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+                                    <div class="flex items-center justify-between mb-0.5">
+                                        <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300">دەرچووە لە</label>
+                                        <button type="button"
+                                                @click="passportPlaceTarget = 'guarantor'; showPassportPlaceModal = true"
+                                                class="text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold flex items-center gap-1 transition cursor-pointer">
+                                            <i class="fa-solid fa-plus-circle"></i>
+                                            <span>زیادکردن</span>
+                                        </button>
+                                    </div>
+                                    <select name="guarantor_passport_issue_place"
+                                            x-model="guarantorPassportIssuePlace"
+                                            class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-bold transition focus:outline-none">
+                                        <option value="">-- هەڵبژاردنی شوێن --</option>
+                                        <template x-for="p in passportPlaces" :key="p.id">
+                                            <option :value="p.name" :selected="guarantorPassportIssuePlace == p.name" x-text="p.name"></option>
+                                        </template>
+                                    </select>
                                 </div>
                             </div>
 
@@ -1575,6 +1588,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         passportIssuePlace: initialTx ? (initialTx.passport_issue_place || '') : 'سلێمانی',
         passportPlaces: passportPlacesList || [],
         showPassportPlaceModal: false,
+        passportPlaceTarget: 'driver',
         newPassportPlaceName: '',
         secondDriverName: initialTx ? (initialTx.second_driver_name || '') : '',
         secondDriverNameEng: initialTx ? (initialTx.second_driver_name_eng || '') : '',
@@ -1630,7 +1644,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         // Guarantor State (بەڵێننامەی کەفیل)
         residencyType: initialTx ? (initialTx.has_guarantor ? 'outside' : 'kurdistan') : '',
         hasGuarantor: initialTx ? !!initialTx.has_guarantor : false,
-        citizenCountry: 'ئێران',
+        citizenCountry: 'عێراق',
         guarantorName: '',
         guarantorPassportNumber: '',
         guarantorPassportIssueDate: '',
@@ -2677,7 +2691,11 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             .then(data => {
                 if (data.success && data.item) {
                     this.passportPlaces.push(data.item);
-                    this.passportIssuePlace = data.item.name;
+                    if (this.passportPlaceTarget === 'guarantor') {
+                        this.guarantorPassportIssuePlace = data.item.name;
+                    } else {
+                        this.passportIssuePlace = data.item.name;
+                    }
                     this.newPassportPlaceName = '';
                     this.showPassportPlaceModal = false;
                 } else {
