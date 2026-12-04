@@ -3,7 +3,7 @@
 @section('title', 'ڕێکخستنەکانی سیستەم - بەڕێوەبەر و نرخەکان')
 
 @section('content')
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="w-full max-w-[1600px] mx-auto space-y-6">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800 shadow-xl">
         <div>
@@ -105,7 +105,7 @@
         <!-- ==========================================
              SECTION 2: TRANSACTION FEES (ڕسوومات و نرخەکان)
              ========================================== -->
-        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl shadow-xl overflow-hidden p-6 space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl shadow-xl overflow-hidden p-4 sm:p-5 space-y-5">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
                 <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-money-bill-wave text-amber-400"></i>
@@ -116,73 +116,73 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-right text-sm text-slate-200">
-                    <thead class="bg-slate-900/90 text-slate-400 text-xs uppercase border-b border-slate-700">
+                    <thead class="bg-slate-900/90 text-slate-400 text-[11px] uppercase border-b border-slate-700">
                         <tr>
-                            <th class="p-3">جۆری مامەڵە</th>
-                            <th class="p-3">١ ساڵ (د.ع)</th>
-                            <th class="p-3">٢ ساڵ (د.ع)</th>
-                            <th class="p-3">٣ ساڵ (د.ع)</th>
-                            <th class="p-3">پول (د.ع)</th>
-                            <th class="p-3">فۆڕم (د.ع)</th>
-                            <th class="p-3 text-emerald-400">ڕەسمی پوول (د.ع)</th>
-                            <th class="p-3 text-emerald-400">ڕەسمی تەسدیق (د.ع)</th>
-                            <th class="p-3">سزا (د.ع)</th>
-                            <th class="p-3">کەشف (د.ع)</th>
-                            <th class="p-3">کەشفى پاس</th>
+                            <th class="px-2.5 py-2.5 text-right whitespace-nowrap">جۆری مامەڵە</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">١ ساڵ (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">٢ ساڵ (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">٣ ساڵ (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">پول (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">فۆڕم (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap text-emerald-400">ڕەسمی پوول</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap text-emerald-400">ڕەسمی تەسدیق</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">سزا (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">کەشف (د.ع)</th>
+                            <th class="px-1.5 py-2.5 text-center whitespace-nowrap">کەشفى پاس</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-700/50">
                         @foreach($transactionTypes as $tt)
                             <tr class="hover:bg-slate-700/30 transition">
-                                <td class="p-3 font-bold text-sky-400">
+                                <td class="px-2.5 py-2 font-bold text-sky-400 whitespace-nowrap">
                                     {{ $tt->name_kurdish }}
-                                    <span class="block text-[11px] text-slate-500 font-mono">{{ $tt->name_english }}</span>
+                                    <span class="block text-[10px] text-slate-500 font-mono">{{ $tt->name_english }}</span>
                                 </td>
-                                <td class="p-2">
-                                    <input type="number" name="prices[{{ $tt->id }}][pay_1_year]" value="{{ (int)$tt->pay_1_year }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][pay_1_year]" value="{{ (int)$tt->pay_1_year }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-slate-100">
                                 </td>
-                                <td class="p-2">
-                                    <input type="number" name="prices[{{ $tt->id }}][pay_2_year]" value="{{ (int)$tt->pay_2_year }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][pay_2_year]" value="{{ (int)$tt->pay_2_year }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-slate-100">
                                 </td>
-                                <td class="p-2">
-                                    <input type="number" name="prices[{{ $tt->id }}][pay_3_year]" value="{{ (int)$tt->pay_3_year }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][pay_3_year]" value="{{ (int)$tt->pay_3_year }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-slate-100">
                                 </td>
                                 @php $isPledgeRow = ($tt->id == 6 || str_contains($tt->name_kurdish, 'بەڵێننامە')); @endphp
-                                <td class="p-2 text-center">
+                                <td class="px-1.5 py-2 text-center">
                                     @if($isPledgeRow)
                                         <input type="hidden" name="prices[{{ $tt->id }}][stamp_pay]" value="0">
                                         <span class="text-slate-600 font-mono text-xs">—</span>
                                     @else
-                                        <input type="number" name="prices[{{ $tt->id }}][stamp_pay]" value="{{ (int)$tt->stamp_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
+                                        <input type="number" name="prices[{{ $tt->id }}][stamp_pay]" value="{{ (int)$tt->stamp_pay }}" class="w-[72px] bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-center text-slate-100">
                                     @endif
                                 </td>
-                                <td class="p-2 text-center">
-                                    <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-100">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][form_pay]" value="{{ (int)$tt->form_pay }}" class="w-[72px] bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-center text-slate-100">
                                 </td>
-                                <td class="p-2 text-center">
+                                <td class="px-1.5 py-2 text-center">
                                     @if($isPledgeRow)
-                                        <input type="number" name="prices[{{ $tt->id }}][pledge_stamp_pay]" value="{{ (int)($tt->pledge_stamp_pay ?? $tt->stamp_pay ?? 4000) }}" class="w-20 bg-slate-900 border border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-mono text-emerald-300 font-bold">
+                                        <input type="number" name="prices[{{ $tt->id }}][pledge_stamp_pay]" value="{{ (int)($tt->pledge_stamp_pay ?? $tt->stamp_pay ?? 4000) }}" class="w-[72px] bg-slate-900 border border-emerald-500/60 rounded-lg px-1.5 py-1 text-xs font-mono text-center text-emerald-300 font-bold">
                                     @else
                                         <input type="hidden" name="prices[{{ $tt->id }}][pledge_stamp_pay]" value="0">
                                         <span class="text-slate-600 font-mono text-xs">—</span>
                                     @endif
                                 </td>
-                                <td class="p-2 text-center">
+                                <td class="px-1.5 py-2 text-center">
                                     @if($isPledgeRow)
-                                        <input type="number" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="{{ (int)($tt->pledge_tasdiq_pay ?? 3000) }}" class="w-20 bg-slate-900 border border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-mono text-emerald-300 font-bold">
+                                        <input type="number" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="{{ (int)($tt->pledge_tasdiq_pay ?? 3000) }}" class="w-[72px] bg-slate-900 border border-emerald-500/60 rounded-lg px-1.5 py-1 text-xs font-mono text-center text-emerald-300 font-bold">
                                     @else
                                         <input type="hidden" name="prices[{{ $tt->id }}][pledge_tasdiq_pay]" value="0">
                                         <span class="text-slate-600 font-mono text-xs">—</span>
                                     @endif
                                 </td>
-                                <td class="p-2">
-                                    <input type="number" name="prices[{{ $tt->id }}][fine_pay]" value="{{ (int)$tt->fine_pay }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-amber-400">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][fine_pay]" value="{{ (int)$tt->fine_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-amber-400">
                                 </td>
-                                <td class="p-2">
-                                    <input type="number" name="prices[{{ $tt->id }}][inspection_pay]" value="{{ (int)$tt->inspection_pay }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-indigo-300">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][inspection_pay]" value="{{ (int)$tt->inspection_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-indigo-300">
                                 </td>
-                                <td class="p-2">
-                                    <input type="number" name="prices[{{ $tt->id }}][bus_inspection_pay]" value="{{ (int)$tt->bus_inspection_pay }}" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-indigo-300">
+                                <td class="px-1.5 py-2 text-center">
+                                    <input type="number" name="prices[{{ $tt->id }}][bus_inspection_pay]" value="{{ (int)$tt->bus_inspection_pay }}" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-center text-indigo-300">
                                 </td>
                             </tr>
                         @endforeach
