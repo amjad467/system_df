@@ -1124,8 +1124,8 @@
                                         </td>
                                     @endif
                                     <td class="p-3 text-center whitespace-nowrap">
-                                        @if($tx->is_cancelled || !empty($tx->cancelled_at))
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30">پووچەڵکراوە</span>
+                                        @if($tx->isAdminCancelled())
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30">هەڵوەشاوە</span>
                                         @elseif($tx->is_submitted)
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/10 text-teal-400 border border-teal-500/30">ئەرشیفکراوە</span>
                                         @elseif($tx->is_booklet_completed)
