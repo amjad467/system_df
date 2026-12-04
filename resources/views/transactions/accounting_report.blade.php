@@ -410,7 +410,7 @@
                     @endphp
                     @forelse($displayTransactions as $index => $tx)
                         @php
-                            $isCanc = $tx->is_cancelled || !empty($tx->cancelled_at);
+                            $isCanc = $tx->isAdminCancelled();
                         @endphp
                         <tr class="hover:bg-slate-700/30 transition {{ $isCanc ? 'bg-rose-950/20 text-slate-400' : 'text-slate-200' }}">
                             <td class="py-3 px-3 text-center font-mono font-bold text-slate-400">

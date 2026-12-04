@@ -137,7 +137,7 @@ class DashboardController extends Controller
             $stats = DB::table('transactions')
                 ->whereNull('deleted_at')
                 ->selectRaw("
-                    COUNT(id) as total_transactions,
+                    COUNT(CASE WHEN (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as total_transactions,
                     COUNT(CASE WHEN DATE(created_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_data_entry,
                     COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND DATE(inspected_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_inspected,
                     COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND DATE(audited_at) = '{$todayStr}' AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_audited,
@@ -149,11 +149,11 @@ class DashboardController extends Controller
                     COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_payment,
                     COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_booklet,
                     COUNT(CASE WHEN (DATE(created_at) = '{$todayStr}' OR DATE(transaction_date) = '{$todayStr}') AND (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as today_pending_submit,
-                    COUNT(CASE WHEN (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_inspection,
-                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_audit,
-                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_payment,
-                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_booklet,
-                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL THEN 1 END) as pending_submit,
+                    COUNT(CASE WHEN (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as pending_inspection,
+                    COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as pending_audit,
+                    COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as pending_payment,
+                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as pending_booklet,
+                    COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as pending_submit,
                     COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND cancelled_at IS NULL THEN 1 END) as completed_booklets,
                     COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND end_date IS NOT NULL AND end_date < '{$todayStr}' AND cancelled_at IS NULL AND (is_cancelled IS NULL OR is_cancelled = false) AND transaction_type_id IN (1, 2, 3, 4, 7) AND NOT EXISTS (
                         SELECT 1 FROM transactions as t_newer 
@@ -161,7 +161,7 @@ class DashboardController extends Controller
                           AND t_newer.id > transactions.id 
                           AND t_newer.deleted_at IS NULL
                     ) THEN 1 END) as expired_booklets,
-                    COUNT(CASE WHEN (is_returned = true OR is_returned = 1) THEN 1 END) as returned_count,
+                    COUNT(CASE WHEN (is_returned = true OR is_returned = 1) AND (transaction_type_id != 6 OR parent_transaction_id IS NULL) THEN 1 END) as returned_count,
                     COUNT(CASE WHEN (no_nusraw_mrur IS NULL OR no_nusraw_mrur = '0' OR no_nusraw_mrur = '') THEN 1 END) as unreturned_mrur,
                     COUNT(CASE WHEN (is_booklet_completed = true OR is_booklet_completed = 1) AND end_date >= '{$todayStr}' AND cancelled_at IS NULL AND (is_cancelled IS NULL OR is_cancelled = false) AND transaction_type_id IN (1, 2, 3, 4, 7) AND NOT EXISTS (
                         SELECT 1 FROM transactions as t_newer 
@@ -224,7 +224,7 @@ class DashboardController extends Controller
         $cancelledBookletsCount = $pipelineData['cancelledBooklets'];
 
         $returnedTransactions = $returnedCount > 0
-            ? Transaction::where('is_returned', true)->latest()->take(10)->get()
+            ? Transaction::withoutCompanionPledges()->where('is_returned', true)->latest()->take(10)->get()
             : collect();
 
         // 3. Financial Metrics (STRICTLY FOR CASHIER & ADMIN ONLY! Single cached query)
@@ -339,7 +339,7 @@ class DashboardController extends Controller
         $archiverFrom = $request->get('from_date');
         $archiverTo   = $request->get('to_date');
 
-        $archiverQuery = Transaction::query()->where('is_submitted', true)->whereNull('cancelled_at');
+        $archiverQuery = Transaction::query()->withoutCompanionPledges()->where('is_submitted', true)->whereNull('cancelled_at');
 
         if ($archiverFrom && $archiverTo) {
             $archiverQuery->whereBetween('submitted_at', [
@@ -363,7 +363,7 @@ class DashboardController extends Controller
         $archiverTotalCount = (clone $archiverQuery)->count();
 
         // 6. General metrics for Admin overview
-        $typeDistribution = TransactionType::withCount('transactions')
+        $typeDistribution = TransactionType::withCount(['transactions' => fn($q) => $q->withoutCompanionPledges()])
             ->orderBy('transactions_count', 'desc')
             ->take(5)
             ->get();

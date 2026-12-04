@@ -75,7 +75,7 @@ class AccountingReportController extends Controller
             ]);
 
             foreach ($transactions as $index => $tx) {
-                $isCanc = $tx->is_cancelled || !empty($tx->cancelled_at);
+                $isCanc = $tx->isAdminCancelled();
                 fputcsv($handle, [
                     $index + 1,
                     $tx->visitor_name,
@@ -122,7 +122,7 @@ class AccountingReportController extends Controller
                 'id', 'visitor_name', 'plate_number', 'receipt_37a_number', 'transaction_type_id',
                 'num_years', 'transaction_date', 'paid_at', 'created_at',
                 'pay_amount_years', 'pay_inspection', 'pay_stamp', 'pay_form', 'total_pay',
-                'is_paid', 'is_cancelled', 'cancelled_at', 'cancellation_reason'
+                'is_paid', 'is_cancelled', 'cancelled_at', 'cancellation_reason', 'cancellation_code', 'cancelled_by'
             ])
             ->with([
                 'transactionType:id,name_kurdish',
@@ -233,15 +233,22 @@ class AccountingReportController extends Controller
         $status = $request->get('status', 'all');
         if ($status === 'paid') {
             $query->where(function($q) {
-                $q->whereNull('cancelled_at')
-                  ->where(function($sub) {
-                      $sub->where('is_cancelled', false)->orWhereNull('is_cancelled');
-                  });
+                $q->where(function ($sub) {
+                    $sub->whereNull('cancelled_at')
+                        ->where(function($s2) {
+                            $s2->where('is_cancelled', false)->orWhereNull('is_cancelled');
+                        });
+                })->orWhere('cancellation_code', 'ACC-PUCHAL')
+                  ->orWhere('cancelled_by', 'سیستەمی ئەکسس');
             });
         } elseif ($status === 'cancelled') {
             $query->where(function($q) {
                 $q->whereNotNull('cancelled_at')
                   ->orWhere('is_cancelled', true);
+            })->where(function ($q) {
+                $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL');
+            })->where(function ($q) {
+                $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس');
             });
         }
 
@@ -422,8 +429,8 @@ class AccountingReportController extends Controller
                 $main->pay_stamp += (float)($tx->pay_stamp ?? 0);
                 $main->pay_form += (float)($tx->pay_form ?? 0);
                 $main->total_pay += (float)($tx->total_pay ?? 0);
-                // Only keep cancelled if ALL rows on this receipt are cancelled
-                if (!($tx->is_cancelled || !empty($tx->cancelled_at))) {
+                // Only keep cancelled if ALL rows on this receipt are admin-cancelled
+                if (!$tx->isAdminCancelled()) {
                     $main->is_cancelled = false;
                     $main->cancelled_at = null;
                 }
@@ -461,7 +468,7 @@ class AccountingReportController extends Controller
         $grandTotal = 0;
 
         foreach ($transactions as $tx) {
-            $isCancelled = $tx->is_cancelled || !empty($tx->cancelled_at);
+            $isCancelled = $tx->isAdminCancelled();
             if ($isCancelled) {
                 $cancelledCount++;
             } else {

@@ -740,7 +740,7 @@
                                 <tbody>
                                     @foreach($chunk as $tx)
                                         @php
-                                            $isCanc = $tx->is_cancelled || !empty($tx->cancelled_at);
+                                            $isCanc = $tx->isAdminCancelled();
                                             $cleanTypeName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $tx->transactionType->name_kurdish ?? '-'));
                                         @endphp
                                         <tr style="{{ $isCanc ? 'background-color: #fff1f2; color: #9f1239;' : '' }}">

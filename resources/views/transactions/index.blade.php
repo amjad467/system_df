@@ -597,7 +597,7 @@
                         'boxfile' => $tx->NO_boxfile,
                         'boxfile_puchal' => $tx->NO_boxfile_puchal,
                         'stage_name' => $tx->getCurrentStageName(),
-                        'is_cancelled' => (bool)$tx->is_cancelled,
+                        'is_cancelled' => $tx->isAdminCancelled(),
                         'is_inspected' => (bool)$tx->is_inspected,
                         'is_audited' => (bool)$tx->is_audited,
                         'is_paid' => (bool)$tx->is_paid,
@@ -635,7 +635,7 @@
                                 </span>
                             </div>
                             <div>
-                                @if($tx->is_cancelled)
+                                @if($tx->isAdminCancelled())
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/40">هەڵوەشاوە</span>
                                 @elseif($tx->is_booklet_completed)
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">تەواوکراوە</span>
@@ -766,7 +766,7 @@
                                 'boxfile' => $tx->NO_boxfile,
                                 'boxfile_puchal' => $tx->NO_boxfile_puchal,
                                 'stage_name' => $tx->getCurrentStageName(),
-                                'is_cancelled' => (bool)$tx->is_cancelled,
+                                'is_cancelled' => $tx->isAdminCancelled(),
                                 'is_inspected' => (bool)$tx->is_inspected,
                                 'is_audited' => (bool)$tx->is_audited,
                                 'is_paid' => (bool)$tx->is_paid,
@@ -881,7 +881,7 @@
 
                             <!-- قۆناغی ئێستا (Stage Badge) -->
                             <td class="py-2.5 px-3.5 text-center whitespace-nowrap">
-                                @if($tx->is_cancelled)
+                                @if($tx->isAdminCancelled())
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center gap-1">
                                         <i class="fa-solid fa-ban text-[8px]"></i> هەڵوەشاوە
                                     </span>

@@ -286,7 +286,13 @@ class TransactionController extends Controller
                     })->whereNull('cancelled_at');
                     break;
                 case 'cancelled':
-                    $query->whereNotNull('cancelled_at');
+                    $query->whereNotNull('cancelled_at')
+                          ->where(function ($q) {
+                              $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL');
+                          })
+                          ->where(function ($q) {
+                              $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس');
+                          });
                     break;
             }
         }
@@ -303,7 +309,7 @@ class TransactionController extends Controller
             COUNT(CASE WHEN is_audited = true AND (is_paid = false OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as total_payment,
             COUNT(CASE WHEN is_paid = true AND (is_booklet_completed = false OR is_booklet_completed IS NULL) AND cancelled_at IS NULL THEN 1 END) as total_booklet,
             COUNT(CASE WHEN (is_submitted = true OR is_booklet_completed = true) AND cancelled_at IS NULL THEN 1 END) as total_completed,
-            COUNT(CASE WHEN cancelled_at IS NOT NULL THEN 1 END) as total_cancelled
+            COUNT(CASE WHEN cancelled_at IS NOT NULL AND (cancellation_code IS NULL OR cancellation_code != 'ACC-PUCHAL') AND (cancelled_by IS NULL OR cancelled_by != 'سیستەمی ئەکسس') THEN 1 END) as total_cancelled
         ")->first();
 
         $stageCounts = [

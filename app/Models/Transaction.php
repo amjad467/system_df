@@ -525,12 +525,23 @@ class Transaction extends Model
         return null;
     }
 
+    public function isAdminCancelled(): bool
+    {
+        if (!$this->is_cancelled && empty($this->cancelled_at)) {
+            return false;
+        }
+        if ($this->cancellation_code === 'ACC-PUCHAL' || $this->cancelled_by === 'سیستەمی ئەکسس') {
+            return false;
+        }
+        return true;
+    }
+
     /**
      * Get human readable Kurdish description of current stage and status.
      */
     public function getCurrentStageName(): string
     {
-        if ($this->is_cancelled) {
+        if ($this->isAdminCancelled()) {
             return 'هەڵوەشاوە';
         }
         if ($this->is_submitted) {
@@ -560,7 +571,7 @@ class Transaction extends Model
      */
     public function getCurrentLocationDescription(): array
     {
-        if ($this->is_cancelled) {
+        if ($this->isAdminCancelled()) {
             return [
                 'title' => 'هەڵوەشاوە',
                 'description' => 'ئەم مامەڵەیە بە تەواوی ڕاگیراوە و هەڵوەشاوەتەوە' . ($this->cancellation_reason ? " (هۆکار: {$this->cancellation_reason})" : ''),
