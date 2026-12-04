@@ -2177,7 +2177,11 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                         this.validationError = '';
                     }
 
-                    if (data && data.found && data.record) {
+                    if (this.hasIncompletePrevious || hasHardBlock) {
+                        this.chassisFound = false;
+                        this.chassisPreviousInfo = null;
+                        this.legacySearchMsg = '';
+                    } else if (data && data.found && data.record) {
                         this.chassisFound = true;
                         this.chassisPreviousInfo = data.record;
                         this.legacySearchMsg = 'زانیاری پێشوو دۆزرایەوە بەپێی: ' + (data.search_field || field);
