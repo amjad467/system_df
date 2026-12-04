@@ -397,6 +397,40 @@ class AccountingReportController extends Controller
             });
         }
 
+        // Group/Merge rows that share the exact same 37-A receipt number (e.g. primary pledge + guarantor pledge on one receipt)
+        $grouped = collect();
+        $byReceipt = [];
+        foreach ($rawCollection as $tx) {
+            $rcptKey = trim((string)($tx->receipt_37a_number ?? ''));
+            if ($rcptKey === '') {
+                $grouped->push($tx);
+                continue;
+            }
+            if (!isset($byReceipt[$rcptKey])) {
+                // Clone numeric totals cleanly so we don't mutate cached attributes unexpectedly
+                $tx->pay_amount_years = (float)($tx->pay_amount_years ?? 0);
+                $tx->pay_inspection = (float)($tx->pay_inspection ?? 0);
+                $tx->pay_stamp = (float)($tx->pay_stamp ?? 0);
+                $tx->pay_form = (float)($tx->pay_form ?? 0);
+                $tx->total_pay = (float)($tx->total_pay ?? 0);
+                $byReceipt[$rcptKey] = $tx;
+                $grouped->push($tx);
+            } else {
+                $main = $byReceipt[$rcptKey];
+                $main->pay_amount_years += (float)($tx->pay_amount_years ?? 0);
+                $main->pay_inspection += (float)($tx->pay_inspection ?? 0);
+                $main->pay_stamp += (float)($tx->pay_stamp ?? 0);
+                $main->pay_form += (float)($tx->pay_form ?? 0);
+                $main->total_pay += (float)($tx->total_pay ?? 0);
+                // Only keep cancelled if ALL rows on this receipt are cancelled
+                if (!($tx->is_cancelled || !empty($tx->cancelled_at))) {
+                    $main->is_cancelled = false;
+                    $main->cancelled_at = null;
+                }
+            }
+        }
+        $rawCollection = $grouped;
+
         // Sort items sequentially
         if ($numberType === 'receipt' || ($numFrom !== null && $numberType !== 'sequence')) {
             $rawCollection = $rawCollection->sortBy([

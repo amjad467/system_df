@@ -735,20 +735,30 @@
                                 <tbody>
                                     @foreach($chunk as $tx)
                                         @php
+                                            $isCanc = $tx->is_cancelled || !empty($tx->cancelled_at);
                                             $cleanTypeName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $tx->transactionType->name_kurdish ?? '-'));
                                         @endphp
-                                        <tr>
+                                        <tr style="{{ $isCanc ? 'background-color: #fff1f2; color: #9f1239;' : '' }}">
                                             <td class="font-num">{{ $globalIndex++ }}</td>
-                                            <td class="col-name" title="{{ $tx->visitor_name }}">{{ $tx->visitor_name }}</td>
-                                            <td class="font-num">{{ $tx->receipt_37a_number ?? '-' }}</td>
-                                            <td class="col-type" title="{{ $cleanTypeName }}">{{ $cleanTypeName }}</td>
+                                            <td class="col-name" title="{{ $tx->visitor_name }}">
+                                                {{ $tx->visitor_name }}
+                                            </td>
+                                            <td class="font-num" style="{{ $isCanc ? 'text-decoration: line-through; color: #be123c; font-weight: 800;' : '' }}">
+                                                {{ $tx->receipt_37a_number ?? '-' }}
+                                            </td>
+                                            <td class="col-type" title="{{ $cleanTypeName }}">
+                                                {{ $cleanTypeName }}
+                                                @if($isCanc)
+                                                    <span style="font-weight: 900; color: #be123c; font-size: 10px;">(هەڵوەشاوەتەوە)</span>
+                                                @endif
+                                            </td>
                                             <td class="font-num">{{ $tx->num_years ?? 1 }}</td>
                                             <td class="font-num">{{ $tx->display_date }}</td>
-                                            <td class="font-num">{{ number_format($tx->pay_amount_years ?? 0) }}</td>
-                                            <td class="font-num">{{ number_format($tx->pay_inspection ?? 0) }}</td>
-                                            <td class="font-num">{{ number_format($tx->pay_stamp ?? 0) }}</td>
-                                            <td class="font-num">{{ number_format($tx->pay_form ?? 0) }}</td>
-                                            <td class="font-num" style="font-weight: 800;">{{ number_format($tx->total_pay ?? 0) }}</td>
+                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_amount_years ?? 0) }}</td>
+                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_inspection ?? 0) }}</td>
+                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_stamp ?? 0) }}</td>
+                                            <td class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_form ?? 0) }}</td>
+                                            <td class="font-num" style="font-weight: 800;">{{ $isCanc ? '0' : number_format($tx->total_pay ?? 0) }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -815,10 +825,20 @@
 
                     <!-- Summary block -->
                     <div class="summary-container calibrated-field" data-fid="acct-summary-box" data-name-ku="بلۆکی خولاسەی دارایی">
-                        <div class="summary-header-row">
-                            <span style="font-size: 14px; font-weight: 900;">کۆی پسولەکان:</span>
-                            <span style="font-family: monospace; font-size: 16px; font-weight: 900; border: 1px solid #000; padding: 2px 14px; background: #fafafa; border-radius: 4px;">{{ $totalReceiptsCount }}</span>
-                            <span style="font-size: 12px; font-weight: bold; color: #475569;">پسوولە</span>
+                        <div class="summary-header-row" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 14px; font-weight: 900;">کۆی پسولەکان:</span>
+                                <span style="font-family: monospace; font-size: 16px; font-weight: 900; border: 1px solid #000; padding: 2px 12px; background: #fafafa; border-radius: 4px;">{{ $totalReceiptsCount }}</span>
+                                <span style="font-size: 12px; font-weight: bold; color: #475569;">پسوولە</span>
+                            </div>
+                            <span style="font-size: 12.5px; font-weight: 800; color: #065f46; background: #ecfdf5; border: 1px solid #6ee7b7; padding: 2px 10px; border-radius: 4px;">
+                                پارەی وەرگیراو: <strong style="font-family: monospace; font-size: 14px;">{{ $paidCount }}</strong> پسوولە
+                            </span>
+                            @if($cancelledCount > 0)
+                                <span style="font-size: 12.5px; font-weight: 800; color: #9f1239; background: #fff1f2; border: 1px solid #fda4af; padding: 2px 10px; border-radius: 4px;">
+                                    هەڵوەشاوەتەوە: <strong style="font-family: monospace; font-size: 14px;">{{ $cancelledCount }}</strong> پسوولە
+                                </span>
+                            @endif
                         </div>
 
                         <div class="summary-grid">
