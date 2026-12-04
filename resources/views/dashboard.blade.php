@@ -1047,8 +1047,8 @@
     <!-- ========================================================================= -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
-        <!-- Left: Recent Transactions Table (8 Cols) -->
-        <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+        <!-- Top Full-Width: Recent Transactions Table (12 Cols) -->
+        <div class="lg:col-span-12 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
             <div>
                 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                     <div class="flex items-center gap-2">
@@ -1196,8 +1196,8 @@
             </div>
         </div>
 
-        <!-- Right: Insights & Audit Log (4 Cols) -->
-        <div class="lg:col-span-4 space-y-5">
+        <!-- Bottom Row: Insights & Audit Log (Full Width Split) -->
+        <div class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-5">
             
             <!-- Widget 1: Transaction Types Distribution -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3.5">
