@@ -431,17 +431,16 @@ class AccountingReportController extends Controller
         }
         $rawCollection = $grouped;
 
-        // Sort items sequentially
-        if ($numberType === 'receipt' || ($numFrom !== null && $numberType !== 'sequence')) {
+        // Sort items sequentially by payment receipt number (smallest to largest) unless sequence ID sort is requested
+        if ($numberType === 'sequence') {
             $rawCollection = $rawCollection->sortBy([
-                ['receipt_num_numeric', 'asc'],
                 ['id', 'asc'],
             ]);
         } else {
-            $rawCollection = $rawCollection->sortBy([
-                ['display_date', 'asc'],
-                ['id', 'asc'],
-            ]);
+            $rawCollection = $rawCollection->sort(function ($a, $b) {
+                $cmp = ($a->receipt_num_numeric ?? PHP_INT_MAX) <=> ($b->receipt_num_numeric ?? PHP_INT_MAX);
+                return $cmp !== 0 ? $cmp : ($a->id <=> $b->id);
+            });
         }
 
         $transactions = $rawCollection->values();
