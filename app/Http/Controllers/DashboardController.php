@@ -230,9 +230,19 @@ class DashboardController extends Controller
         $unexpiredBookletsCount = $pipelineData['unexpiredBooklets'];
         $cancelledBookletsCount = $pipelineData['cancelledBooklets'];
 
+        $isTodayOnlyDashboardRole = $user && !$user->isAdmin() && in_array($activeRole, ['inspector', 'auditor', 'cashier', 'booklet']);
+
         $returnedTransactions = $returnedCount > 0
-            ? Transaction::withoutCompanionPledges()->where('is_returned', true)->latest()->take(10)->get()
+            ? Transaction::withoutCompanionPledges()
+                ->where('is_returned', true)
+                ->when($isTodayOnlyDashboardRole, fn($q) => $q->where(fn($d) => $d->whereDate('created_at', today())->orWhereDate('transaction_date', today())))
+                ->latest()
+                ->take(10)
+                ->get()
             : collect();
+        if ($isTodayOnlyDashboardRole) {
+            $returnedCount = $returnedTransactions->count();
+        }
 
         // 3. Financial Metrics (STRICTLY FOR CASHIER & ADMIN ONLY! Single cached query)
         $canSeeMoney = $user && ($user->isAdmin() || $user->role === 'cashier');
@@ -378,6 +388,17 @@ class DashboardController extends Controller
 
         $recentTransactions = Transaction::with(['transactionType', 'trafficDirectorate', 'carMake'])
             ->withoutCompanionPledges()
+            ->when(!$user->isAdmin() && in_array($activeRole, ['inspector', 'auditor', 'cashier', 'booklet']), function ($q) use ($activeRole) {
+                $q->where(function ($d) {
+                    $d->whereDate('created_at', today())
+                      ->orWhereDate('transaction_date', today());
+                });
+                if ($activeRole === 'cashier') {
+                    $q->where(function ($p) {
+                        $p->where('is_audited', true)->orWhere('is_paid', true);
+                    });
+                }
+            })
             ->latest()
             ->take(8)
             ->get();

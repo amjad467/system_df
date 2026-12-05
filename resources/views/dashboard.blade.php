@@ -841,8 +841,9 @@
     @endif
 
     <!-- ========================================================================= -->
-    <!-- 6. VISUAL WORKFLOW PIPELINE -->
+    <!-- 6. VISUAL WORKFLOW PIPELINE (ADMIN & ARCHIVER ONLY) -->
     <!-- ========================================================================= -->
+    @if($showAllTimeCards)
     <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2">
@@ -1060,6 +1061,7 @@
 
         </div>
     </div>
+    @endif
 
     <!-- ========================================================================= -->
     <!-- 7. MAIN CONTENT SPLIT: RECENT TRANSACTIONS & AUDIT LOGS -->
