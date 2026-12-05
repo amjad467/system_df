@@ -186,6 +186,21 @@
     box-shadow: 0 8px 22px -3px rgba(56, 189, 248, 0.35), 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
     z-index: 20;
 }
+    #mainTransactionForm label {
+        font-weight: 800;
+        letter-spacing: 0.01em;
+    }
+    #mainTransactionForm input:not([type="checkbox"]):not([type="radio"]),
+    #mainTransactionForm select {
+        font-weight: 700;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #mainTransactionForm input:not([type="checkbox"]):not([type="radio"]):focus,
+    #mainTransactionForm select:focus {
+        outline: none;
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+    }
 </style>
 
 <div x-data="unifiedTransactionForm(
@@ -198,7 +213,7 @@
         {{ \Illuminate\Support\Js::from($passportPlacesList) }}
      )" 
      @keydown.window.alt.s.prevent="submitForm()"
-     class="w-full space-y-4 pb-12 text-slate-800 dark:text-slate-100">
+     class="w-full space-y-2.5 pb-4 text-slate-800 dark:text-slate-100">
 
     <!-- Validation Error Alert Banner -->
     <div x-show="validationError" 
@@ -215,18 +230,17 @@
     </div>
 
     <!-- Top Compact Header & Type Switcher -->
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-2.5">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-md text-white text-base shrink-0">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-sm space-y-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-2">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-md text-white text-sm shrink-0">
                     <i class="fa-solid fa-file-signature"></i>
                 </div>
                 <div>
-                    <h2 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
                         <span>تۆمارکردنی مامەڵەی نوێ</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30" x-text="getTypeName()"></span>
                     </h2>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">فۆرمی یەکگرتووی دەفتەری گەشتیاری و گومرگی سلێمانی</p>
                 </div>
             </div>
 
@@ -235,15 +249,15 @@
                     <kbd class="text-sky-600 dark:text-sky-400 font-bold">Alt + S</kbd> پاشەکەوت
                 </span>
                 <a href="{{ auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver') ? route('transactions.index') : route('dashboard') }}" 
-                   class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5">
+                   class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     <span>گەڕانەوە</span>
                 </a>
             </div>
         </div>
 
-        <!-- Horizontal Grid Transaction Type Pills (Distinct Vibrant Day Mode Design) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+        <!-- Horizontal Grid Transaction Type Pills (Compact Single-Screen Design) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5">
             @foreach($transactionTypes as $tt)
                 @php
                     $style = $typeStyles[$tt->id] ?? [
@@ -260,39 +274,25 @@
                 <button type="button" 
                         @click="selectType({{ $tt->id }})" 
                         :class="typeId == {{ $tt->id }} 
-                            ? '{{ $style['active'] }} scale-[1.03] font-black' 
-                            : '{{ $style['day_inactive'] }} {{ $style['dark_inactive'] }} hover:scale-[1.02] font-bold'" 
-                        class="p-2.5 rounded-2xl border text-center transition-all duration-200 flex flex-col items-center justify-between gap-1.5 cursor-pointer min-h-[72px] relative group overflow-hidden shadow-sm">
+                            ? '{{ $style['active'] }} scale-[1.02] font-black' 
+                            : '{{ $style['day_inactive'] }} {{ $style['dark_inactive'] }} hover:scale-[1.01] font-bold'" 
+                        class="p-1.5 sm:p-2 rounded-xl border text-center transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer min-h-[54px] relative group overflow-hidden shadow-xs">
                     
-                    <div class="flex items-center justify-center w-7 h-7 rounded-xl transition shadow-xs"
+                    <div class="flex items-center justify-center w-6 h-6 rounded-lg transition shadow-xs"
                          :class="typeId == {{ $tt->id }} ? 'bg-white/20 text-white' : '{{ $style['badge'] }}'">
-                        <i class="fa-solid {{ $style['icon'] }} text-xs" :class="typeId == {{ $tt->id }} ? 'text-white' : '{{ $style['icon_color'] }}'"></i>
+                        <i class="fa-solid {{ $style['icon'] }} text-[11px]" :class="typeId == {{ $tt->id }} ? 'text-white' : '{{ $style['icon_color'] }}'"></i>
                     </div>
 
                     <div class="w-full">
-                        <span class="text-[11px] leading-tight block truncate w-full" :class="typeId == {{ $tt->id }} ? 'text-white' : ''">
+                        <span class="text-[11px] leading-tight block truncate w-full font-extrabold" :class="typeId == {{ $tt->id }} ? 'text-white' : ''">
                             {{ $style['label'] }}
                         </span>
-                        @if(!empty($style['sub']))
-                            <span class="text-[9px] block opacity-80 truncate pt-0.5" :class="typeId == {{ $tt->id }} ? 'text-white/90' : 'text-slate-500 dark:text-slate-400'">
-                                {{ $style['sub'] }}
-                            </span>
-                        @endif
                     </div>
 
                     <!-- Active glowing indicator -->
-                    <div x-show="typeId == {{ $tt->id }}" x-cloak class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
+                    <div x-show="typeId == {{ $tt->id }}" x-cloak class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
                 </button>
             @endforeach
-        </div>
-
-        <!-- Dual Issuance Notice -->
-        <div x-show="typeId == 1" x-cloak class="p-2.5 bg-sky-50 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-500/30 rounded-xl flex items-center justify-between text-xs text-sky-800 dark:text-sky-300">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-wand-magic-sparkles text-sky-600 dark:text-sky-400"></i>
-                <span><strong>خۆکاری:</strong> لەگەڵ دەرهێنانی دەفتەر، مامەڵەی بەڵێننامەش دروست دەبێت و هەردووکیان لە <strong>یەک فیشەی داتائەنتەری</strong> چاپ دەکرێن.</span>
-            </div>
-            <span class="text-[10px] bg-sky-200/80 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200 px-2 py-0.5 rounded-md font-bold">۲ لە ١</span>
         </div>
     </div>
 
@@ -301,7 +301,7 @@
           method="POST" 
           id="mainTransactionForm" 
           @submit.prevent="submitForm()" 
-          class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         @csrf
         <input type="hidden" name="transaction_type_id" :value="typeId">
         <input type="hidden" name="parent_transaction_id" :value="parentTransactionId">
@@ -313,8 +313,8 @@
         <!-- ==========================================
              COLUMN 1: VEHICLE & CHASSIS (Lg: 4 Cols)
              ========================================== -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3 flex flex-col justify-between">
-            <div class="space-y-3">
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
                 <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                     <h3 class="text-xs font-black text-sky-600 dark:text-sky-400 flex items-center gap-1.5 uppercase">
                         <i class="fa-solid fa-car"></i>
@@ -689,8 +689,8 @@
                     </label>
                 </div>
 
-                <!-- LOST BOOKLET OPTION (حاڵەتی ونبوونی دەفتەر - تەنها ئەگەر بەکارهێنەر خۆی چێکی بکات) -->
-                <div class="pt-1">
+                <!-- LOST BOOKLET OPTION (شاردراوەیە لە دەرهێنانی دەفتەری نوێ) -->
+                <div x-show="typeId != 1" x-cloak class="pt-1">
                     <div class="rounded-xl border transition p-2.5"
                          :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
@@ -1094,8 +1094,8 @@
         <!-- ==========================================
              COLUMN 3: OFFICIAL & FEES (Lg: 4 Cols)
              ========================================== -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3 flex flex-col justify-between">
-            <div class="space-y-3">
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
                 <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                     <h3 class="text-xs font-black text-amber-600 dark:text-amber-400 flex items-center gap-1.5 uppercase">
                         <i class="fa-solid fa-receipt"></i>
@@ -1164,7 +1164,7 @@
                 </div>
 
                 <!-- Live Fee Calculation Breakdown Card -->
-                <div class="p-3 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2">
+                <div class="p-2.5 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1.5">
                     <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1 flex items-center justify-between">
                         <span>وردەکاری ڕسووماتەکان</span>
                         <span class="font-mono text-emerald-600 dark:text-emerald-400">IQD</span>
@@ -1217,9 +1217,9 @@
             </div>
 
             <!-- Submit Button (Direct Executive Action) -->
-            <div class="pt-2">
+            <div class="pt-1">
                 <button type="submit" 
-                        class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                        class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-floppy-disk text-base"></i>
                     <span>پاشەکەوتکردنی مامەڵە (Alt + S)</span>
                 </button>
@@ -1741,6 +1741,9 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
 
         selectType(id) {
             this.typeId = id;
+            if (parseInt(id) === 1) {
+                this.isBookletLost = false;
+            }
             this.calculateFees();
             this.validationError = '';
         },
