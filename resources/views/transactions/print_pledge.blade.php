@@ -123,7 +123,7 @@
                         <p>وەزارەتی دارایی و ئابوری</p>
                         <p>بەڕێوەبەرایەتی گشتی گومرگ</p>
                         <p class="font-black">بەڕێوەبەرایەتی گومرگی سلێمانی</p>
-                        <p>هۆبەی ئۆتۆمبێل</p>
+                        <p>بەشی یاسا</p>
                     </div>
 
                     <!-- Center Emblem & English Title -->
@@ -149,7 +149,7 @@
                         <p>وزارة المالية والاقتصاد</p>
                         <p>المدیریة العامة للجمارك</p>
                         <p class="font-black">مدیریة كمرك السلیمانیة</p>
-                        <p>قسم السیارات</p>
+                        <p>قسم قانون</p>
                     </div>
 
                 </div>
@@ -160,7 +160,7 @@
                 <!-- Right: Number -->
                 <div>
                     <span>ژمارە: </span>
-                    <span class="font-mono text-base tracking-widest text-gray-500">..............................</span>
+                    <span class="font-mono text-base">&nbsp;</span>
                 </div>
                 <!-- Left: Date (Year & Month only) -->
                 <div>

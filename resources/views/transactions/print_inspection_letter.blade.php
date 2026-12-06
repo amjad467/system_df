@@ -106,11 +106,11 @@
         <div class="border-b-2 border-dashed border-black pb-2 flex items-center justify-between text-sm font-bold">
             <div>
                 <span>ژمارە: </span>
-                <span class="font-mono text-base tracking-widest text-gray-500">..............................</span>
+                <span class="font-mono text-base">&nbsp;</span>
             </div>
             <div>
                 <span>ڕێکەوتی: </span>
-                <span dir="ltr" class="inline-block font-mono text-base font-bold">{{ $transaction->transaction_date ? $transaction->transaction_date->format('d-m-Y') : date('d-m-Y') }}</span>
+                <span dir="ltr" class="inline-block font-mono text-base font-bold">{{ ($transaction->transaction_date ? $transaction->transaction_date->format('Y/m') : date('Y/m')) }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
             </div>
         </div>
 

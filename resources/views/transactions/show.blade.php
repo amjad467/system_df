@@ -1409,7 +1409,8 @@
                 </button>
                 @endif
 
-                <!-- چاپی نووسراوە ئیدارییەکان لە قۆناغی وردبینی -->
+                <!-- چاپی نووسراوە ئیدارییەکان لە قۆناغی وردبینی (بەپێی جۆری مامەڵە) -->
+                @if($transaction->isCancellation() || $transaction->isBookletIssue() || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6)
                 <div class="pt-2 border-t border-slate-800 space-y-1">
                     <span class="text-[10px] text-slate-400 font-bold block">نووسراوە ئیدارییە پەیوەندیدارەکان:</span>
                     @if($transaction->isCancellation())
@@ -1418,20 +1419,29 @@
                         </a>
                     @elseif($transaction->isBookletIssue())
                         <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-file-circle-exclamation"></i> چاپی نیشانەی ڕەفتارنەکردن
+                            <i class="fa-solid fa-file-circle-exclamation"></i> چاپی نووسراوی دانانی ڕەفتارنەکردن
                         </a>
-                    @endif
-                    @if($linkedPledge)
+                        @if($linkedPledge)
+                            <a href="{{ route('transactions.print_pledge', $linkedPledge->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-contract"></i> چاپی بەڵێننامەی هاووڵاتی
+                            </a>
+                        @endif
+                        @if($guarantorPledge)
+                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-user-shield"></i> چاپی بەڵێننامەی کەفیل
+                            </a>
+                        @endif
+                    @elseif((int)$transaction->transaction_type_id === 6)
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-file-contract"></i> چاپی بەڵێننامەی یاسایی
                         </a>
-                    @endif
-                    @if($guarantorPledge)
-                        <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-user-shield"></i> چاپی بەڵێننامەی کەفیل
+                    @elseif($transaction->isInspection())
+                        <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-circle-check"></i> چاپی نووسراوی پشکنین
                         </a>
                     @endif
                 </div>
+                @endif
 
             </div>
 

@@ -35,7 +35,7 @@
                 height: 278mm !important;
                 max-height: 278mm !important;
                 box-sizing: border-box !important;
-                padding: 14px 16px !important;
+                padding: 10px 14px !important;
                 margin: 0 auto !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -57,7 +57,7 @@
         initialZoom="100" />
 
     <!-- MAIN REPORT PRINT CARD -->
-    <div id="restrictionLetterPrintArea" class="print-card bg-white border-2 border-black p-6 rounded-md shadow-xl max-w-4xl mx-auto space-y-4 text-black mt-4">
+    <div id="restrictionLetterPrintArea" class="print-card bg-white border-2 border-black p-4 rounded-md shadow-xl max-w-4xl mx-auto space-y-2.5 text-black mt-4">
 
         <!-- Emblem & Header Grid (Matching Image 2 exact header) -->
         <div class="border-2 border-black p-3 rounded-none relative">
@@ -103,14 +103,14 @@
         </div>
 
         <!-- Date & Number Bar -->
-        <div class="border-b-2 border-dashed border-black pb-2 flex items-center justify-between text-sm font-bold">
+        <div class="border-b-2 border-dashed border-black pb-1.5 flex items-center justify-between text-sm font-bold">
             <div>
                 <span>ژمارە: </span>
-                <span class="font-mono text-base tracking-widest text-gray-500">..............................</span>
+                <span class="font-mono text-base">&nbsp;</span>
             </div>
             <div>
                 <span>ڕێکەوتی: </span>
-                <span dir="ltr" class="inline-block font-mono text-base font-bold">{{ $transaction->transaction_date ? $transaction->transaction_date->format('d-m-Y') : date('d-m-Y') }}</span>
+                <span dir="ltr" class="inline-block font-mono text-base font-bold">{{ ($transaction->transaction_date ? $transaction->transaction_date->format('Y/m') : date('Y/m')) }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
             </div>
         </div>
 
@@ -143,74 +143,73 @@
             <table class="w-full border-2 border-black border-collapse text-sm font-bold text-center">
                 <tbody>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100 w-1/3">ناوی هاووڵاتی</td>
-                        <td class="border-2 border-black p-2.5 text-base font-black w-2/3">{{ $transaction->visitor_name }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100 w-1/3">ناوی هاووڵاتی</td>
+                        <td class="border-2 border-black p-1.5 text-base font-black w-2/3">{{ $transaction->visitor_name }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">ژمارەی ئۆتۆمبێل</td>
-                        <td class="border-2 border-black p-2.5 font-mono text-base font-black">{{ $transaction->plate_number }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">ژمارەی ئۆتۆمبێل</td>
+                        <td class="border-2 border-black p-1.5 font-mono text-base font-black">{{ $transaction->plate_number }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">جۆری ئۆتۆمبێل</td>
-                        <td class="border-2 border-black p-2.5 text-base font-black">{{ $transaction->carMake->name_kurdish ?? '' }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">جۆری ئۆتۆمبێل</td>
+                        <td class="border-2 border-black p-1.5 text-base font-black">{{ $transaction->carMake->name_kurdish ?? '' }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">مۆدێل</td>
-                        <td class="border-2 border-black p-2.5 font-mono font-black">{{ $transaction->model_year }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">مۆدێل</td>
+                        <td class="border-2 border-black p-1.5 font-mono font-black">{{ $transaction->model_year }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">ڕەنگی ئۆتۆمبێل</td>
-                        <td class="border-2 border-black p-2.5 font-black">{{ $transaction->carColor->name_kurdish ?? 'سپى' }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">ڕەنگی ئۆتۆمبێل</td>
+                        <td class="border-2 border-black p-1.5 font-black">{{ $transaction->carColor->name_kurdish ?? 'سپى' }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">ژمارەی شاسی</td>
-                        <td class="border-2 border-black p-2.5 font-mono text-base font-black uppercase tracking-wider">{{ $transaction->chassis_number }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">ژمارەی شاسی</td>
+                        <td class="border-2 border-black p-1.5 font-mono text-base font-black uppercase tracking-wider">{{ $transaction->chassis_number }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">ژمارەی پەستۆن</td>
-                        <td class="border-2 border-black p-2.5 font-black">{{ $transaction->piston_count ?? 8 }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">ژمارەی پەستۆن</td>
+                        <td class="border-2 border-black p-1.5 font-black">{{ $transaction->piston_count ?? 8 }}</td>
                     </tr>
                     <tr>
-                        <td class="border-2 border-black p-2.5 bg-gray-100">ژمارەی سالانە</td>
-                        <td class="border-2 border-black p-2.5 font-mono font-black text-base">{{ $transaction->salana_number ?? '158458' }}</td>
+                        <td class="border-2 border-black p-1.5 bg-gray-100">ژمارەی سالانە</td>
+                        <td class="border-2 border-black p-1.5 font-mono font-black text-base">{{ $transaction->salana_number ?? '158458' }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <!-- Director Signature Block -->
-        <div class="flex justify-end pt-4 pb-2 pl-8">
-            <div class="text-center font-black space-y-1">
-                <p class="text-lg">{{ $transaction->director?->name ?? \App\Models\Director::getActiveDirector()?->name ?? 'قادر پیرۆت قادر' }}</p>
-                <p class="text-base">بەڕێوەبەری گومرگی سلیمانی</p>
-                <p class="pt-1">
+        <div class="flex justify-end pt-2 pb-1 pl-8">
+            <div class="text-center font-black space-y-0.5">
+                <p class="text-base">{{ $transaction->director?->name ?? \App\Models\Director::getActiveDirector()?->name ?? 'قادر پیرۆت قادر' }}</p>
+                <p class="text-sm">بەڕێوەبەری گومرگی سلیمانی</p>
+                <p class="pt-0.5">
                     <span dir="ltr" class="inline-block font-mono text-sm font-bold">{{ date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
                 </p>
             </div>
         </div>
 
         <!-- Copies to (وێنەیەک بۆ...) -->
-        <div class="text-xs font-bold space-y-1.5 pt-4 border-t border-gray-300">
-            <p class="font-black text-sm underline">وێنەیەک بۆ...</p>
-            <p class="leading-relaxed">
+        <div class="text-[11px] font-bold space-y-0.5 pt-2 border-t border-gray-300">
+            <p class="font-black text-xs underline">وێنەیەک بۆ...</p>
+            <p class="leading-snug">
                 * هۆبەی یاسا بەڕێوەبەرایەتی گومرگی سلیمانی\تکایه بەپێی نامه بەڵێن نامه وەربگرن لە خاوەنی ئۆتۆمبێلی ئاماژەپێکراو بەمەبەستی گەڕانەوەی ئۆتۆمبێلە کەى لەماوەی دیاری کراودا ... لەگەڵ ڕێزدا
             </p>
-            <p>* هۆبەی ئۆتۆمبێل</p>
-            <p>* دۆسیەی گشتی</p>
+            <p>* هۆبەی ئۆتۆمبێل &nbsp; • &nbsp; * دۆسیەی گشتی</p>
         </div>
 
         <!-- Footer Barcode & KRG Address -->
-        <div class="pt-4 flex items-end justify-between border-t-2 border-black">
-            <div class="text-center space-y-1">
-                <svg id="restrictionBarcodeSvg" class="max-h-14"></svg>
-                <div class="flex items-center justify-between text-[11px] font-mono font-bold px-1">
+        <div class="pt-2 flex items-end justify-between border-t-2 border-black">
+            <div class="text-center space-y-0.5">
+                <svg id="restrictionBarcodeSvg" class="max-h-10"></svg>
+                <div class="flex items-center justify-between text-[10px] font-mono font-bold px-1">
                     <span>{{ date('Y-m-d') }}</span>
                     <span>#{{ $transaction->barcode }}</span>
                 </div>
             </div>
             
-            <div class="text-xs font-bold text-left">
-                <p>حکومەتی هەرێمی کوردستان\ ناو نیشان سلیمانی ئەنیشت باخی بەختیاری</p>
+            <div class="text-[11px] font-bold text-left">
+                <p>حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری</p>
             </div>
         </div>
 
@@ -221,8 +220,8 @@
             JsBarcode("#restrictionBarcodeSvg", "*{{ $transaction->barcode }}*", {
                 format: "CODE128",
                 lineColor: "#000",
-                width: 1.8,
-                height: 38,
+                width: 1.6,
+                height: 28,
                 displayValue: true,
                 fontSize: 11,
                 fontOptions: "bold",

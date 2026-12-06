@@ -127,7 +127,7 @@
             </div>
             <div>
                 <span>ڕێکەوتی: </span>
-                <span dir="ltr" class="inline-block font-mono text-base font-bold">{{ $customsDate }}</span>
+                <span dir="ltr" class="inline-block font-mono text-base font-bold">{{ ($transaction->transaction_date ? $transaction->transaction_date->format('Y/m') : date('Y/m')) }}/ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
             </div>
         </div>
 
