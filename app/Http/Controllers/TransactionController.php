@@ -3822,7 +3822,7 @@ class TransactionController extends Controller
     public function printPledge(Transaction $transaction)
     {
         $user = auth()->user();
-        if (!$user->isAdmin() && $user->role !== 'archiver' && !$user->hasPermission('prints.pledge')) {
+        if (!$user->isAdmin() && !in_array($user->role, ['archiver', 'auditor', 'legal']) && !$user->hasPermission('prints.pledge')) {
             return redirect()->back()->with('error', 'دەسەڵاتی چاپی بەڵێننامەت نییە بەپێی پێرمشنەکان.');
         }
 
@@ -4144,7 +4144,7 @@ class TransactionController extends Controller
                 ->with('error', 'مامەڵەکە بە تەواوەتی سەبمیت و ئەرشیفکراوە؛ دەسەڵاتی چاپی نووسراوی پووچەڵکردنەوەت نییە.');
         }
 
-        if (!auth()->user()->isAdmin() && !auth()->user()->hasPermission('prints.cancellation')) {
+        if (!auth()->user()->isAdmin() && !in_array(auth()->user()->role, ['archiver', 'auditor']) && !auth()->user()->hasPermission('prints.cancellation')) {
             return redirect()->back()->with('error', 'دەسەڵاتی چاپی نووسراوی پووچەڵکردنەوەت نییە بەپێی پێرمشنەکان!');
         }
         $transaction->update(['is_printed' => true]);
@@ -4159,7 +4159,7 @@ class TransactionController extends Controller
                 ->with('error', 'مامەڵەکە بە تەواوەتی سەبمیت و ئەرشیفکراوە؛ دەسەڵاتی چاپی نووسراوی ڕەفتارنەکردنت نییە.');
         }
 
-        if (!auth()->user()->isAdmin() && !auth()->user()->hasPermission('prints.restriction')) {
+        if (!auth()->user()->isAdmin() && !in_array(auth()->user()->role, ['archiver', 'auditor']) && !auth()->user()->hasPermission('prints.restriction')) {
             return redirect()->back()->with('error', 'دەسەڵاتی چاپی نووسراوی ڕەفتارنەکردنت نییە بەپێی پێرمشنەکان!');
         }
         $transaction->update(['is_printed' => true]);
