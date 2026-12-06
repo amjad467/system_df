@@ -1421,11 +1421,9 @@
                         <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-file-circle-exclamation"></i> چاپی نووسراوی دانانی ڕەفتارنەکردن
                         </a>
-                        @if($linkedPledge)
-                            <a href="{{ route('transactions.print_pledge', $linkedPledge->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-file-contract"></i> چاپی بەڵێننامەی هاووڵاتی
-                            </a>
-                        @endif
+                        <a href="{{ route('transactions.print_pledge', $linkedPledge ? $linkedPledge->id : $transaction->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-600/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-contract"></i> چاپی بەڵێننامەی هاووڵاتی
+                        </a>
                         @if($guarantorPledge)
                             <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="w-full py-1 px-2.5 bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/40 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-user-shield"></i> چاپی بەڵێننامەی کەفیل
@@ -3629,7 +3627,7 @@
                     @endif
 
                     <!-- نوسراوە ئیدارییەکان (بەڵێننامەی یاسایی تەنها بۆ دەرهێنانی دەفتەر و بەڵێننامە) -->
-                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.pledge')))
+                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || in_array(auth()->user()->role, ['archiver', 'auditor']) || auth()->user()->hasPermission('prints.pledge')))
                         <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1" title="چاپی بەڵێننامەی یاسایی">
                             <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
                         </a>
