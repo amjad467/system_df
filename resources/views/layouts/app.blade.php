@@ -1438,6 +1438,82 @@
         }
         updateAppLiveClock();
         setInterval(updateAppLiveClock, 1000);
+
+        // Global Kurdish Form Validation (replaces browser English "Please fill out this field.")
+        (function() {
+            let lastInvalidFocusTime = 0;
+
+            function getKurdishValidationMessage(el) {
+                if (el.dataset && el.dataset.kurdishError) {
+                    return el.dataset.kurdishError;
+                }
+                const v = el.validity;
+                if (v.valueMissing) {
+                    if (el.tagName === 'SELECT') return 'تکایە یەکێک لە بژاردەکان هەڵبژێرە';
+                    if (el.type === 'checkbox' || el.type === 'radio') return 'تکایە ئەم بژاردەیە دیاری بکە';
+                    return 'تکایە ئەم خانەیە پڕ بکەرەوە، نابێت بەتاڵ بێت';
+                }
+                if (v.typeMismatch) {
+                    if (el.type === 'email') return 'تکایە ناونیشانی ئیمەیڵ بە دروستی بنووسە';
+                    return 'تکایە شێوازی نووسینەکە بە دروستی بنووسە';
+                }
+                if (v.tooShort) return `تکایە لانیکەم ${el.minLength} پیت یان ژمارە بنووسە`;
+                if (v.rangeUnderflow) return `تکایە ژمارەیەک بنووسە کە کەمتر نەبێت لە ${el.min}`;
+                if (v.rangeOverflow) return `تکایە ژمارەیەک بنووسە کە زیاتر نەبێت لە ${el.max}`;
+                if (v.patternMismatch) return 'تکایە زانیارییەکە بە شێوەی دروست بنووسە';
+                return 'تکایە ئەم خانەیە بە دروستی پڕ بکەرەوە';
+            }
+
+            function clearValidationUI(el) {
+                el.classList.remove('!border-rose-500', 'ring-2', 'ring-rose-500/40');
+                const parent = el.parentElement;
+                if (parent) {
+                    const existing = parent.querySelector(':scope > .kurdish-validation-msg');
+                    if (existing) existing.remove();
+                }
+                const next = el.nextElementSibling;
+                if (next && next.classList.contains('kurdish-validation-msg')) {
+                    next.remove();
+                }
+            }
+
+            document.addEventListener('invalid', function(e) {
+                const el = e.target;
+                if (!el || !el.matches('input, select, textarea')) return;
+
+                // Suppress browser's default English popup
+                e.preventDefault();
+
+                clearValidationUI(el);
+                el.classList.add('!border-rose-500', 'ring-2', 'ring-rose-500/40');
+
+                const msg = getKurdishValidationMessage(el);
+                const badge = document.createElement('div');
+                badge.className = 'kurdish-validation-msg mt-1.5 px-2.5 py-1.5 rounded-lg bg-rose-950/90 border border-rose-500/70 text-rose-200 text-[11px] font-bold flex items-center gap-1.5 shadow-lg animate-pulse';
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i><span></span>';
+                badge.querySelector('span').textContent = msg;
+
+                el.insertAdjacentElement('afterend', badge);
+
+                const now = Date.now();
+                if (now - lastInvalidFocusTime > 120) {
+                    lastInvalidFocusTime = now;
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => el.focus({ preventScroll: true }), 150);
+                }
+            }, true);
+
+            ['input', 'change'].forEach(evt => {
+                document.addEventListener(evt, function(e) {
+                    const el = e.target;
+                    if (el && el.matches && el.matches('input, select, textarea')) {
+                        if (el.checkValidity()) {
+                            clearValidationUI(el);
+                        }
+                    }
+                }, true);
+            });
+        })();
     </script>
 </body>
 </html>
