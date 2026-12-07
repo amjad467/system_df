@@ -1680,6 +1680,49 @@
 
         <!-- Interactive Workflow Action Controls per Employee Role -->
         @if(!$transaction->is_cancelled)
+            @if($transaction->is_audited && ($transaction->isCancellation() || $transaction->isBookletIssue() || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6))
+                <div class="mt-3 p-3.5 rounded-xl bg-slate-950/90 border-2 border-sky-500/40 shadow-lg flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs font-black text-sky-300">
+                        <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
+                            <i class="fa-solid fa-print"></i>
+                        </span>
+                        <span>چاپی نووسراوە فەرمی و یاساییەکان:</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if($transaction->isCancellation())
+                            <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black rounded-xl shadow-lg shadow-rose-600/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>چاپی نووسراوی پووچەڵکردنەوە</span>
+                            </a>
+                        @elseif($transaction->isBookletIssue())
+                            <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-lg shadow-amber-600/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>چاپی نووسراوی دانانی ڕەفتارنەکردن</span>
+                            </a>
+                            <a href="{{ route('transactions.print_pledge', $linkedPledge ? $linkedPledge->id : $transaction->id) }}" target="_blank" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow-lg shadow-sky-600/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-contract"></i>
+                                <span>چاپی بەڵێننامەی هاووڵاتی</span>
+                            </a>
+                            @if($guarantorPledge)
+                                <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
+                                    <i class="fa-solid fa-user-shield"></i>
+                                    <span>چاپی بەڵێننامەی کەفیل</span>
+                                </a>
+                            @endif
+                        @elseif((int)$transaction->transaction_type_id === 6)
+                            <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-lg shadow-amber-600/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-contract"></i>
+                                <span>چاپی بەڵێننامەی یاسایی</span>
+                            </a>
+                        @elseif($transaction->isInspection())
+                            <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow-lg shadow-sky-600/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>چاپی نووسراوی پشکنین</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @endif
             <div class="pt-4 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
 
