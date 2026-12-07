@@ -4033,14 +4033,30 @@
                     @endif
 
                     <!-- نوسراوە ئیدارییەکان (تەنها دوای پەسەندکردنی وردبینی) -->
-                    @if($transaction->is_audited && in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || in_array(auth()->user()->role, ['archiver', 'auditor']) || auth()->user()->hasPermission('prints.pledge')))
-                        <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی یاسایی">
-                            <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
-                        </a>
-                        @if($guarantorPledge)
-                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی کەفیل">
-                                <i class="fa-solid fa-user-shield"></i> بەڵێننامەی کەفیل
+                    @if($transaction->is_audited)
+                        @if($transaction->isCancellation())
+                            <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پووچەڵکردنەوە">
+                                <i class="fa-solid fa-print"></i> نووسراوی پووچەڵکردنەوە
                             </a>
+                        @elseif($transaction->isBookletIssue())
+                            <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی دانانی ڕەفتارنەکردن">
+                                <i class="fa-solid fa-print"></i> نووسراوی ڕەفتارنەکردن
+                            </a>
+                        @elseif($transaction->isInspection())
+                            <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پشکنین">
+                                <i class="fa-solid fa-print"></i> نووسراوی پشکنین
+                            </a>
+                        @endif
+
+                        @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || in_array(auth()->user()->role, ['archiver', 'auditor']) || auth()->user()->hasPermission('prints.pledge')))
+                            <a href="{{ route('transactions.print_pledge', $linkedPledge ? $linkedPledge->id : $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی یاسایی">
+                                <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
+                            </a>
+                            @if($guarantorPledge)
+                                <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی کەفیل">
+                                    <i class="fa-solid fa-user-shield"></i> بەڵێننامەی کەفیل
+                                </a>
+                            @endif
                         @endif
                     @endif
 
