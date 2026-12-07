@@ -4,6 +4,11 @@
             return (string)$number;
         }
     }
+    if (!function_exists('stripInspectionSuffix')) {
+        function stripInspectionSuffix(?string $name): string {
+            return trim((string) preg_replace('/\s*\([^)]*ت[ەه\x{200C}]*خم[ییي]ن[^)]*\)/u', '', (string) $name));
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
@@ -423,20 +428,20 @@
             <!-- Bottom Signatures Section -->
             <div class="grid grid-cols-2 gap-12 pt-6 text-center text-base font-black border-t-2 border-black mt-auto">
                 <!-- Left Signature: Estimator (خەمڵێنەر) -->
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">خەمڵێنەر</p>
-                    <div class="bg-white border-2 border-black px-8 py-1.5 font-black text-center min-w-[220px] text-gray-900 text-base">
-                        {{ $transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله') }}
+                    <div class="px-4 py-0.5 font-black text-center text-gray-900 text-base">
+                        {{ stripInspectionSuffix($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله')) }}
                     </div>
-                    <div class="bg-white border-2 border-black px-6 py-1 font-mono font-black text-center min-w-[160px] text-gray-900 text-base">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base">
                         {{ $transaction->inspected_at ? $transaction->inspected_at->format('Y-m-d') : date('Y-m-d') }}
                     </div>
                 </div>
 
                 <!-- Right Signature: Auditor (ووردبین) -->
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">ووردبین</p>
-                    <div class="bg-white border-2 border-black px-6 py-1.5 font-mono font-black text-center min-w-[180px] text-gray-900 text-base mt-10">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base mt-8">
                         {{ $transaction->audited_at ? $transaction->audited_at->format('Y-m-d') : ($transaction->is_audited ? date('Y-m-d') : ' ') }}
                     </div>
                 </div>
@@ -649,20 +654,20 @@
             <!-- Bottom Signatures Section -->
             <div class="grid grid-cols-2 gap-12 pt-6 text-center text-base font-black border-t-2 border-black mt-auto">
                 <!-- Left Signature: Estimator (خەمڵێنەر) -->
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">خەمڵێنەر</p>
-                    <div class="bg-white border-2 border-black px-8 py-1.5 font-black text-center min-w-[220px] text-gray-900 text-base">
-                        {{ $linkedPledge->inspected_by ?? ($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله')) }}
+                    <div class="px-4 py-0.5 font-black text-center text-gray-900 text-base">
+                        {{ stripInspectionSuffix($linkedPledge->inspected_by ?? ($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله'))) }}
                     </div>
-                    <div class="bg-white border-2 border-black px-6 py-1 font-mono font-black text-center min-w-[160px] text-gray-900 text-base">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base">
                         {{ $linkedPledge->inspected_at ? $linkedPledge->inspected_at->format('Y-m-d') : date('Y-m-d') }}
                     </div>
                 </div>
 
                 <!-- Right Signature: Auditor (ووردبین) -->
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">ووردبین</p>
-                    <div class="bg-white border-2 border-black px-6 py-1.5 font-mono font-black text-center min-w-[180px] text-gray-900 text-base mt-10">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base mt-8">
                         {{ $linkedPledge->audited_at ? $linkedPledge->audited_at->format('Y-m-d') : ($linkedPledge->is_audited ? date('Y-m-d') : ' ') }}
                     </div>
                 </div>
@@ -767,19 +772,19 @@
             </div>
 
             <div class="grid grid-cols-2 gap-12 pt-6 text-center text-base font-black border-t-2 border-black mt-auto">
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">خەمڵێنەر</p>
-                    <div class="bg-white border-2 border-black px-8 py-1.5 font-black text-center min-w-[220px] text-gray-900 text-base">
-                        {{ $guarantorPledge->inspected_by ?? ($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله')) }}
+                    <div class="px-4 py-0.5 font-black text-center text-gray-900 text-base">
+                        {{ stripInspectionSuffix($guarantorPledge->inspected_by ?? ($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله'))) }}
                     </div>
-                    <div class="bg-white border-2 border-black px-6 py-1 font-mono font-black text-center min-w-[160px] text-gray-900 text-base">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base">
                         {{ $guarantorPledge->inspected_at ? $guarantorPledge->inspected_at->format('Y-m-d') : date('Y-m-d') }}
                     </div>
                 </div>
 
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">ووردبین</p>
-                    <div class="bg-white border-2 border-black px-6 py-1.5 font-mono font-black text-center min-w-[180px] text-gray-900 text-base mt-10">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base mt-8">
                         {{ $guarantorPledge->audited_at ? $guarantorPledge->audited_at->format('Y-m-d') : ($guarantorPledge->is_audited ? date('Y-m-d') : ' ') }}
                     </div>
                 </div>
@@ -977,19 +982,19 @@
             </div>
 
             <div class="grid grid-cols-2 gap-12 pt-5 text-center text-base font-black border-t-2 border-black mt-auto">
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">خەمڵێنەر</p>
-                    <div class="bg-white border-2 border-black px-8 py-1.5 font-black text-center min-w-[220px] text-gray-900 text-base">
-                        {{ $transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله') }}
+                    <div class="px-4 py-0.5 font-black text-center text-gray-900 text-base">
+                        {{ stripInspectionSuffix($transaction->inspected_by ?? (auth()->user()?->name ?? 'امجد صالح عبدالله')) }}
                     </div>
-                    <div class="bg-white border-2 border-black px-6 py-1 font-mono font-black text-center min-w-[160px] text-gray-900 text-base">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base">
                         {{ $transaction->inspected_at ? $transaction->inspected_at->format('Y-m-d') : date('Y-m-d') }}
                     </div>
                 </div>
 
-                <div class="space-y-2 flex flex-col items-center">
+                <div class="space-y-1.5 flex flex-col items-center">
                     <p class="text-lg text-gray-900 font-black">ووردبین</p>
-                    <div class="bg-white border-2 border-black px-6 py-1.5 font-mono font-black text-center min-w-[180px] text-gray-900 text-base mt-10">
+                    <div class="px-4 py-0.5 font-mono font-black text-center text-gray-900 text-base mt-8">
                         {{ $transaction->audited_at ? $transaction->audited_at->format('Y-m-d') : ($transaction->is_audited ? date('Y-m-d') : ' ') }}
                     </div>
                 </div>

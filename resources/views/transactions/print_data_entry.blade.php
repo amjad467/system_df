@@ -311,7 +311,7 @@
                             @endif
                         </div>
                         <div class="space-y-0.5 font-bold text-gray-800 text-[11px] mt-1">
-                            <p>ئەندازیار: <span class="font-black text-black">{{ $mainTx->inspected_by ?? '..................' }}</span></p>
+                            <p>ئەندازیار: <span class="font-black text-black">{{ $mainTx->inspected_by ? trim((string) preg_replace('/\s*\([^)]*ت[ەه\x{200C}]*خم[ییي]ن[^)]*\)/u', '', $mainTx->inspected_by)) : '..................' }}</span></p>
                             <p>بەروار: <span class="font-mono text-[10px]">{{ $mainTx->inspected_at ? $mainTx->inspected_at->format('Y-m-d') : '..................' }}</span></p>
                         </div>
                     </div>

@@ -1,3 +1,10 @@
+@php
+    if (!function_exists('stripInspectionSuffix')) {
+        function stripInspectionSuffix(?string $name): string {
+            return trim((string) preg_replace('/\s*\([^)]*ت[ەه\x{200C}]*خم[ییي]ن[^)]*\)/u', '', (string) $name));
+        }
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
@@ -831,7 +838,7 @@
 
                     <!-- 19. لێپرسراو / خەملێنەر -->
                     <div id="f-sign-estimator" class="calibrated-field text-center font-black" data-fid="f-sign-estimator" data-name-ku="ئیمزای خەمڵێنەر و بەروار" style="top: 211mm; right: 112mm; min-width: 40mm; font-size: 12.5px;">
-                        <div>{{ $transaction->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
+                        <div>{{ stripInspectionSuffix($transaction->inspected_by ?? 'ئەندازیاری کەشف') }}</div>
                         <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $transaction->inspected_at ? $transaction->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
                     </div>
 
@@ -1021,7 +1028,7 @@
 
                         <!-- 19. لێپرسراو / خەملێنەر -->
                         <div id="f-sign-estimator-pledge" class="calibrated-field text-center font-black" data-fid="f-sign-estimator" data-name-ku="ئیمزای خەمڵێنەر و بەروار" style="top: 211mm; right: 112mm; min-width: 40mm; font-size: 12.5px;">
-                            <div>{{ $pBase->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
+                            <div>{{ stripInspectionSuffix($pBase->inspected_by ?? 'ئەندازیاری کەشف') }}</div>
                             <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $pBase->inspected_at ? $pBase->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
 
@@ -1157,7 +1164,7 @@
                             <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $guarantorPledge->audited_at ? $guarantorPledge->audited_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
                         <div class="calibrated-field text-center font-black" data-fid="f-sign-estimator" style="top: 211mm; right: 112mm; min-width: 40mm; font-size: 12.5px;">
-                            <div>{{ $guarantorPledge->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
+                            <div>{{ stripInspectionSuffix($guarantorPledge->inspected_by ?? 'ئەندازیاری کەشف') }}</div>
                             <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $guarantorPledge->inspected_at ? $guarantorPledge->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
                     </div>
@@ -1344,7 +1351,7 @@
                             <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $transaction->audited_at ? $transaction->audited_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
                         <div class="calibrated-field text-center font-black" data-fid="f-sign-estimator" style="top: 211mm; right: 112mm; min-width: 40mm; font-size: 12.5px;">
-                            <div>{{ $transaction->inspected_by ?? 'ئەندازیاری کەشف' }}</div>
+                            <div>{{ stripInspectionSuffix($transaction->inspected_by ?? 'ئەندازیاری کەشف') }}</div>
                             <div class="text-[10px] font-mono text-gray-700 mt-0.5">{{ $transaction->inspected_at ? $transaction->inspected_at->format('d-m-Y') : date('d-m-Y') }}</div>
                         </div>
                     </div>
