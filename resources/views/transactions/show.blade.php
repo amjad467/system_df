@@ -755,17 +755,7 @@
                         </div>
                     @endif
 
-                    @if($transaction->trafficDirectorate)
-                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs">
-                            <span class="text-slate-600 dark:text-slate-400 flex items-center gap-1.5 text-[11px] font-semibold shrink-0">
-                                <i class="fa-solid fa-building-columns text-sky-600 dark:text-sky-400 text-[10px]"></i>
-                                <span>هاتوچۆ</span>
-                            </span>
-                            <span class="font-bold text-slate-800 dark:text-slate-200 text-left truncate">
-                                {{ $transaction->trafficDirectorate->name_kurdish }}
-                            </span>
-                        </div>
-                    @endif
+
 
                     @if($transaction->second_driver_name)
                         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs">
@@ -914,6 +904,7 @@
                         @endif
                     </div>
 
+                    @if($transaction->is_inspected && (!auth()->check() || auth()->user()->role !== 'inspector'))
                     <!-- شوێنی بۆکس -->
                     <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800">
                         <span class="text-slate-600 dark:text-slate-400 text-[11px] font-semibold flex items-center gap-1.5">
@@ -932,6 +923,7 @@
                             @endif
                         </div>
                     </div>
+                    @endif
                 </div>
             </div>
 
