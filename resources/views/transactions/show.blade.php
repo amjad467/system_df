@@ -3949,69 +3949,64 @@
     </div>
 
     <!-- Sticky Bottom Action Bar for Easy Employee Operations (هەڵواسراوی خێرای قۆناغەکان بۆ کارمەندان) -->
-    <div class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-700/80 px-4 py-3 shadow-[0_-10px_25px_-5px_rgba(0,0,0,0.5)]">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-3 sm:px-5 py-2.5 shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.65)]">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
             <!-- لای ڕاست: کورتەی مامەڵە و ناسنامە -->
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                <div class="flex items-center gap-2">
-                    <span class="font-mono font-bold text-sky-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-xs">
-                        <i class="fa-solid fa-barcode text-[10px] ml-1"></i>{{ $transaction->barcode }}
-                    </span>
-                    <!-- جۆری مامەڵە بە بارزی لە باری خێرای قۆناغەکان -->
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-black border flex items-center gap-1.5 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30' }}" title="جۆری مامەڵە">
-                        <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-400' }} text-[10px]"></i>
-                        <span>{{ $typeName }}</span>
-                    </span>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono font-black text-sky-400 bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 text-xs whitespace-nowrap shrink-0">
+                    <i class="fa-solid fa-barcode text-[10px] ml-1 text-sky-500"></i>{{ $transaction->barcode }}
+                </span>
+
+                <span class="px-2.5 py-1.5 rounded-lg text-xs font-black border flex items-center gap-1.5 whitespace-nowrap shrink-0 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' }}" title="جۆری مامەڵە">
+                    <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-400' }} text-[10px]"></i>
+                    <span>{{ $typeName }}</span>
+                </span>
+
+                <div class="shrink-0">
                     <x-vehicle-plate :plate="$transaction->plate_number" :type="$transaction->plateType" size="sm" />
                 </div>
-                <div class="hidden lg:block text-xs text-slate-300">
-                    <span class="font-bold text-white">{{ $transaction->visitor_name }}</span>
-                    <span class="text-slate-500 mr-1 font-mono">({{ $transaction->carMake->name_kurdish ?? '' }})</span>
+
+                <div class="hidden xl:flex items-center gap-1.5 text-xs text-slate-300 min-w-0 max-w-[220px] pr-1">
+                    <span class="font-black text-white truncate">{{ $transaction->visitor_name }}</span>
                 </div>
             </div>
 
             <!-- ناوەڕاست: دۆخی قۆناغی ئێستا و بڕی پارە -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="hidden md:flex items-center gap-2 shrink-0">
                 @if($isCancelled)
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-ban"></i> مامەڵە هەڵوەشاوەتەوە
                     </span>
                 @elseif($isSubmitted)
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-circle-check"></i> تەواوبوو و ئەرشیفکراوە
                     </span>
                 @else
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0"></span>
                         <span>قۆناغ: <strong class="text-white">{{ $transaction->getCurrentStageName() }}</strong></span>
                     </span>
                 @endif
 
-                @if($linkedPledge)
-                    <span class="px-2.5 py-1 bg-slate-950 text-emerald-400 border border-slate-800 rounded-lg text-xs font-mono font-extrabold hidden sm:inline-block" title="کۆی گشتی: دەفتەر ({{ number_format($transaction->total_pay) }}) + بەڵێننامە ({{ number_format($linkedPledge->total_pay) }})">
-                        {{ number_format($transaction->total_pay + $linkedPledge->total_pay) }} د.ع
-                    </span>
-                @else
-                    <span class="px-2.5 py-1 bg-slate-950 text-emerald-400 border border-slate-800 rounded-lg text-xs font-mono font-extrabold hidden sm:inline-block">
-                        {{ number_format($transaction->total_pay) }} د.ع
-                    </span>
-                @endif
+                <span class="px-2.5 py-1.5 bg-slate-900 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs font-mono font-black whitespace-nowrap">
+                    {{ number_format($totalCombinedPay) }} د.ع
+                </span>
             </div>
 
             <!-- لای چەپ: بەتنە سەرەکییەکانی کارکردن بەپێی قۆناغ و دەسەڵاتی کارمەند -->
-            <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+            <div class="flex items-center gap-1.5 w-full lg:w-auto justify-end flex-wrap sm:flex-nowrap shrink-0">
                 @if(!$isCancelled)
                     <!-- 1. کەشف و تەخمین (Inspector / Admin) -->
                     @if(!$transaction->is_inspected && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.inspect')))
                         <form action="{{ route('transactions.inspect', $transaction->id) }}" method="POST" class="inline">
                             @csrf
-                            <button type="submit" class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-black rounded-xl shadow-lg shadow-orange-600/30 transition flex items-center gap-1.5">
+                            <button type="submit" class="px-3.5 py-1.5 bg-orange-600 hover:bg-orange-500 text-white text-xs font-black rounded-xl shadow-lg shadow-orange-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                                 <span>پەسەندکردنی تەخمین</span>
                             </button>
                         </form>
                         @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.return') || auth()->user()->hasPermission('transactions.inspect'))
-                            <button type="button" @click="returnStage = 'inspection'; showReturnModal = true" class="px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1">
+                            <button type="button" @click="returnStage = 'inspection'; showReturnModal = true" class="px-3 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 whitespace-nowrap">
                                 <i class="fa-solid fa-rotate-left"></i> گەڕاندنەوە
                             </button>
                         @endif
@@ -4019,31 +4014,31 @@
 
                     <!-- 2. چاپی پسولەی کەشف -->
                     @if($transaction->is_inspected && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.inspection')) && !$transaction->is_audited && (auth()->user()->isAdmin() || in_array(auth()->user()->role, ['data_entry', 'inspector']) || auth()->user()->hasPermission('prints.inspection')))
-                        <a href="{{ route('transactions.print_receipt', $transaction->id) }}" target="_blank" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1">
+                        <a href="{{ route('transactions.print_receipt', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap">
                             <i class="fa-solid fa-print"></i> چاپی کەشف
                         </a>
                     @endif
 
                     <!-- 3. پەسەندکردنی وردبینی (Auditor / Admin) -->
                     @if($transaction->is_inspected && !$transaction->is_audited && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.audit')))
-                        <button type="button" @click="showAuditModal = true" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-black rounded-xl shadow-lg shadow-purple-600/30 transition flex items-center gap-1.5">
+                        <button type="button" @click="showAuditModal = true" class="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-black rounded-xl shadow-lg shadow-purple-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-clipboard-check"></i>
                             <span>پەسەندکردنی وردبینی</span>
                         </button>
                         @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.return') || auth()->user()->hasPermission('transactions.audit'))
-                            <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1">
+                            <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 whitespace-nowrap">
                                 <i class="fa-solid fa-rotate-left"></i> گەڕاندنەوە
                             </button>
                         @endif
                     @endif
 
-                    <!-- نوسراوە ئیدارییەکان (بەڵێننامەی یاسایی تەنها بۆ دەرهێنانی دەفتەر و بەڵێننامە) -->
-                    @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || in_array(auth()->user()->role, ['archiver', 'auditor']) || auth()->user()->hasPermission('prints.pledge')))
-                        <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1" title="چاپی بەڵێننامەی یاسایی">
+                    <!-- نوسراوە ئیدارییەکان (تەنها دوای پەسەندکردنی وردبینی) -->
+                    @if($transaction->is_audited && in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || in_array(auth()->user()->role, ['archiver', 'auditor']) || auth()->user()->hasPermission('prints.pledge')))
+                        <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی یاسایی">
                             <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
                         </a>
                         @if($guarantorPledge)
-                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1" title="چاپی بەڵێننامەی کەفیل">
+                            <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی کەفیل">
                                 <i class="fa-solid fa-user-shield"></i> بەڵێننامەی کەفیل
                             </a>
                         @endif
@@ -4051,13 +4046,13 @@
 
                     <!-- 4. وەرگرتنی پارە و وەسڵی ۳۷/أ (Cashier / Admin) -->
                     @if($transaction->is_audited && !$transaction->is_paid && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.pay')))
-                        <button type="button" @click="showPayModal = true" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center gap-1.5">
+                        <button type="button" @click="showPayModal = true" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-receipt"></i>
                             <span>وەرگرتنی پارە (۳۷/أ)</span>
                         </button>
                     @endif
                     @if($transaction->is_audited && !$transaction->is_paid && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.return') || auth()->user()->hasPermission('transactions.audit')))
-                        <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 shadow">
+                        <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 shadow whitespace-nowrap">
                             <i class="fa-solid fa-rotate-left"></i> گەڕاندنەوە بەهۆی هەڵە
                         </button>
                     @endif
@@ -4065,43 +4060,43 @@
                     <!-- 5. چاپی وەسڵی ۳۷/أ -->
                     @if($transaction->is_paid && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt')))
                         @if((!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt')) && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->hasPermission('prints.receipt')))
-                            <a href="{{ route('transactions.print_payment_receipt', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1">
-                                <i class="fa-solid fa-receipt"></i> {{ ($linkedPledge && $linkedPledge->is_paid) ? 'چاپی هەردوو ۳۷/أ (۲ پەڕە)' : 'چاپی ۳۷/أ' }}
+                            <a href="{{ route('transactions.print_payment_receipt', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap">
+                                <i class="fa-solid fa-receipt"></i> {{ ($linkedPledge && $linkedPledge->is_paid) ? 'چاپی هەردوو ۳۷/أ' : 'چاپی ۳۷/أ' }}
                             </a>
                         @endif
                     @endif
 
-                    <!-- نووسراوی پشکنین (تەنها لە قۆناغی ئەرشیف نەک لە قۆناغی پارەدان) -->
+                    <!-- نووسراوی پشکنین -->
                     @if($transaction->is_submitted && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.inspection_letter')))
-                        <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1" title="چاپی نووسراوی پشکنین">
+                        <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پشکنین">
                             <i class="fa-solid fa-file-circle-check"></i> نوسراوی پشکنین
                         </a>
                     @endif
 
-                    <!-- 6. تۆمارکردنی دەفتەر (Booklet / Admin - ڕێگری لە پووچەڵ، بەڵێننامە و پشکنین) -->
+                    <!-- 6. تۆمارکردنی دەفتەر -->
                     @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid && (!$transaction->is_booklet_completed || empty($transaction->booklet_number)) && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.complete_booklet')))
-                        <button type="button" @click="showBookletModal = true" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center gap-1.5">
+                        <button type="button" @click="showBookletModal = true" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-book-bookmark"></i>
-                            <span>تۆمارکردنی ژمارەی دەفتەر</span>
+                            <span>تۆمارکردنی دەفتەر</span>
                         </button>
                     @endif
 
-                    <!-- 7. چاپی دەفتەر (Booklet / Admin - Excluded for data_entry - قفڵکراوە دوای سەبمیت) -->
+                    <!-- 7. چاپی دەفتەر -->
                     @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid && $transaction->is_booklet_completed && !empty($transaction->booklet_number) && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.booklet')) && (auth()->user()->isAdmin() || auth()->user()->role === 'booklet' || auth()->user()->hasPermission('prints.booklet')))
-                        <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1">
+                        <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap">
                             <i class="fa-solid fa-passport"></i> چاپی دەفتەر ({{ $transaction->booklet_number }})
                         </a>
                     @endif
 
-                    <!-- 8. سەبمیت و ئەرشیف (Archiver / Admin ONLY بۆ جۆرەکانی ١، ٢، ٣، ٤، ٥، ٧) (خاڵی ٤) -->
+                    <!-- 8. سەبمیت و ئەرشیف -->
                     @if($isArchiverOrAdmin && $canSubmitThisType && $transaction->is_paid && (!$requiresBooklet || $transaction->is_booklet_completed))
                         @if(!$transaction->is_submitted)
-                            <button type="button" @click="showSubmitModal = true" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-1.5">
+                            <button type="button" @click="showSubmitModal = true" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fa-solid fa-box-archive"></i>
                                 <span>سەبمیت و ئەرشیف</span>
                             </button>
                         @else
-                            <button type="button" @click="showSubmitModal = true" class="px-3 py-2 bg-slate-800 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs font-bold rounded-xl transition flex items-center gap-1">
+                            <button type="button" @click="showSubmitModal = true" class="px-3 py-1.5 bg-slate-800 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs font-bold rounded-xl transition flex items-center gap-1 whitespace-nowrap">
                                 <i class="fa-solid fa-pen-to-square"></i>
                                 <span>دەستکاری ئەرشیف</span>
                             </button>
@@ -4110,7 +4105,7 @@
                 @endif
 
                 <!-- Scroll to Top button -->
-                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl border border-slate-700 text-xs transition" title="بڕۆ بۆ سەرەوە">
+                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="w-8 h-8 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl border border-slate-700 text-xs transition shrink-0" title="بڕۆ بۆ سەرەوە">
                     <i class="fa-solid fa-arrow-up"></i>
                 </button>
             </div>
