@@ -719,14 +719,21 @@
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-sky-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- PANEL 1: CITIZEN DOSSIER (5 Cols) -->
-            <div class="lg:col-span-5 flex flex-col justify-between rounded-xl bg-slate-50/90 dark:bg-slate-950/65 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="lg:col-span-5 flex flex-col rounded-xl bg-slate-50/90 dark:bg-slate-950/65 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                 <!-- Panel Title & Name Header -->
-                <div class="p-4 pb-3 border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-l from-sky-50/90 via-white/50 to-transparent dark:from-sky-950/30 dark:via-slate-900/40 dark:to-transparent">
-                    <div class="flex items-center gap-2 text-[11px] font-bold text-sky-700 dark:text-sky-400 mb-2">
-                        <span class="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-500/15 border border-sky-300 dark:border-sky-500/30 flex items-center justify-center">
-                            <i class="fa-solid fa-user-tie text-[11px]"></i>
-                        </span>
-                        <span>خاوەن مامەڵە / هاووڵاتی</span>
+                <div class="p-4 pb-3.5 border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-l from-sky-50/90 via-white/50 to-transparent dark:from-sky-950/30 dark:via-slate-900/40 dark:to-transparent">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 text-[11px] font-bold text-sky-700 dark:text-sky-400">
+                            <span class="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-500/15 border border-sky-300 dark:border-sky-500/30 flex items-center justify-center">
+                                <i class="fa-solid fa-user-tie text-[11px]"></i>
+                            </span>
+                            <span>خاوەن مامەڵە / هاووڵاتی</span>
+                        </div>
+                        @if($transaction->citizen_country)
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-100/80 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                                {{ $transaction->citizen_country }}
+                            </span>
+                        @endif
                     </div>
 
                     <h1 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug">
@@ -736,26 +743,38 @@
                     @if($transaction->visitor_name_eng)
                         <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 tracking-wider uppercase mt-1 flex items-center gap-1.5" dir="ltr">
                             <span class="text-[10px] text-slate-500 font-mono bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">ENG</span>
-                            <span>{{ $transaction->visitor_name_eng }}</span>
+                            <span class="truncate">{{ $transaction->visitor_name_eng }}</span>
                         </div>
                     @endif
                 </div>
 
-                <!-- Structured Key-Value Info Rows -->
-                <div class="p-3.5 space-y-2 text-xs">
-                    @if($transaction->phone_number)
-                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs">
-                            <span class="text-slate-600 dark:text-slate-400 flex items-center gap-1.5 text-[11px] font-semibold">
-                                <i class="fa-solid fa-phone text-emerald-600 dark:text-emerald-400 text-[10px]"></i>
-                                <span>ژمارەی مۆبایل</span>
-                            </span>
-                            <a href="tel:{{ $transaction->phone_number }}" class="font-mono font-black text-emerald-700 dark:text-emerald-300 hover:underline transition" dir="ltr">
-                                {{ $transaction->phone_number }}
-                            </a>
-                        </div>
-                    @endif
+                <!-- Structured Key-Value Info Grid -->
+                <div class="p-3.5 flex-1 flex flex-col justify-center gap-2.5 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        @if($transaction->phone_number)
+                            <div class="flex flex-col gap-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs">
+                                <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 text-[10px] font-bold">
+                                    <i class="fa-solid fa-phone text-emerald-600 dark:text-emerald-400 text-[10px]"></i>
+                                    <span>ژمارەی مۆبایل</span>
+                                </span>
+                                <a href="tel:{{ $transaction->phone_number }}" class="font-mono font-black text-[13px] text-emerald-700 dark:text-emerald-300 hover:underline transition text-right" dir="ltr">
+                                    {{ $transaction->phone_number }}
+                                </a>
+                            </div>
+                        @endif
 
-
+                        @if($transaction->passport_number)
+                            <div class="flex flex-col gap-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs">
+                                <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 text-[10px] font-bold">
+                                    <i class="fa-solid fa-passport text-sky-600 dark:text-sky-400 text-[10px]"></i>
+                                    <span>ژمارەی پاسپۆرت</span>
+                                </span>
+                                <span class="font-mono font-black text-[13px] text-slate-800 dark:text-slate-100 uppercase tracking-wide select-all text-right" dir="ltr">
+                                    {{ $transaction->passport_number }}
+                                </span>
+                            </div>
+                        @endif
+                    </div>
 
                     @if($transaction->second_driver_name)
                         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 shadow-xs">
@@ -776,9 +795,6 @@
                                     <i class="fa-solid fa-user-shield text-[10px]"></i>
                                     <span>کەفیل</span>
                                 </span>
-                                @if($transaction->citizen_country)
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200">دانیشتووی: {{ $transaction->citizen_country }}</span>
-                                @endif
                             </div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-black text-slate-900 dark:text-white">{{ $transaction->guarantor_name ?: '-' }}</span>
@@ -851,7 +867,7 @@
             </div>
 
             <!-- PANEL 3: FINANCIALS & OFFICIAL NUMBERS (3 Cols) -->
-            <div class="lg:col-span-3 flex flex-col justify-between rounded-xl bg-slate-50/90 dark:bg-slate-950/65 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="lg:col-span-3 flex flex-col rounded-xl bg-slate-50/90 dark:bg-slate-950/65 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                 <!-- Financial Highlight Box -->
                 <div class="p-3.5 bg-gradient-to-b from-emerald-50 via-emerald-50/40 to-white dark:from-emerald-950/40 dark:via-emerald-950/20 dark:to-transparent border-b border-emerald-200/80 dark:border-emerald-900/50">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -876,7 +892,7 @@
                 </div>
 
                 <!-- Structured Official References -->
-                <div class="p-3.5 space-y-2 text-xs">
+                <div class="p-3.5 flex-1 flex flex-col justify-center space-y-2 text-xs">
                     <!-- وەسڵی 37/أ -->
                     <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800">
                         <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">وەسڵی ۳۷/أ</span>
