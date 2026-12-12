@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserRoleHistory;
 use App\Models\TrafficDirectorate;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -21,9 +23,84 @@ class UserController extends Controller
     {
         $this->checkUserManagePermission();
 
-        $users = User::with('trafficDirectorate')->latest()->get();
+        $users = User::with(['trafficDirectorate', 'roleHistories'])->orderBy('id')->get();
         $directorates = TrafficDirectorate::all();
-        return view('users.index', compact('users', 'directorates'));
+
+        // Fast aggregate counts of transactions handled per employee across all 6 workflow stages
+        $stageColumns = [
+            'data_entry' => 'user_input',
+            'inspector'  => 'inspected_by',
+            'auditor'    => 'audited_by',
+            'cashier'    => 'paid_by',
+            'booklet'    => 'booklet_by',
+            'archiver'   => 'submitted_by',
+        ];
+
+        $stageCounts = [];
+        foreach ($stageColumns as $stageKey => $col) {
+            $stageCounts[$stageKey] = DB::table('transactions')
+                ->whereNull('deleted_at')
+                ->whereNotNull($col)
+                ->where($col, '!=', '')
+                ->select($col . ' as staff_name', DB::raw('COUNT(*) as total'))
+                ->groupBy($col)
+                ->pluck('total', 'staff_name')
+                ->toArray();
+        }
+
+        $userWorkStats = [];
+        foreach ($users as $u) {
+            $stats = [];
+            foreach ($stageColumns as $stageKey => $col) {
+                $stats[$stageKey] = (int)($stageCounts[$stageKey][$u->name] ?? 0);
+            }
+            $userWorkStats[$u->id] = $stats;
+        }
+
+        $sectionDefinitions = [
+            'admin'      => ['title' => 'کارگێڕی گشتی / سەرپەرشتیار (Admin)', 'icon' => 'fa-solid fa-shield-halved', 'color' => 'indigo'],
+            'data_entry' => ['title' => '١. بەشی داتا ئەنتەری (Step 1)', 'icon' => 'fa-solid fa-keyboard', 'color' => 'sky'],
+            'inspector'  => ['title' => '٢. بەشی کەشف و تەخمین (Step 2)', 'icon' => 'fa-solid fa-magnifying-glass', 'color' => 'orange'],
+            'auditor'    => ['title' => '٣. بەشی وردبینی (Step 3)', 'icon' => 'fa-solid fa-clipboard-check', 'color' => 'purple'],
+            'cashier'    => ['title' => '٤. بەشی ژمێریاری و وەسڵبڕ (Step 4)', 'icon' => 'fa-solid fa-receipt', 'color' => 'emerald'],
+            'booklet'    => ['title' => '٥. بەشی دەفتەر (Step 5)', 'icon' => 'fa-solid fa-passport', 'color' => 'blue'],
+            'legal'      => ['title' => 'بەشی یاسایی (بەڵێننامە)', 'icon' => 'fa-solid fa-scale-balanced', 'color' => 'amber'],
+            'archiver'   => ['title' => '٦. بەشی ئەرشیف و سەپمیت (Step 6)', 'icon' => 'fa-solid fa-box-archive', 'color' => 'teal'],
+        ];
+
+        $usersByRole = $users->groupBy('role');
+        $sectionGroups = [];
+        foreach ($sectionDefinitions as $roleKey => $meta) {
+            $groupUsers = $usersByRole->get($roleKey, collect());
+            $sectionGroups[] = [
+                'role' => $roleKey,
+                'title' => $meta['title'],
+                'icon' => $meta['icon'],
+                'color' => $meta['color'],
+                'users' => $groupUsers,
+                'total' => $groupUsers->count(),
+                'active_count' => $groupUsers->where('is_active', true)->count(),
+                'inactive_count' => $groupUsers->where('is_active', false)->count(),
+            ];
+        }
+
+        // Any custom/unknown roles not in $sectionDefinitions
+        foreach ($usersByRole as $roleKey => $groupUsers) {
+            if (!array_key_exists($roleKey, $sectionDefinitions)) {
+                $sectionGroups[] = [
+                    'role' => $roleKey,
+                    'title' => (string)$roleKey,
+                    'icon' => 'fa-solid fa-users',
+                    'color' => 'slate',
+                    'users' => $groupUsers,
+                    'total' => $groupUsers->count(),
+                    'active_count' => $groupUsers->where('is_active', true)->count(),
+                    'inactive_count' => $groupUsers->where('is_active', false)->count(),
+                ];
+            }
+        }
+
+        return view('users.index', compact('users', 'directorates', 'sectionGroups', 'userWorkStats'));
     }
 
     public function store(Request $request)
@@ -48,6 +125,16 @@ class UserController extends Controller
             'is_active' => true,
         ]);
 
+        UserRoleHistory::create([
+            'user_id' => $user->id,
+            'from_role' => null,
+            'to_role' => $user->role,
+            'changed_by_id' => auth()->id(),
+            'changed_by' => auth()->user()?->name,
+            'note' => 'دروستکردنی ئەکاونت',
+            'changed_at' => now(),
+        ]);
+
         AuditLogger::log('دروستکردنی بەکارهێنەری نوێ', User::class, $user->id, "ناوی کارمەند: {$user->name} - دەسەڵات: {$user->role}");
 
         return redirect()->back()->with('success', 'بەکار‌هێنەر/فەرمانبەری نوێ بە سەرکەوتوویی دروستکرا.');
@@ -65,12 +152,19 @@ class UserController extends Controller
             'password' => 'nullable|min:6',
         ]);
 
+        $oldRole = $user->role;
+        $roleChanged = $oldRole !== $validated['role'];
+
         $data = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
             'traffic_directorate_id' => $validated['traffic_directorate_id'] ?? null,
         ];
+
+        if ($roleChanged && $request->boolean('reset_custom_permissions')) {
+            $data['custom_permissions'] = null;
+        }
 
         if (!empty($validated['user_login'])) {
             $data['user_login'] = $validated['user_login'];
@@ -81,6 +175,18 @@ class UserController extends Controller
         }
 
         $user->update($data);
+
+        if ($roleChanged) {
+            UserRoleHistory::create([
+                'user_id' => $user->id,
+                'from_role' => $oldRole,
+                'to_role' => $validated['role'],
+                'changed_by_id' => auth()->id(),
+                'changed_by' => auth()->user()?->name,
+                'note' => $request->input('transfer_note') ? trim((string)$request->input('transfer_note')) : null,
+                'changed_at' => now(),
+            ]);
+        }
 
         AuditLogger::log('دەستکاریکردنی بەکارهێنەر', User::class, $user->id, "ناوی کارمەند: {$user->name}");
 

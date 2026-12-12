@@ -37,6 +37,11 @@ class User extends Authenticatable
         return $this->belongsTo(TrafficDirectorate::class, 'traffic_directorate_id');
     }
 
+    public function roleHistories()
+    {
+        return $this->hasMany(UserRoleHistory::class)->orderByDesc('changed_at')->orderByDesc('id');
+    }
+
     public function getRoleNameKurdishAttribute(): string
     {
         return match($this->role) {
