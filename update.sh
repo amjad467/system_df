@@ -24,6 +24,7 @@ echo "[2/5] Copying updated application source files into Docker container..."
 docker cp "$APP_DIR/app/." tourist-app:/var/www/app/
 docker cp "$APP_DIR/resources/." tourist-app:/var/www/resources/
 docker cp "$APP_DIR/routes/." tourist-app:/var/www/routes/
+docker cp "$APP_DIR/bootstrap/app.php" tourist-app:/var/www/bootstrap/app.php
 docker cp "$APP_DIR/config/." tourist-app:/var/www/config/
 docker cp "$APP_DIR/public/." tourist-app:/var/www/public/
 docker cp "$APP_DIR/database/migrations/." tourist-app:/var/www/database/migrations/

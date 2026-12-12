@@ -98,7 +98,7 @@ class LoginController extends Controller
             ];
 
             foreach ($defaults as $u) {
-                User::updateOrCreate(
+                User::firstOrCreate(
                     ['user_login' => $u['user_login']],
                     $u
                 );
@@ -159,7 +159,6 @@ class LoginController extends Controller
                     $isMatch = true;
                     // Auto-sync password to user's provided input so future logins work
                     $user->password = Hash::make($password);
-                    $user->is_active = true;
                     $user->save();
                 }
             }
@@ -209,6 +208,12 @@ class LoginController extends Controller
                     ->first();
 
         if ($user) {
+            if (!$user->is_active) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'ئەکاونتەکەت ڕاگیراوە (Inactive). تکایە پەیوەندی بە ئەدمینەوە بکە.',
+                ]);
+            }
+
             Auth::login($user);
             request()->session()->regenerate();
             AuditLogger::log('چوونەنەژوورەوەی خێرا (Demo Switcher)', User::class, $user->id, "گۆڕینی ڕۆڵ بۆ: {$user->role_name_kurdish}");
