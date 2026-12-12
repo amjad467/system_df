@@ -113,8 +113,14 @@ class UserController extends Controller
     public function toggleStatus(User $user)
     {
         $this->checkUserManagePermission();
-        $user->update(['is_active' => !$user->is_active]);
-        AuditLogger::log('گۆڕینی باری بەکارهێنەر', User::class, $user->id, "ناوی کارمەند: {$user->name}");
+        $newStatus = !$user->is_active;
+        $user->is_active = $newStatus;
+        if (!$newStatus) {
+            $user->setRememberToken(null);
+        }
+        $user->save();
+
+        AuditLogger::log('گۆڕینی باری بەکارهێنەر', User::class, $user->id, "ناوی کارمەند: {$user->name} (" . ($newStatus ? 'چالاک' : 'ڕاگیراو') . ")");
         return redirect()->back()->with('success', 'باری بەکار‌هێنەر دەستکاری کرا.');
     }
 }
