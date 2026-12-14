@@ -1577,7 +1577,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         parentTransactionId: initialTx ? initialTx.id : '',
         numYears: 1,
         startDate: '{{ date("Y-m-d") }}',
-        endDate: '{{ date("Y-m-d", strtotime("+1 year")) }}',
+        endDate: '{{ date("Y-m-d", strtotime("+1 year -1 day")) }}',
 
         // Driver details
         visitorName: initialTx ? (initialTx.visitor_name || '') : '',
@@ -1877,6 +1877,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             if (isNaN(start.getTime())) start = new Date();
             const end = new Date(start.getTime());
             end.setFullYear(end.getFullYear() + parseInt(this.numYears));
+            end.setDate(end.getDate() - 1);
             const y = end.getFullYear();
             const m = String(end.getMonth() + 1).padStart(2, '0');
             const d = String(end.getDate()).padStart(2, '0');

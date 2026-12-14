@@ -70,9 +70,9 @@ class FeeCalculatorService
                 $payYears = 0;
             }
 
-            // For booklet types with validity (1, 2, 3, 4, 7), numYears sets end_date
+            // For booklet types with validity (1, 2, 3, 4, 7), numYears sets end_date (minus 1 day)
             if (!$isNoDateType && $startDate) {
-                $endDate = $startDate->copy()->addYears($numYears);
+                $endDate = $startDate->copy()->addYears($numYears)->subDay();
             }
         } else {
             // Fallback rules
@@ -88,7 +88,7 @@ class FeeCalculatorService
                     $form = 5000;
                     $fine = 0;
                     $inspection = $isBus ? 30000 : 20000;
-                    $endDate = $startDate ? $startDate->copy()->addYears($numYears) : null;
+                    $endDate = $startDate ? $startDate->copy()->addYears($numYears)->subDay() : null;
                     break;
 
                 case 3: // Name Change
@@ -98,7 +98,7 @@ class FeeCalculatorService
                     $fine = 25000;
                     $payYears = 0;
                     $inspection = 0;
-                    $endDate = $startDate ? $startDate->copy()->addYears($numYears) : null;
+                    $endDate = $startDate ? $startDate->copy()->addYears($numYears)->subDay() : null;
                     break;
 
                 case 7: // Name & Replacement Combined
@@ -107,7 +107,7 @@ class FeeCalculatorService
                     $fine = 50000;
                     $payYears = 0;
                     $inspection = 0;
-                    $endDate = $startDate ? $startDate->copy()->addYears($numYears) : null;
+                    $endDate = $startDate ? $startDate->copy()->addYears($numYears)->subDay() : null;
                     break;
 
                 case 5: // Cancellation
