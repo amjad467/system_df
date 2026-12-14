@@ -757,7 +757,7 @@
                                                     <span style="font-weight: 900; color: #be123c; font-size: 10px;">(هەڵوەشاوەتەوە)</span>
                                                 @endif
                                             </td>
-                                            <td data-col="num_years" class="font-num">{{ $tx->num_years ?? 1 }}</td>
+                                            <td data-col="num_years" class="font-num">{{ (in_array((int)$tx->transaction_type_id, [5, 6, 8]) || $tx->isCancellationOrInspection()) ? '-' : ($tx->num_years ?? 1) }}</td>
                                             <td data-col="tx_date" class="font-num">{{ $tx->display_date }}</td>
                                             <td data-col="rasm" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_amount_years ?? 0) }}</td>
                                             <td data-col="inspection" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_inspection ?? 0) }}</td>

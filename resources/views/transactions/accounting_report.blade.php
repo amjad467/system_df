@@ -433,7 +433,7 @@
                                 </span>
                             </td>
                             <td class="py-3 px-3 text-center font-mono">
-                                {{ $tx->num_years ?? 1 }}
+                                {{ (in_array((int)$tx->transaction_type_id, [5, 6, 8]) || $tx->isCancellationOrInspection()) ? '-' : ($tx->num_years ?? 1) }}
                             </td>
                             <td class="py-3 px-3 text-center font-mono text-[11px] text-slate-400">
                                 {{ $tx->display_date }}
