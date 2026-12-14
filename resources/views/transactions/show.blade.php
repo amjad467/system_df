@@ -184,7 +184,7 @@
     );
 @endphp
 
-<div class="max-w-5xl mx-auto space-y-6 pb-24" x-data="{ 
+<div class="max-w-[1600px] w-full mx-auto space-y-5 pb-24" x-data="{ 
     showLegalBlockModal: false,
     showLegalAlertPopup: {{ $activeLegalBlocks->count() > 0 ? 'true' : 'false' }},
     showStageOrderModal: {{ $stageOrderWarning ? 'true' : 'false' }},
@@ -860,7 +860,7 @@
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
                                 <span class="text-slate-400 text-xs font-medium">ناونیشان:</span>
-                                <span class="text-white font-black text-xs sm:text-sm truncate max-w-[180px]">{{ $transaction->address ?: 'تۆمارنەکراوە' }}</span>
+                                <span class="text-white font-black text-xs sm:text-sm truncate max-w-[280px]">{{ $transaction->address ?: 'تۆمارنەکراوە' }}</span>
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
                                 <span class="text-slate-400 text-xs font-medium">پاسپۆرت:</span>
@@ -1223,7 +1223,7 @@
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
                                 <span class="text-slate-400 text-xs font-medium">ناونیشان:</span>
-                                <span class="text-white font-black text-xs sm:text-sm truncate max-w-[180px]">{{ $transaction->address ?: 'تۆمارنەکراوە' }}</span>
+                                <span class="text-white font-black text-xs sm:text-sm truncate max-w-[280px]">{{ $transaction->address ?: 'تۆمارنەکراوە' }}</span>
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
                                 <span class="text-slate-400 text-xs font-medium">پاسپۆرت:</span>
@@ -1653,7 +1653,7 @@
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
                                 <span class="text-slate-400 text-xs font-medium">ناونیشان:</span>
-                                <span class="text-white font-black text-xs sm:text-sm truncate max-w-[180px]">{{ $transaction->address ?: 'تۆمارنەکراوە' }}</span>
+                                <span class="text-white font-black text-xs sm:text-sm truncate max-w-[280px]">{{ $transaction->address ?: 'تۆمارنەکراوە' }}</span>
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
                                 <span class="text-slate-400 text-xs font-medium">پاسپۆرت:</span>
@@ -3950,7 +3950,7 @@
 
     <!-- Sticky Bottom Action Bar for Easy Employee Operations (هەڵواسراوی خێرای قۆناغەکان بۆ کارمەندان) -->
     <div class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-3 sm:px-5 py-2.5 shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.65)]">
-        <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
             <!-- لای ڕاست: کورتەی مامەڵە و ناسنامە -->
             <div class="flex items-center gap-2 min-w-0">
                 <span class="font-mono font-black text-sky-400 bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 text-xs whitespace-nowrap shrink-0">
