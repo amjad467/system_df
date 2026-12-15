@@ -716,39 +716,7 @@
     <!-- 5. ARCHIVER & SUBMIT WORKSTATION: FULL BOOKLET STATISTICS (NO MONEY!) -->
     <!-- ========================================================================= -->
     @if($activeRole === 'archiver')
-        <div class="bg-gradient-to-r from-teal-950/40 via-slate-900 to-indigo-950/40 border-2 border-teal-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-3 border-b border-teal-500/20 pb-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-teal-500/20 text-teal-400 flex items-center justify-center text-lg font-black border border-teal-500/30 shadow-sm">
-                        <i class="fa-solid fa-box-archive"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                            <span>وێستگەی کارمەندی ئەرشیف و سەپمیت • ئاماری دەفتەرەکان</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] bg-teal-500/20 text-teal-300 border border-teal-500/30 font-bold">بێ پارە • Volume Only</span>
-                        </h2>
-                        <p class="text-xs text-slate-400">
-                            ئاماری وردی سەرجەم جۆرەکانی دەفتەر بەپێی بەروار و بۆکس فایل بەبێ پیشاندانی داتای دارایی.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Archiver Daily Activity Pill -->
-                <div class="flex items-center gap-3 bg-slate-950/90 px-4 py-2 rounded-2xl border border-teal-500/30 shadow-inner">
-                    <div class="text-right">
-                        <span class="text-[10px] text-teal-300 font-bold block">ئەرشیفکراوی ئەمڕۆ</span>
-                        <span class="text-base sm:text-lg font-black font-mono text-teal-300 leading-tight">
-                            {{ $todayArchivedCount }} <span class="text-xs text-slate-400 font-normal">مامەڵە</span>
-                        </span>
-                    </div>
-                    <div class="h-8 w-px bg-slate-800"></div>
-                    <div class="text-right">
-                        <span class="text-[10px] text-slate-400 font-medium block">چاوەڕوانی سەپمیت</span>
-                        <span class="text-base font-black font-mono text-amber-400 leading-tight">{{ $pendingSubmit }}</span>
-                    </div>
-                </div>
-            </div>
-
+        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
             <!-- Universal Search, Transaction Type & Date Range Filter Console -->
             @php
                 $hasCustomDate   = !empty($archiverFrom) || !empty($archiverTo);
@@ -760,28 +728,33 @@
                     'archiver_type'   => $archiverType ?? '',
                 ], fn($v) => $v !== '' && $v !== null);
             @endphp
-            <form action="{{ route('dashboard') }}" method="GET" class="relative overflow-hidden rounded-2xl border-2 border-teal-500/45 bg-gradient-to-br from-slate-900 via-teal-950/35 to-slate-950 p-4 sm:p-5 shadow-2xl shadow-teal-950/40 space-y-4">
+            <form action="{{ route('dashboard') }}" method="GET" class="relative overflow-hidden rounded-2xl border-2 border-teal-400/70 bg-gradient-to-br from-slate-900 via-teal-950/55 to-slate-950 p-4 sm:p-5 shadow-[0_0_35px_-10px_rgba(20,184,166,0.45)] space-y-4">
                 <input type="hidden" name="view" value="{{ $activeRole }}">
                 <input type="hidden" name="archiver_filter" value="{{ $archiverFilter ?? 'today' }}">
 
                 <!-- Search Console Header & Quick Scope Hints -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-teal-500/20">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-teal-400/25">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-500 text-slate-950 flex items-center justify-center text-base shadow-lg shadow-teal-500/30 shrink-0">
+                        <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-400 to-cyan-400 text-slate-950 flex items-center justify-center text-lg shadow-lg shadow-teal-500/35 shrink-0">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </span>
                         <div>
-                            <h3 class="text-sm sm:text-base font-black text-white">ناوەندی گەڕانی گشتگیر و فلتەرکردن</h3>
-                            <p class="text-[11px] text-teal-300/90 font-semibold">بە خێرایی لەناو سەرجەم مامەڵە ئەرشیفکراوەکاندا بگەڕێ</p>
+                            <h3 class="text-base sm:text-lg font-black text-white">ناوەندی گەڕانی گشتگیر و فلتەرکردن</h3>
+                            <p class="text-[11px] text-teal-300 font-semibold">گەڕان لەناو سەرجەم مامەڵە ئەرشیفکراوەکاندا (بەبێ داتای دارایی)</p>
                         </div>
                     </div>
 
-                    <div class="hidden md:flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
-                        <span class="px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-200 border border-teal-500/30">ژ. دەفتەر</span>
-                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-200 border border-sky-500/30">تابلۆ و ئۆتۆمبێل</span>
-                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-200 border border-amber-500/30">شاسی (VIN)</span>
-                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">ناو و مۆبایل</span>
-                        <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">بۆکس و بارکۆد</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="hidden md:flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
+                            <span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-200 border border-teal-400/40">ژ. دەفتەر</span>
+                            <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-200 border border-sky-400/40">تابلۆ و ئۆتۆمبێل</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/40">شاسی (VIN)</span>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">ناو و مۆبایل</span>
+                            <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">بۆکس و بارکۆد</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-500/35 text-[11px] font-bold text-amber-300">
+                            چاوەڕوانی سەپمیت: <strong class="font-mono text-amber-400">{{ $pendingSubmit }}</strong>
+                        </span>
                     </div>
                 </div>
 
@@ -793,12 +766,12 @@
                             <span>وشە یان ژمارەی گەڕان</span>
                         </label>
                         <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-400 text-sm"></i>
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-300 text-sm"></i>
                             <input type="text"
                                    name="archiver_search"
                                    value="{{ $archiverSearch ?? '' }}"
                                    placeholder="ژمارەی دەفتەر، تابلۆ، ئۆتۆمبێل، شاسی، ناو، مۆبایل، بۆکس..."
-                                   class="w-full bg-slate-950/90 border-2 border-teal-500/40 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/25 shadow-inner">
+                                   class="w-full bg-slate-950 border-2 border-teal-400/60 focus:border-cyan-300 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-400/30 shadow-inner">
                         </div>
                     </div>
 
