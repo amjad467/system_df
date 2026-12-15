@@ -891,6 +891,25 @@
                             هیچ مامەڵەیەکی ئەرشیفکراو نەدۆزرایەوە بۆ ئەم گەڕانە.
                         </div>
                     @else
+                        @php
+                            $archiverHighlight = function ($value, $query) {
+                                $text = (string) ($value ?? '');
+                                if ($text === '' || trim((string) $query) === '') {
+                                    return e($text);
+                                }
+                                $norm = strtr(trim((string) $query), [
+                                    '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+                                    '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+                                    '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+                                    '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+                                ]);
+                                $ku = str_replace(['ك', 'ي', 'ى'], ['ک', 'ی', 'ی'], $norm);
+                                $ar = str_replace(['ک', 'ی'], ['ك', 'ي'], $norm);
+                                $variants = array_values(array_unique(array_filter([trim((string)$query), $norm, $ku, $ar])));
+                                $pattern = '/(' . implode('|', array_map(fn($v) => preg_quote(e($v), '/'), $variants)) . ')/iu';
+                                return preg_replace($pattern, '<mark class="bg-amber-400/35 text-amber-200 px-1 rounded font-black ring-1 ring-amber-400/60">$1</mark>', e($text));
+                            };
+                        @endphp
                         <div class="overflow-x-auto">
                             <table class="w-full text-right text-xs text-slate-200">
                                 <thead class="bg-slate-900/80 text-slate-400 text-[11px] border-b border-slate-800">
@@ -908,22 +927,24 @@
                                 </thead>
                                 <tbody class="divide-y divide-slate-800/70">
                                     @foreach($archiverResults as $arTx)
+                                        @php
+                                            $boxText = trim(
+                                                ($arTx->NO_boxfile ? 'ب: ' . $arTx->NO_boxfile : '') .
+                                                ($arTx->NO_boxfile_puchal ? ' (پ: ' . $arTx->NO_boxfile_puchal . ')' : '')
+                                            ) ?: '-';
+                                        @endphp
                                         <tr class="hover:bg-slate-800/40 transition">
-                                            <td class="p-2.5 font-mono font-bold text-sky-400">{{ $arTx->barcode }}</td>
+                                            <td class="p-2.5 font-mono font-bold text-sky-400">{!! $archiverHighlight($arTx->barcode, $archiverSearch ?? '') !!}</td>
                                             <td class="p-2.5 font-bold text-slate-200">{{ trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $arTx->transactionType->name_kurdish ?? '-')) }}</td>
-                                            <td class="p-2.5 font-bold text-white">{{ $arTx->visitor_name }}</td>
-                                            <td class="p-2.5 font-mono text-emerald-400" dir="ltr">{{ $arTx->phone_number ?: '-' }}</td>
+                                            <td class="p-2.5 font-bold text-white">{!! $archiverHighlight($arTx->visitor_name, $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono text-emerald-400" dir="ltr">{!! $archiverHighlight($arTx->phone_number ?: '-', $archiverSearch ?? '') !!}</td>
                                             <td class="p-2.5">
-                                                <span class="font-bold text-slate-200">{{ $arTx->carMake->name_kurdish ?? '-' }}</span>
-                                                <span class="font-mono text-[11px] text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-700 mr-1" dir="ltr">{{ $arTx->plate_number }}</span>
+                                                <span class="font-bold text-slate-200">{!! $archiverHighlight($arTx->carMake->name_kurdish ?? '-', $archiverSearch ?? '') !!}</span>
+                                                <span class="font-mono text-[11px] text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-700 mr-1" dir="ltr">{!! $archiverHighlight($arTx->plate_number, $archiverSearch ?? '') !!}</span>
                                             </td>
-                                            <td class="p-2.5 font-mono text-[11px] text-amber-300 uppercase">{{ $arTx->chassis_number ?: '-' }}</td>
-                                            <td class="p-2.5 font-mono font-bold text-indigo-300">{{ $arTx->booklet_number ?: '-' }}</td>
-                                            <td class="p-2.5 font-mono text-teal-300">
-                                                {{ $arTx->NO_boxfile ? 'ب: ' . $arTx->NO_boxfile : '' }}
-                                                {{ $arTx->NO_boxfile_puchal ? ' (پ: ' . $arTx->NO_boxfile_puchal . ')' : '' }}
-                                                {{ (!$arTx->NO_boxfile && !$arTx->NO_boxfile_puchal) ? '-' : '' }}
-                                            </td>
+                                            <td class="p-2.5 font-mono text-[11px] text-amber-300 uppercase">{!! $archiverHighlight($arTx->chassis_number ?: '-', $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono font-bold text-indigo-300">{!! $archiverHighlight($arTx->booklet_number ?: '-', $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono text-teal-300">{!! $archiverHighlight($boxText, $archiverSearch ?? '') !!}</td>
                                             <td class="p-2.5 text-center">
                                                 <a href="{{ route('transactions.show', $arTx->id) }}" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold transition inline-flex items-center gap-1">
                                                     <i class="fa-solid fa-eye text-[10px]"></i> بینین
