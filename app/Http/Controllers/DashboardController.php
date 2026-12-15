@@ -351,11 +351,12 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        // 5. Archiver Booklet Statistics by Date & Types (NO MONEY!)
+        // 5. Archiver Booklet Statistics by Date, Boxfile & Types (NO MONEY!)
         $allTxTypes = \Illuminate\Support\Facades\Cache::remember('all_transaction_types', 3600, fn() => TransactionType::all());
-        $archiverFilter = $request->get('archiver_filter', 'today');
-        $archiverFrom = $request->get('from_date');
-        $archiverTo   = $request->get('to_date');
+        $archiverFilter  = $request->get('archiver_filter', 'today');
+        $archiverFrom    = $request->get('from_date');
+        $archiverTo      = $request->get('to_date');
+        $archiverBoxfile = trim((string) $request->get('boxfile', ''));
 
         $archiverQuery = Transaction::query()->withoutCompanionPledges()->where('is_submitted', true)->whereNull('cancelled_at');
 
@@ -364,6 +365,10 @@ class DashboardController extends Controller
                 Carbon::parse($archiverFrom)->startOfDay(),
                 Carbon::parse($archiverTo)->endOfDay(),
             ]);
+        } elseif ($archiverFrom) {
+            $archiverQuery->where('submitted_at', '>=', Carbon::parse($archiverFrom)->startOfDay());
+        } elseif ($archiverTo) {
+            $archiverQuery->where('submitted_at', '<=', Carbon::parse($archiverTo)->endOfDay());
         } elseif ($archiverFilter === 'today') {
             $archiverQuery->whereDate('submitted_at', today());
         } elseif ($archiverFilter === 'week') {
@@ -371,6 +376,13 @@ class DashboardController extends Controller
         } elseif ($archiverFilter === 'month') {
             $archiverQuery->whereMonth('submitted_at', now()->month)->whereYear('submitted_at', now()->year);
         } // 'all' means all submitted
+
+        if ($archiverBoxfile !== '') {
+            $archiverQuery->where(function ($q) use ($archiverBoxfile) {
+                $q->where('NO_boxfile', 'like', "%{$archiverBoxfile}%")
+                  ->orWhere('NO_boxfile_puchal', 'like', "%{$archiverBoxfile}%");
+            });
+        }
 
         $archiverCountsRaw = (clone $archiverQuery)
             ->select('transaction_type_id', DB::raw('count(*) as count'))
@@ -446,6 +458,7 @@ class DashboardController extends Controller
             'archiverFilter',
             'archiverFrom',
             'archiverTo',
+            'archiverBoxfile',
             'archiverCountsRaw',
             'archiverTotalCount',
             'typeDistribution',

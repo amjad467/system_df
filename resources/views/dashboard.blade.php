@@ -749,34 +749,78 @@
                 </div>
             </div>
 
-            <!-- Date Range Filter for Archiver Statistics -->
-            <form action="{{ route('dashboard') }}" method="GET" class="flex items-center justify-between flex-wrap gap-3 bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
+            <!-- Date Range & Boxfile Filter Bar for Archiver Statistics -->
+            @php
+                $hasCustomDate = !empty($archiverFrom) || !empty($archiverTo);
+                $hasBoxFilter  = !empty($archiverBoxfile);
+                $boxQueryParam = $hasBoxFilter ? ['boxfile' => $archiverBoxfile] : [];
+            @endphp
+            <form action="{{ route('dashboard') }}" method="GET" class="bg-slate-950/80 p-3.5 sm:p-4 rounded-2xl border border-slate-800/90 shadow-inner space-y-3">
                 <input type="hidden" name="view" value="{{ $activeRole }}">
-                <div class="flex items-center gap-2 flex-wrap text-xs">
-                    <span class="text-slate-300 font-bold">فلتەری کات:</span>
-                    <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'today']) }}" class="px-3 py-1.5 rounded-xl font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && empty($archiverFrom) ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:text-white' }}">
-                        ئەمڕۆ
-                    </a>
-                    <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'week']) }}" class="px-3 py-1.5 rounded-xl font-bold transition {{ ($archiverFilter ?? '') === 'week' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:text-white' }}">
-                        ئەم هەفتەیە
-                    </a>
-                    <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'month']) }}" class="px-3 py-1.5 rounded-xl font-bold transition {{ ($archiverFilter ?? '') === 'month' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:text-white' }}">
-                        ئەم مانگە
-                    </a>
-                    <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'all']) }}" class="px-3 py-1.5 rounded-xl font-bold transition {{ ($archiverFilter ?? '') === 'all' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:text-white' }}">
-                        سەرجەم کاتەکان
-                    </a>
-                </div>
+                <input type="hidden" name="archiver_filter" value="{{ $archiverFilter ?? 'today' }}">
 
-                <!-- Custom Range Inputs -->
-                <div class="flex items-center gap-2 text-xs flex-wrap">
-                    <span class="text-slate-400">یان دیاریکردنی بەروار:</span>
-                    <input type="date" name="from_date" value="{{ $archiverFrom ?? '' }}" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-xs text-white focus:outline-none focus:border-teal-400">
-                    <span class="text-slate-500">بۆ</span>
-                    <input type="date" name="to_date" value="{{ $archiverTo ?? '' }}" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-xs text-white focus:outline-none focus:border-teal-400">
-                    <button type="submit" class="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl transition">
-                        فلتەر
-                    </button>
+                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+                    <!-- Quick Time Presets -->
+                    <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                        <span class="text-slate-400 font-bold flex items-center gap-1.5 ml-1">
+                            <i class="fa-regular fa-clock text-teal-400"></i>
+                            <span>فلتەری کات:</span>
+                        </span>
+                        <div class="inline-flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'today'], $boxQueryParam)) }}"
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                                ئەمڕۆ
+                            </a>
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'week'], $boxQueryParam)) }}"
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                                ئەم هەفتەیە
+                            </a>
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'month'], $boxQueryParam)) }}"
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                                ئەم مانگە
+                            </a>
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'all'], $boxQueryParam)) }}"
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                                سەرجەم کاتەکان
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Custom Date Range + Boxfile Search + Actions -->
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1">
+                            <span class="text-slate-400 font-bold">لە:</span>
+                            <input type="date" name="from_date" value="{{ $archiverFrom ?? '' }}" style="color-scheme: dark;"
+                                   class="bg-transparent text-xs text-white font-mono focus:outline-none">
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1">
+                            <span class="text-slate-400 font-bold">بۆ:</span>
+                            <input type="date" name="to_date" value="{{ $archiverTo ?? '' }}" style="color-scheme: dark;"
+                                   class="bg-transparent text-xs text-white font-mono focus:outline-none">
+                        </div>
+
+                        <div class="relative">
+                            <i class="fa-solid fa-box-archive absolute right-2.5 top-1/2 -translate-y-1/2 text-teal-400 text-[11px]"></i>
+                            <input type="text" name="boxfile" value="{{ $archiverBoxfile ?? '' }}"
+                                   placeholder="ژمارەی بۆکس فایل..."
+                                   class="bg-slate-900 border border-slate-700/80 focus:border-teal-400 rounded-xl pr-8 pl-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none w-36 sm:w-44 font-mono">
+                        </div>
+
+                        <button type="submit" class="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-black rounded-xl shadow-lg shadow-teal-600/20 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-filter text-[11px]"></i>
+                            <span>فلتەرکردن</span>
+                        </button>
+
+                        @if($hasCustomDate || $hasBoxFilter)
+                            <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'today']) }}"
+                               class="px-3 py-1.5 bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white border border-slate-700 rounded-xl font-bold transition flex items-center gap-1"
+                               title="سڕینەوەی فلتەرەکان">
+                                <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                <span>ڕیسێت</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </form>
 
