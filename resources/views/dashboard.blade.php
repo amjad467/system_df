@@ -749,7 +749,7 @@
                 </div>
             </div>
 
-            <!-- Universal Search, Transaction Type & Date Range Filter Bar for Archiver Statistics -->
+            <!-- Universal Search, Transaction Type & Date Range Filter Console -->
             @php
                 $hasCustomDate   = !empty($archiverFrom) || !empty($archiverTo);
                 $hasArchiverSearch = !empty($archiverSearch);
@@ -760,25 +760,56 @@
                     'archiver_type'   => $archiverType ?? '',
                 ], fn($v) => $v !== '' && $v !== null);
             @endphp
-            <form action="{{ route('dashboard') }}" method="GET" class="bg-slate-950/85 p-3.5 sm:p-4 rounded-2xl border border-slate-800/90 shadow-inner space-y-3">
+            <form action="{{ route('dashboard') }}" method="GET" class="relative overflow-hidden rounded-2xl border-2 border-teal-500/45 bg-gradient-to-br from-slate-900 via-teal-950/35 to-slate-950 p-4 sm:p-5 shadow-2xl shadow-teal-950/40 space-y-4">
                 <input type="hidden" name="view" value="{{ $activeRole }}">
                 <input type="hidden" name="archiver_filter" value="{{ $archiverFilter ?? 'today' }}">
 
-                <!-- Row 1: Universal Search + Transaction Type Filter -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
-                    <div class="lg:col-span-7 relative">
-                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-400 text-sm"></i>
-                        <input type="text"
-                               name="archiver_search"
-                               value="{{ $archiverSearch ?? '' }}"
-                               placeholder="گەڕان بۆ هەموو شتێک: ژمارەی دەفتەر، تابلۆ، ئۆتۆمبێل، شاسی، ناو، مۆبایل، بۆکس، بارکۆد..."
-                               class="w-full bg-slate-900 border border-slate-700/80 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                <!-- Search Console Header & Quick Scope Hints -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-teal-500/20">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-500 text-slate-950 flex items-center justify-center text-base shadow-lg shadow-teal-500/30 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-white">ناوەندی گەڕانی گشتگیر و فلتەرکردن</h3>
+                            <p class="text-[11px] text-teal-300/90 font-semibold">بە خێرایی لەناو سەرجەم مامەڵە ئەرشیفکراوەکاندا بگەڕێ</p>
+                        </div>
                     </div>
 
-                    <div class="lg:col-span-5 flex items-center gap-2">
-                        <div class="relative flex-1">
-                            <i class="fa-solid fa-layer-group absolute right-3 top-1/2 -translate-y-1/2 text-teal-400 text-xs pointer-events-none"></i>
-                            <select name="archiver_type" class="w-full bg-slate-900 border border-slate-700/80 focus:border-teal-400 rounded-xl pr-9 pl-3 py-2 text-xs sm:text-sm text-white focus:outline-none">
+                    <div class="hidden md:flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
+                        <span class="px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-200 border border-teal-500/30">ژ. دەفتەر</span>
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-200 border border-sky-500/30">تابلۆ و ئۆتۆمبێل</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-200 border border-amber-500/30">شاسی (VIN)</span>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">ناو و مۆبایل</span>
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">بۆکس و بارکۆد</span>
+                    </div>
+                </div>
+
+                <!-- Row 1: Labeled Universal Search + Transaction Type + Action Buttons -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                    <div class="lg:col-span-6 space-y-1.5">
+                        <label class="text-[11px] font-black text-teal-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-keyboard text-[10px]"></i>
+                            <span>وشە یان ژمارەی گەڕان</span>
+                        </label>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-400 text-sm"></i>
+                            <input type="text"
+                                   name="archiver_search"
+                                   value="{{ $archiverSearch ?? '' }}"
+                                   placeholder="ژمارەی دەفتەر، تابلۆ، ئۆتۆمبێل، شاسی، ناو، مۆبایل، بۆکس..."
+                                   class="w-full bg-slate-950/90 border-2 border-teal-500/40 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/25 shadow-inner">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-1.5">
+                        <label class="text-[11px] font-black text-sky-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-[10px]"></i>
+                            <span>فلتەر بەگوێرەی جۆری مامەڵە</span>
+                        </label>
+                        <div class="relative">
+                            <i class="fa-solid fa-folder-tree absolute right-3.5 top-1/2 -translate-y-1/2 text-sky-400 text-xs pointer-events-none"></i>
+                            <select name="archiver_type" class="w-full bg-slate-950/90 border-2 border-slate-700 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-white focus:outline-none">
                                 <option value="">هەموو جۆرەکانی مامەڵە</option>
                                 @foreach($allTxTypes as $t)
                                     @php
@@ -790,66 +821,67 @@
                                 @endforeach
                             </select>
                         </div>
+                    </div>
 
-                        <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-teal-600/20 transition flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    <div class="lg:col-span-2 flex items-center gap-2">
+                        <button type="submit" class="flex-1 py-2.5 px-4 bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 text-slate-950 font-black text-sm rounded-xl shadow-lg shadow-teal-500/25 transition flex items-center justify-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-magnifying-glass"></i>
                             <span>گەڕان</span>
                         </button>
 
                         @if($hasAnyArchiverFilter)
                             <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'today']) }}"
-                               class="px-3 py-2 bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white border border-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0"
-                               title="سڕینەوەی فلتەرەکان">
-                                <i class="fa-solid fa-rotate-left text-[11px]"></i>
-                                <span>ڕیسێت</span>
+                               class="py-2.5 px-3 bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 rounded-xl text-xs font-black transition flex items-center justify-center shrink-0"
+                               title="سڕینەوەی هەموو فلتەرەکان">
+                                <i class="fa-solid fa-rotate-left"></i>
                             </a>
                         @endif
                     </div>
                 </div>
 
                 <!-- Row 2: Quick Time Presets + Custom Date Range -->
-                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
-                    <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                        <span class="text-slate-400 font-bold flex items-center gap-1.5 ml-1">
+                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 pt-3 border-t border-slate-800/90">
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                        <span class="text-slate-300 font-bold flex items-center gap-1.5">
                             <i class="fa-regular fa-clock text-teal-400"></i>
-                            <span>فلتەری کات:</span>
+                            <span>ماوەی کات:</span>
                         </span>
-                        <div class="inline-flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                        <div class="inline-flex flex-wrap items-center gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'today'], $preserveParams)) }}"
-                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 ئەمڕۆ
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'week'], $preserveParams)) }}"
-                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 ئەم هەفتەیە
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'month'], $preserveParams)) }}"
-                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 ئەم مانگە
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'all'], $preserveParams)) }}"
-                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 سەرجەم کاتەکان
                             </a>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap text-xs">
-                        <span class="text-slate-400 font-bold">یان دیاریکردنی بەروار:</span>
-                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1">
-                            <span class="text-slate-400 font-bold">لە:</span>
+                        <span class="text-slate-300 font-bold">یان دیاریکردنی بەروار:</span>
+                        <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
+                            <span class="text-teal-400 font-bold">لە:</span>
                             <input type="date" name="from_date" value="{{ $archiverFrom ?? '' }}" style="color-scheme: dark;"
                                    class="bg-transparent text-xs text-white font-mono focus:outline-none">
                         </div>
 
-                        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1">
-                            <span class="text-slate-400 font-bold">بۆ:</span>
+                        <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
+                            <span class="text-teal-400 font-bold">بۆ:</span>
                             <input type="date" name="to_date" value="{{ $archiverTo ?? '' }}" style="color-scheme: dark;"
                                    class="bg-transparent text-xs text-white font-mono focus:outline-none">
                         </div>
 
-                        <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-teal-600 text-teal-300 hover:text-white border border-teal-500/30 font-bold rounded-xl transition">
-                            جێبەجێکردنی بەروار
+                        <button type="submit" class="px-3.5 py-1.5 bg-slate-800 hover:bg-teal-600 text-teal-300 hover:text-white border border-teal-500/40 font-bold rounded-xl transition">
+                            جێبەجێکردن
                         </button>
                     </div>
                 </div>
