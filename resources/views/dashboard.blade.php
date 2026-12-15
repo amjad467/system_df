@@ -749,45 +749,93 @@
                 </div>
             </div>
 
-            <!-- Date Range & Boxfile Filter Bar for Archiver Statistics -->
+            <!-- Universal Search, Transaction Type & Date Range Filter Bar for Archiver Statistics -->
             @php
-                $hasCustomDate = !empty($archiverFrom) || !empty($archiverTo);
-                $hasBoxFilter  = !empty($archiverBoxfile);
-                $boxQueryParam = $hasBoxFilter ? ['boxfile' => $archiverBoxfile] : [];
+                $hasCustomDate   = !empty($archiverFrom) || !empty($archiverTo);
+                $hasArchiverSearch = !empty($archiverSearch);
+                $hasArchiverType   = !empty($archiverType);
+                $hasAnyArchiverFilter = $hasCustomDate || $hasArchiverSearch || $hasArchiverType;
+                $preserveParams = array_filter([
+                    'archiver_search' => $archiverSearch ?? '',
+                    'archiver_type'   => $archiverType ?? '',
+                ], fn($v) => $v !== '' && $v !== null);
             @endphp
-            <form action="{{ route('dashboard') }}" method="GET" class="bg-slate-950/80 p-3.5 sm:p-4 rounded-2xl border border-slate-800/90 shadow-inner space-y-3">
+            <form action="{{ route('dashboard') }}" method="GET" class="bg-slate-950/85 p-3.5 sm:p-4 rounded-2xl border border-slate-800/90 shadow-inner space-y-3">
                 <input type="hidden" name="view" value="{{ $activeRole }}">
                 <input type="hidden" name="archiver_filter" value="{{ $archiverFilter ?? 'today' }}">
 
-                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-                    <!-- Quick Time Presets -->
+                <!-- Row 1: Universal Search + Transaction Type Filter -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+                    <div class="lg:col-span-7 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-400 text-sm"></i>
+                        <input type="text"
+                               name="archiver_search"
+                               value="{{ $archiverSearch ?? '' }}"
+                               placeholder="گەڕان بۆ هەموو شتێک: ژمارەی دەفتەر، تابلۆ، ئۆتۆمبێل، شاسی، ناو، مۆبایل، بۆکس، بارکۆد..."
+                               class="w-full bg-slate-900 border border-slate-700/80 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                    </div>
+
+                    <div class="lg:col-span-5 flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-layer-group absolute right-3 top-1/2 -translate-y-1/2 text-teal-400 text-xs pointer-events-none"></i>
+                            <select name="archiver_type" class="w-full bg-slate-900 border border-slate-700/80 focus:border-teal-400 rounded-xl pr-9 pl-3 py-2 text-xs sm:text-sm text-white focus:outline-none">
+                                <option value="">هەموو جۆرەکانی مامەڵە</option>
+                                @foreach($allTxTypes as $t)
+                                    @php
+                                        $tName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $t->name_kurdish ?? '-'));
+                                    @endphp
+                                    <option value="{{ $t->id }}" {{ (string)($archiverType ?? '') === (string)$t->id ? 'selected' : '' }}>
+                                        {{ $tName }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-teal-600/20 transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            <span>گەڕان</span>
+                        </button>
+
+                        @if($hasAnyArchiverFilter)
+                            <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'today']) }}"
+                               class="px-3 py-2 bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white border border-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0"
+                               title="سڕینەوەی فلتەرەکان">
+                                <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                <span>ڕیسێت</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Row 2: Quick Time Presets + Custom Date Range -->
+                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
                     <div class="flex items-center gap-1.5 flex-wrap text-xs">
                         <span class="text-slate-400 font-bold flex items-center gap-1.5 ml-1">
                             <i class="fa-regular fa-clock text-teal-400"></i>
                             <span>فلتەری کات:</span>
                         </span>
                         <div class="inline-flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'today'], $boxQueryParam)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'today'], $preserveParams)) }}"
+                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 ئەمڕۆ
                             </a>
-                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'week'], $boxQueryParam)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'week'], $preserveParams)) }}"
+                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 ئەم هەفتەیە
                             </a>
-                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'month'], $boxQueryParam)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'month'], $preserveParams)) }}"
+                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 ئەم مانگە
                             </a>
-                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'all'], $boxQueryParam)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                            <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'all'], $preserveParams)) }}"
+                               class="px-3 py-1 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
                                 سەرجەم کاتەکان
                             </a>
                         </div>
                     </div>
 
-                    <!-- Custom Date Range + Boxfile Search + Actions -->
                     <div class="flex items-center gap-2 flex-wrap text-xs">
+                        <span class="text-slate-400 font-bold">یان دیاریکردنی بەروار:</span>
                         <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1">
                             <span class="text-slate-400 font-bold">لە:</span>
                             <input type="date" name="from_date" value="{{ $archiverFrom ?? '' }}" style="color-scheme: dark;"
@@ -800,26 +848,9 @@
                                    class="bg-transparent text-xs text-white font-mono focus:outline-none">
                         </div>
 
-                        <div class="relative">
-                            <i class="fa-solid fa-box-archive absolute right-2.5 top-1/2 -translate-y-1/2 text-teal-400 text-[11px]"></i>
-                            <input type="text" name="boxfile" value="{{ $archiverBoxfile ?? '' }}"
-                                   placeholder="ژمارەی بۆکس فایل..."
-                                   class="bg-slate-900 border border-slate-700/80 focus:border-teal-400 rounded-xl pr-8 pl-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none w-36 sm:w-44 font-mono">
-                        </div>
-
-                        <button type="submit" class="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-black rounded-xl shadow-lg shadow-teal-600/20 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-filter text-[11px]"></i>
-                            <span>فلتەرکردن</span>
+                        <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-teal-600 text-teal-300 hover:text-white border border-teal-500/30 font-bold rounded-xl transition">
+                            جێبەجێکردنی بەروار
                         </button>
-
-                        @if($hasCustomDate || $hasBoxFilter)
-                            <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'today']) }}"
-                               class="px-3 py-1.5 bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white border border-slate-700 rounded-xl font-bold transition flex items-center gap-1"
-                               title="سڕینەوەی فلتەرەکان">
-                                <i class="fa-solid fa-rotate-left text-[11px]"></i>
-                                <span>ڕیسێت</span>
-                            </a>
-                        @endif
                     </div>
                 </div>
             </form>
@@ -831,7 +862,8 @@
                         $cleanTypeName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $type->name_kurdish ?? '-'));
                         $countForType = $archiverCountsRaw[$type->id] ?? 0;
                     @endphp
-                    <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition text-right space-y-1 shadow-sm">
+                    <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => $archiverFilter ?? 'today', 'from_date' => $archiverFrom, 'to_date' => $archiverTo, 'archiver_search' => $archiverSearch, 'archiver_type' => $type->id])) }}"
+                       class="bg-slate-950 p-3.5 rounded-2xl border {{ (string)($archiverType ?? '') === (string)$type->id ? 'border-teal-400 ring-2 ring-teal-500/30' : 'border-slate-800 hover:border-teal-500/50' }} transition text-right space-y-1 shadow-sm block">
                         <span class="text-[11px] font-bold text-slate-300 block truncate" title="{{ $type->name_kurdish }}">
                             {{ $cleanTypeName }}
                         </span>
@@ -839,9 +871,72 @@
                             <span class="text-xl sm:text-2xl font-black font-mono text-teal-400">{{ number_format($countForType) }}</span>
                             <span class="text-[10px] text-slate-500 font-sans">مامەڵە</span>
                         </div>
-                    </div>
+                    </a>
                 @endforeach
             </div>
+
+            <!-- Matching Archived Transactions Results Table (Strictly NO MONEY, shown when searching/filtering) -->
+            @if(isset($archiverResults) && ($hasAnyArchiverFilter))
+                <div class="bg-slate-950/90 border border-teal-500/30 rounded-2xl overflow-hidden shadow-lg">
+                    <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-xs">
+                        <span class="font-black text-teal-300 flex items-center gap-2">
+                            <i class="fa-solid fa-table-list"></i>
+                            <span>ئەنجامی گەڕان و فلتەر ({{ $archiverResults->count() }} لە {{ number_format($archiverTotalCount) }} مامەڵە)</span>
+                        </span>
+                        <span class="text-[11px] text-slate-400">بێ داتای دارایی</span>
+                    </div>
+
+                    @if($archiverResults->isEmpty())
+                        <div class="p-6 text-center text-xs text-slate-400">
+                            هیچ مامەڵەیەکی ئەرشیفکراو نەدۆزرایەوە بۆ ئەم گەڕانە.
+                        </div>
+                    @else
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-xs text-slate-200">
+                                <thead class="bg-slate-900/80 text-slate-400 text-[11px] border-b border-slate-800">
+                                    <tr>
+                                        <th class="p-2.5">بارکۆد</th>
+                                        <th class="p-2.5">جۆری مامەڵە</th>
+                                        <th class="p-2.5">خاوەن مامەڵە</th>
+                                        <th class="p-2.5">مۆبایل</th>
+                                        <th class="p-2.5">ئۆتۆمبێل و تابلۆ</th>
+                                        <th class="p-2.5">ژ. شاسی (VIN)</th>
+                                        <th class="p-2.5">ژ. دەفتەر</th>
+                                        <th class="p-2.5">بۆکس فایل</th>
+                                        <th class="p-2.5 text-center">کردار</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/70">
+                                    @foreach($archiverResults as $arTx)
+                                        <tr class="hover:bg-slate-800/40 transition">
+                                            <td class="p-2.5 font-mono font-bold text-sky-400">{{ $arTx->barcode }}</td>
+                                            <td class="p-2.5 font-bold text-slate-200">{{ trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $arTx->transactionType->name_kurdish ?? '-')) }}</td>
+                                            <td class="p-2.5 font-bold text-white">{{ $arTx->visitor_name }}</td>
+                                            <td class="p-2.5 font-mono text-emerald-400" dir="ltr">{{ $arTx->phone_number ?: '-' }}</td>
+                                            <td class="p-2.5">
+                                                <span class="font-bold text-slate-200">{{ $arTx->carMake->name_kurdish ?? '-' }}</span>
+                                                <span class="font-mono text-[11px] text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-700 mr-1" dir="ltr">{{ $arTx->plate_number }}</span>
+                                            </td>
+                                            <td class="p-2.5 font-mono text-[11px] text-amber-300 uppercase">{{ $arTx->chassis_number ?: '-' }}</td>
+                                            <td class="p-2.5 font-mono font-bold text-indigo-300">{{ $arTx->booklet_number ?: '-' }}</td>
+                                            <td class="p-2.5 font-mono text-teal-300">
+                                                {{ $arTx->NO_boxfile ? 'ب: ' . $arTx->NO_boxfile : '' }}
+                                                {{ $arTx->NO_boxfile_puchal ? ' (پ: ' . $arTx->NO_boxfile_puchal . ')' : '' }}
+                                                {{ (!$arTx->NO_boxfile && !$arTx->NO_boxfile_puchal) ? '-' : '' }}
+                                            </td>
+                                            <td class="p-2.5 text-center">
+                                                <a href="{{ route('transactions.show', $arTx->id) }}" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold transition inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-eye text-[10px]"></i> بینین
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             <!-- Grand Total Count for Archiver -->
             <div class="flex items-center justify-between bg-slate-950 px-4 py-2.5 rounded-2xl border border-slate-800 text-xs">

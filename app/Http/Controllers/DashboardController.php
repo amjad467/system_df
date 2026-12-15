@@ -351,12 +351,13 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        // 5. Archiver Booklet Statistics by Date, Boxfile & Types (NO MONEY!)
+        // 5. Archiver Booklet Statistics by Date, Universal Search & Transaction Type (NO MONEY!)
         $allTxTypes = \Illuminate\Support\Facades\Cache::remember('all_transaction_types', 3600, fn() => TransactionType::all());
-        $archiverFilter  = $request->get('archiver_filter', 'today');
-        $archiverFrom    = $request->get('from_date');
-        $archiverTo      = $request->get('to_date');
-        $archiverBoxfile = trim((string) $request->get('boxfile', ''));
+        $archiverFilter = $request->get('archiver_filter', 'today');
+        $archiverFrom   = $request->get('from_date');
+        $archiverTo     = $request->get('to_date');
+        $archiverSearch = trim((string) ($request->get('archiver_search') ?? $request->get('boxfile') ?? ''));
+        $archiverType   = $request->get('archiver_type');
 
         $archiverQuery = Transaction::query()->withoutCompanionPledges()->where('is_submitted', true)->whereNull('cancelled_at');
 
@@ -377,12 +378,31 @@ class DashboardController extends Controller
             $archiverQuery->whereMonth('submitted_at', now()->month)->whereYear('submitted_at', now()->year);
         } // 'all' means all submitted
 
-        if ($archiverBoxfile !== '') {
-            $archiverQuery->where(function ($q) use ($archiverBoxfile) {
-                $q->where('NO_boxfile', 'like', "%{$archiverBoxfile}%")
-                  ->orWhere('NO_boxfile_puchal', 'like', "%{$archiverBoxfile}%");
+        if ($archiverSearch !== '') {
+            $archiverQuery->where(function ($q) use ($archiverSearch) {
+                $q->where('NO_boxfile', 'like', "%{$archiverSearch}%")
+                  ->orWhere('NO_boxfile_puchal', 'like', "%{$archiverSearch}%")
+                  ->orWhere('booklet_number', 'like', "%{$archiverSearch}%")
+                  ->orWhere('plate_number', 'like', "%{$archiverSearch}%")
+                  ->orWhere('chassis_number', 'like', "%{$archiverSearch}%")
+                  ->orWhere('visitor_name', 'like', "%{$archiverSearch}%")
+                  ->orWhere('visitor_name_eng', 'like', "%{$archiverSearch}%")
+                  ->orWhere('phone_number', 'like', "%{$archiverSearch}%")
+                  ->orWhere('barcode', 'like', "%{$archiverSearch}%")
+                  ->orWhereHas('carMake', function ($mq) use ($archiverSearch) {
+                      $mq->where('name_kurdish', 'like', "%{$archiverSearch}%")
+                         ->orWhere('name_english', 'like', "%{$archiverSearch}%");
+                  });
             });
         }
+
+        if (!empty($archiverType)) {
+            $archiverQuery->where('transaction_type_id', $archiverType);
+        }
+
+        $archiverResults = ($archiverSearch !== '' || !empty($archiverType) || $archiverFrom || $archiverTo)
+            ? (clone $archiverQuery)->with(['transactionType', 'carMake', 'plateType'])->orderByDesc('submitted_at')->take(50)->get()
+            : collect();
 
         $archiverCountsRaw = (clone $archiverQuery)
             ->select('transaction_type_id', DB::raw('count(*) as count'))
@@ -458,7 +478,9 @@ class DashboardController extends Controller
             'archiverFilter',
             'archiverFrom',
             'archiverTo',
-            'archiverBoxfile',
+            'archiverSearch',
+            'archiverType',
+            'archiverResults',
             'archiverCountsRaw',
             'archiverTotalCount',
             'typeDistribution',
