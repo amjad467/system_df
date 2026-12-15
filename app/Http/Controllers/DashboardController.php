@@ -361,6 +361,12 @@ class DashboardController extends Controller
 
         $archiverQuery = Transaction::query()->withoutCompanionPledges()->where('is_submitted', true)->whereNull('cancelled_at');
 
+        $hasExplicitDateFilter = ($archiverFrom || $archiverTo);
+        // If user is searching by text and didn't pick a custom date range, search across ALL time (don't trap inside default 'today')
+        $effectiveArchiverFilter = ($archiverSearch !== '' && !$hasExplicitDateFilter && $archiverFilter === 'today')
+            ? 'all'
+            : $archiverFilter;
+
         if ($archiverFrom && $archiverTo) {
             $archiverQuery->whereBetween('submitted_at', [
                 Carbon::parse($archiverFrom)->startOfDay(),
@@ -370,35 +376,56 @@ class DashboardController extends Controller
             $archiverQuery->where('submitted_at', '>=', Carbon::parse($archiverFrom)->startOfDay());
         } elseif ($archiverTo) {
             $archiverQuery->where('submitted_at', '<=', Carbon::parse($archiverTo)->endOfDay());
-        } elseif ($archiverFilter === 'today') {
+        } elseif ($effectiveArchiverFilter === 'today') {
             $archiverQuery->whereDate('submitted_at', today());
-        } elseif ($archiverFilter === 'week') {
+        } elseif ($effectiveArchiverFilter === 'week') {
             $archiverQuery->whereBetween('submitted_at', [now()->startOfWeek(), now()->endOfWeek()]);
-        } elseif ($archiverFilter === 'month') {
+        } elseif ($effectiveArchiverFilter === 'month') {
             $archiverQuery->whereMonth('submitted_at', now()->month)->whereYear('submitted_at', now()->year);
         } // 'all' means all submitted
 
         if ($archiverSearch !== '') {
-            $archiverQuery->where(function ($q) use ($archiverSearch) {
-                $q->where('NO_boxfile', 'like', "%{$archiverSearch}%")
-                  ->orWhere('NO_boxfile_puchal', 'like', "%{$archiverSearch}%")
-                  ->orWhere('booklet_number', 'like', "%{$archiverSearch}%")
-                  ->orWhere('plate_number', 'like', "%{$archiverSearch}%")
-                  ->orWhere('chassis_number', 'like', "%{$archiverSearch}%")
-                  ->orWhere('visitor_name', 'like', "%{$archiverSearch}%")
-                  ->orWhere('visitor_name_eng', 'like', "%{$archiverSearch}%")
-                  ->orWhere('phone_number', 'like', "%{$archiverSearch}%")
-                  ->orWhere('barcode', 'like', "%{$archiverSearch}%")
-                  ->orWhereHas('carMake', function ($mq) use ($archiverSearch) {
-                      $mq->where('name_kurdish', 'like', "%{$archiverSearch}%")
-                         ->orWhere('name_english', 'like', "%{$archiverSearch}%");
-                  });
+            // Normalize Kurdish/Arabic digits and letter variants (ک/ك, ی/ي/ى)
+            $norm = strtr($archiverSearch, [
+                '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+                '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+                '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+                '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            ]);
+            $kuVariant = str_replace(['ك', 'ي', 'ى'], ['ک', 'ی', 'ی'], $norm);
+            $arVariant = str_replace(['ک', 'ی'], ['ك', 'ي'], $norm);
+            $noSpaces  = preg_replace('/\s+/', '', $norm);
+
+            $searchTerms = array_values(array_unique(array_filter([$archiverSearch, $norm, $kuVariant, $arVariant])));
+
+            $archiverQuery->where(function ($q) use ($searchTerms, $noSpaces) {
+                foreach ($searchTerms as $term) {
+                    $q->orWhere('NO_boxfile', 'like', "%{$term}%")
+                      ->orWhere('NO_boxfile_puchal', 'like', "%{$term}%")
+                      ->orWhere('booklet_number', 'like', "%{$term}%")
+                      ->orWhere('plate_number', 'like', "%{$term}%")
+                      ->orWhere('chassis_number', 'like', "%{$term}%")
+                      ->orWhere('visitor_name', 'like', "%{$term}%")
+                      ->orWhere('visitor_name_eng', 'like', "%{$term}%")
+                      ->orWhere('phone_number', 'like', "%{$term}%")
+                      ->orWhere('barcode', 'like', "%{$term}%")
+                      ->orWhereHas('carMake', function ($mq) use ($term) {
+                          $mq->where('name_kurdish', 'like', "%{$term}%")
+                             ->orWhere('name_english', 'like', "%{$term}%");
+                      });
+                }
+                if ($noSpaces !== '') {
+                    $q->orWhereRaw("REPLACE(COALESCE(plate_number, ''), ' ', '') LIKE ?", ["%{$noSpaces}%"])
+                      ->orWhereRaw("REPLACE(COALESCE(chassis_number, ''), ' ', '') LIKE ?", ["%{$noSpaces}%"]);
+                }
             });
         }
 
         if (!empty($archiverType)) {
             $archiverQuery->where('transaction_type_id', $archiverType);
         }
+
+        $archiverFilter = $effectiveArchiverFilter;
 
         $archiverResults = ($archiverSearch !== '' || !empty($archiverType) || $archiverFrom || $archiverTo)
             ? (clone $archiverQuery)->with(['transactionType', 'carMake', 'plateType'])->orderByDesc('submitted_at')->take(50)->get()
