@@ -25,3 +25,5 @@ Thumbs.db
 *.accdb
 cloudflared.exe
 *.exe
+/otombil_system/
+/database/backups/
