@@ -64,7 +64,7 @@ class Transaction extends Model
      */
     public function getLinkedPledgeOrParent(bool $withTrashed = false): ?Transaction
     {
-        if ((int)$this->transaction_type_id === 1) {
+        if (in_array((int)$this->transaction_type_id, [1, 2])) {
             $query = $this->relatedTransactions();
             if ($withTrashed) {
                 $query = $query->withTrashed();
@@ -88,7 +88,7 @@ class Transaction extends Model
      */
     public function getLinkedCompanions(bool $withTrashed = false): \Illuminate\Support\Collection
     {
-        if ((int)$this->transaction_type_id === 1) {
+        if (in_array((int)$this->transaction_type_id, [1, 2])) {
             $query = $this->relatedTransactions();
             if ($withTrashed) {
                 $query = $query->withTrashed();
@@ -259,7 +259,7 @@ class Transaction extends Model
      */
     public function getLinkedGuarantorPledge(bool $withTrashed = false): ?Transaction
     {
-        if ((int)$this->transaction_type_id === 1) {
+        if (in_array((int)$this->transaction_type_id, [1, 2])) {
             $query = $this->relatedTransactions();
             if ($withTrashed) {
                 $query = $query->withTrashed();

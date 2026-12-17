@@ -128,7 +128,7 @@
                 </div>
 
                 <!-- 2.5 جۆری ناسنامە / دانیشتووی هاووڵاتی (پێش ناوی کەسەکە) -->
-                <div x-show="parseInt(typeId) === 1" x-cloak class="md:col-span-2 p-3 bg-white/70 border border-slate-300 rounded-xl space-y-2">
+                <div x-show="[1, 2].includes(parseInt(typeId))" x-cloak class="md:col-span-2 p-3 bg-white/70 border border-slate-300 rounded-xl space-y-2">
                     <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-passport text-sky-600"></i>
                         <span>جۆری ناسنامە / دانیشتووی هاووڵاتی</span>
@@ -333,7 +333,7 @@
                 <div x-show="hasGuarantor" x-cloak class="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 rounded-xl bg-white/70 border border-indigo-500/30">
                     <div>
                         <label class="block text-xs font-bold text-indigo-700 mb-1">دانیشتووی (وڵاتی هاووڵاتی) *</label>
-                        <select name="citizen_country" :required="parseInt(typeId) === 1 && hasGuarantor"
+                        <select name="citizen_country" :required="[1, 2].includes(parseInt(typeId)) && hasGuarantor"
                                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-bold">
                             @foreach(['ئێران', 'تورکیا', 'عێراق', 'سوریا', 'ئوردن', 'لوبنان', 'دەوڵەتانی تر'] as $country)
                                 <option value="{{ $country }}" {{ old('citizen_country', $transaction->citizen_country) === $country ? 'selected' : '' }}>{{ $country }}</option>

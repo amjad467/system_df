@@ -2060,6 +2060,58 @@ class TransactionController extends Controller
                     AuditLogger::log('دروستکردنی بەڵێننامەی کەفیل (دووەم بەڵێننامە)', Transaction::class, $guarantorTx->id, "دروستکردنی بەڵێننامەی کەفیل بۆ دەرهێنانی دەفتەر بە بارکۆدی: {$guarantorBarcode}", null, $guarantorPledgeData);
                     $tx->created_guarantor_pledge_barcode = $guarantorBarcode;
                 }
+            } elseif ((int)$request->transaction_type_id === 2 && $request->boolean('has_guarantor')) {
+                // ئەگەر لە کاتی تازەکردنەوەی دەفتەردا کەفیل هەبێت، بەڵێننامەی کەفیل بە شێوەی ئۆتۆماتیکی دروست دەکرێت
+                $pledgeType = TransactionType::where('name_kurdish', 'like', '%بەڵێننامە%')->first();
+                $pledgeTypeId = $pledgeType ? $pledgeType->id : 6;
+                $guarantorBarcode = $barcode . '-2';
+                $guarantorFees = FeeCalculatorService::calculate($pledgeTypeId, 1, false, null, null, false);
+                $guarantorPledgeData = [
+                    'parent_transaction_id' => $tx->id,
+                    'transaction_type_id' => $pledgeTypeId,
+                    'is_guarantor_pledge' => true,
+                    'has_guarantor' => true,
+                    'citizen_country' => $tx->citizen_country,
+                    'guarantor_name' => $tx->guarantor_name,
+                    'guarantor_passport_number' => $tx->guarantor_passport_number,
+                    'guarantor_passport_issue_date' => $tx->guarantor_passport_issue_date,
+                    'guarantor_passport_issue_place' => $tx->guarantor_passport_issue_place,
+                    'guarantor_address' => $tx->guarantor_address,
+                    'guarantor_phone' => $tx->guarantor_phone,
+                    'traffic_directorate_id' => $tx->traffic_directorate_id,
+                    'director_id' => $tx->director_id,
+                    'plate_type_id' => $tx->plate_type_id,
+                    'car_make_id' => $tx->car_make_id,
+                    'car_color_id' => $tx->car_color_id,
+                    'visitor_name' => $tx->visitor_name,
+                    'visitor_name_eng' => $tx->visitor_name_eng,
+                    'second_driver_name' => $tx->second_driver_name,
+                    'second_driver_name_eng' => $tx->second_driver_name_eng,
+                    'phone_number' => $tx->phone_number,
+                    'passport_number' => $tx->passport_number,
+                    'address' => $tx->address,
+                    'passport_issue_date' => $tx->passport_issue_date,
+                    'passport_issue_place' => $tx->passport_issue_place,
+                    'plate_number' => $tx->plate_number,
+                    'model_year' => $tx->model_year,
+                    'chassis_number' => $tx->chassis_number,
+                    'piston_count' => $tx->piston_count ?? 4,
+                    'salana_number' => $tx->salana_number,
+                    'barcode' => $guarantorBarcode,
+                    'num_years' => 1,
+                    'pay_amount_years' => $guarantorFees['pay_amount_years'],
+                    'pay_stamp' => $guarantorFees['pay_stamp'],
+                    'pay_form' => $guarantorFees['pay_form'],
+                    'pay_fine' => $guarantorFees['pay_fine'],
+                    'pay_inspection' => $guarantorFees['pay_inspection'],
+                    'total_pay' => $guarantorFees['total_pay'],
+                    'transaction_date' => now(),
+                    'user_input' => auth()->user()?->name ?? 'کارمەند',
+                    'is_returned' => false,
+                ];
+                $guarantorTx = Transaction::create($guarantorPledgeData);
+                AuditLogger::log('دروستکردنی بەڵێننامەی کەفیل بۆ تازەکردنەوە', Transaction::class, $guarantorTx->id, "دروستکردنی بەڵێننامەی کەفیل بۆ تازەکردنەوەی دەفتەر بە بارکۆدی: {$guarantorBarcode}", null, $guarantorPledgeData);
+                $tx->created_guarantor_pledge_barcode = $guarantorBarcode;
             }
 
             return $tx;
@@ -2361,8 +2413,8 @@ class TransactionController extends Controller
             AuditLogger::log('هاوکاتکردنی ئۆتۆماتیکی زانیاری بەڵێننامەی بەستراو', Transaction::class, $linkedPledge->id, "هاوکاتکرا لەگەڵ دەرهێنانی دەفتەر بە بارکۆدی: {$transaction->barcode}", null, $sharedFields);
         }
 
-        // If Type 1 booklet newly enabled has_guarantor during edit and doesn't have a guarantor pledge yet, create it
-        if ((int)$transaction->transaction_type_id === 1 && $request->boolean('has_guarantor') && !$transaction->getLinkedGuarantorPledge()) {
+        // If Type 1 or Type 2 booklet newly enabled has_guarantor during edit and doesn't have a guarantor pledge yet, create it
+        if (in_array((int)$transaction->transaction_type_id, [1, 2]) && $request->boolean('has_guarantor') && !$transaction->getLinkedGuarantorPledge()) {
             $pledgeType = TransactionType::where('name_kurdish', 'like', '%بەڵێننامە%')->first();
             $pledgeTypeId = $pledgeType ? $pledgeType->id : 6;
             $hasExistingPrimaryPledge = (bool)$transaction->getLinkedPledgeOrParent();

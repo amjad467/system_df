@@ -778,7 +778,7 @@
                 </div>
 
                 <!-- 1.5 Residency / ID Type Selector (پێش ناوی کەسەکە: هەرێم یان دەرەوەی هەرێم) -->
-                <div x-show="parseInt(typeId) === 1" x-cloak
+                <div x-show="[1, 2].includes(parseInt(typeId))" x-cloak
                      id="input_residencyType"
                      :class="missingField === 'residencyType' ? 'border-rose-500 ring-2 ring-rose-500/40' : 'border-slate-200 dark:border-slate-200'"
                      class="p-2 bg-slate-50 dark:bg-slate-50/70 border rounded-xl space-y-1.5 transition">
@@ -985,8 +985,8 @@
                     </div>
                 </div>
 
-                <!-- 8. Guarantor Section (بەڵێننامەی کەفیل - تەنها بۆ دەرهێنانی دەفتەر) -->
-                <div x-show="typeId == 1" x-cloak class="pt-1.5">
+                <!-- 8. Guarantor Section (بەڵێننامەی کەفیل - بۆ دەرهێنان و تازەکردنەوەی دەفتەر) -->
+                <div x-show="[1, 2].includes(parseInt(typeId))" x-cloak class="pt-1.5">
                     <div class="rounded-xl border transition p-2.5"
                          :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
@@ -1012,7 +1012,7 @@
                             <!-- وڵاتی کەفیل -->
                             <div>
                                 <label class="block text-[10px] font-black text-indigo-800 dark:text-indigo-700 mb-1">وڵاتی کەفیل (دانیشتووی) *</label>
-                                <select name="citizen_country" x-model="citizenCountry" :required="typeId == 1 && hasGuarantor"
+                                <select name="citizen_country" x-model="citizenCountry" :required="[1, 2].includes(parseInt(typeId)) && hasGuarantor"
                                         class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 dark:text-slate-900">
                                     <option value="عێراق">عێراق</option>
                                     <option value="ئێران">ئێران</option>
@@ -1027,7 +1027,7 @@
                             <!-- ناوی سیانی کەفیل -->
                             <div>
                                 <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ناوی سیانی کەفیل *</label>
-                                <input type="text" name="guarantor_name" x-model="guarantorName" :required="typeId == 1 && hasGuarantor"
+                                <input type="text" name="guarantor_name" x-model="guarantorName" :required="[1, 2].includes(parseInt(typeId)) && hasGuarantor"
                                        @input="onKurdishInput($event, 'guarantorName')"
                                        placeholder="ناوی سیانی کەفیل بە کوردی"
                                        class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-900">
@@ -1037,14 +1037,14 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ژمارەی ناسنامە / پاسپۆرتی کەفیل *</label>
-                                    <input type="text" name="guarantor_passport_number" x-model="guarantorPassportNumber" :required="typeId == 1 && hasGuarantor"
+                                    <input type="text" name="guarantor_passport_number" x-model="guarantorPassportNumber" :required="[1, 2].includes(parseInt(typeId)) && hasGuarantor"
                                            @input="onEnglishInput($event, 'guarantorPassportNumber')" dir="ltr" lang="en" style="text-transform: uppercase;"
                                            placeholder="A12345678"
                                            class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-900 uppercase">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">مۆبایلی کەفیل *</label>
-                                    <input type="text" name="guarantor_phone" x-model="guarantorPhone" :required="typeId == 1 && hasGuarantor" dir="ltr"
+                                    <input type="text" name="guarantor_phone" x-model="guarantorPhone" :required="[1, 2].includes(parseInt(typeId)) && hasGuarantor" dir="ltr"
                                            placeholder="0770..."
                                            class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-900">
                                 </div>
@@ -1200,7 +1200,7 @@
                             <span>بەڵێننامەی یاسایی (هاووڵاتی):</span>
                             <span class="font-mono" x-text="formatNumber(fees.pledgeTotal)"></span>
                         </div>
-                        <div x-show="typeId == 1 && hasGuarantor" x-cloak class="flex justify-between text-indigo-600 dark:text-indigo-600 font-semibold">
+                        <div x-show="[1, 2].includes(parseInt(typeId)) && hasGuarantor" x-cloak class="flex justify-between text-indigo-600 dark:text-indigo-600 font-semibold">
                             <span>بەڵێننامەی کەفیل:</span>
                             <span class="font-mono" x-text="formatNumber(fees.guarantorPledgeTotal)"></span>
                         </div>
@@ -2510,7 +2510,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             const pledgeStamp = (pledgeRate.pledge_stamp_pay && parseFloat(pledgeRate.pledge_stamp_pay) > 0) ? parseFloat(pledgeRate.pledge_stamp_pay) : ((pledgeRate.stamp_pay && parseFloat(pledgeRate.stamp_pay) > 0) ? parseFloat(pledgeRate.stamp_pay) : 4000);
             const pledgeForm = (pledgeRate.form_pay && parseFloat(pledgeRate.form_pay) > 0) ? parseFloat(pledgeRate.form_pay) : 5000;
             this.fees.pledgeTotal = (typeId === 1) ? (pledgeTasdiq + pledgeStamp + pledgeForm) : 0;
-            this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeTasdiq : 0;
+            this.fees.guarantorPledgeTotal = (typeId === 1 && this.hasGuarantor) ? pledgeTasdiq : (typeId === 2 && this.hasGuarantor ? (pledgeTasdiq + pledgeStamp + pledgeForm) : 0);
 
             this.fees.totalPay = main + stamp + form + inspection + fine;
         },
@@ -2588,7 +2588,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                 }
             }
 
-            if (parseInt(this.typeId) === 1 && !this.residencyType) {
+            if ([1, 2].includes(parseInt(this.typeId)) && !this.residencyType) {
                 this.validationError = 'تکایە سەرەتا جۆری ناسنامە / دانیشتووی هاووڵاتی دیاری بکە (هەرێمی کوردستان یان دەرەوەی هەرێم)!';
                 this.missingField = 'residencyType';
                 const el = document.getElementById('input_residencyType');
@@ -2598,7 +2598,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                 return;
             }
 
-            if (parseInt(this.typeId) === 1 && this.hasGuarantor) {
+            if ([1, 2].includes(parseInt(this.typeId)) && this.hasGuarantor) {
                 if (!this.guarantorName || !this.guarantorPassportNumber || !this.guarantorPhone) {
                     this.validationError = 'تکایە هەموو زانیارییە سەرەکییەکانی کەفیل (ناو، ژمارەی ناسنامە/پاسپۆرت، مۆبایل) پڕبکەرەوە!';
                     return;
