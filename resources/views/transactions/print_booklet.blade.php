@@ -788,7 +788,7 @@
                                 $carEnName = $sourceText !== '' ? strtoupper($sourceText) : 'CAR';
                             }
                         }
-                        $rawCarEn = trim($carEnName . ($transaction->model_year ? " (Model: {$transaction->model_year})" : ''));
+                        $rawCarEn = trim($carEnName . ($transaction->model_year ? " ({$transaction->model_year})" : ''));
                         $formattedCarEn = wrapBookletCarText($rawCarEn, 28);
                     @endphp
                     <div id="f-cen-make" class="calibrated-field field-en font-black uppercase multiline-field text-left" data-fid="f-cen-make" data-name-ku="جۆر و مۆدێل (ئینگلیزی)" data-name-en="Make & Model" style="top: 24.5mm; left: 45mm; min-width: 80mm;">
@@ -846,7 +846,7 @@
 
                     <!-- جۆرو مۆدێلی ئۆتۆمبێل -->
                     @php
-                        $rawCarKu = trim(($transaction->carMake->name_kurdish ?? '') . ($transaction->model_year ? " (مۆدێل: {$transaction->model_year})" : ''));
+                        $rawCarKu = trim(($transaction->carMake->name_kurdish ?? '') . ($transaction->model_year ? " ({$transaction->model_year})" : ''));
                         $formattedCarKu = wrapBookletCarText($rawCarKu, 28);
                     @endphp
                     <div id="f-cku-make" class="calibrated-field field-ku font-black multiline-field text-right" data-fid="f-cku-make" data-name-ku="جۆر و مۆدێلی ئۆتۆمبێل" data-name-en="Car Make & Model" style="top: 24.5mm; right: 75mm; min-width: 65mm;">
