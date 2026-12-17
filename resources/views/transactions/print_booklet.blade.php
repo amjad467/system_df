@@ -369,21 +369,9 @@
             </div>
         </div>
 
-        <!-- Center: Sheet Selector Tabs -->
+        <!-- Center: Sheet Selector (Locked to All Sheets) -->
         <div class="flex items-center bg-slate-950/90 p-1 rounded-2xl border border-slate-800 shadow-inner">
-            <button onclick="switchTab('sheet-driver-ku')" id="btn-tab-driver-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition bg-indigo-600 text-white shadow">
-                ١. کەسی (کوردی)
-            </button>
-            <button onclick="switchTab('sheet-car-en')" id="btn-tab-car-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                ٢. ئۆتۆمبێل (ئینگلیزی)
-            </button>
-            <button onclick="switchTab('sheet-car-ku')" id="btn-tab-car-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                ٣. ئۆتۆمبێل (کوردی)
-            </button>
-            <button onclick="switchTab('sheet-driver-en')" id="btn-tab-driver-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                ٤. کەسی (ئینگلیزی)
-            </button>
-            <button onclick="switchTab('all-sheets')" id="btn-tab-all" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+            <button onclick="switchTab('all-sheets')" id="btn-tab-all" class="tab-btn px-4 py-1.5 text-xs font-bold rounded-xl transition bg-indigo-600 text-white shadow">
                 هەمووی
             </button>
         </div>
@@ -1007,7 +995,7 @@
         const serverTemplate = @json($savedTemplate ?? null);
 
         // State
-        let currentTab = 'sheet-driver-ku';
+        let currentTab = 'all-sheets';
         let showTemplateOnScreen = true;
         let testPrintWithBg = false;
         let showRulerGrid = false;
@@ -1786,6 +1774,7 @@
         // Initialize on DOM load
         document.addEventListener('DOMContentLoaded', () => {
             loadInitialState();
+            switchTab('all-sheets');
             initDragAndDrop();
             buildFieldsExplorerList();
             isInitialized = true;
