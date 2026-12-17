@@ -280,21 +280,16 @@
             </div>
         </div>
 
-        <!-- Footer: Barcode + Address & Date -->
-        <div class="relative z-10 mt-auto space-y-2">
-            <div class="pb-1 text-center space-y-0.5">
-                <svg id="pledgeBarcodeSvg" class="max-h-11 mx-auto"></svg>
-                <div class="font-mono text-xs font-bold text-center tracking-widest">
-                    * {{ $transaction->barcode }} *
-                </div>
+        <!-- Footer: Date (right) | Barcode (center) | Address (left) -->
+        <div class="relative z-10 mt-auto pt-1.5 border-t-2 border-black flex items-center justify-between gap-3 text-[11px] font-bold text-gray-800">
+            <div class="font-mono text-right shrink-0">
+                {{ date('Y-m-d') }}
             </div>
-            <div class="pt-2.5 border-t-2 border-black flex items-center justify-between text-xs font-bold text-gray-800">
-                <div class="border border-gray-400 px-3 py-0.5 text-center font-mono text-[11px]">
-                    {{ date('Y-m-d') }}
-                </div>
-                <div>
-                    حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری
-                </div>
+            <div class="text-center shrink-0">
+                <svg id="pledgeBarcodeSvg" class="max-h-10 mx-auto"></svg>
+            </div>
+            <div class="text-left">
+                حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری
             </div>
         </div>
 
@@ -305,9 +300,12 @@
             JsBarcode("#pledgeBarcodeSvg", "*{{ $transaction->barcode }}*", {
                 format: "CODE128",
                 lineColor: "#000",
-                width: 1.8,
-                height: 38,
-                displayValue: false
+                width: 1.6,
+                height: 28,
+                displayValue: true,
+                fontSize: 11,
+                font: "monospace",
+                textMargin: 1
             });
         });
     </script>
