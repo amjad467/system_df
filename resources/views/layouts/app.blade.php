@@ -291,7 +291,7 @@
                         </div>
 
                         <input type="text" name="barcode" id="globalDesktopBarcodeInput" placeholder="سکانی بارکۆد... (F2)" 
-                               class="w-48 sm:w-56 lg:w-64 xl:w-72 h-10 bg-white dark:bg-slate-50/95 text-sm text-slate-900 dark:text-slate-900 placeholder-slate-500 dark:placeholder-slate-400 rounded-2xl border-2 border-sky-500 hover:border-sky-600 focus:border-sky-600 pr-9 pl-14 py-1.5 focus:outline-none focus:ring-4 focus:ring-sky-500/20 transition-all font-mono font-black shadow-sm tracking-wider"
+                               class="w-56 sm:w-64 lg:w-80 xl:w-96 h-11 bg-white dark:bg-slate-50/95 text-base text-slate-900 dark:text-slate-900 placeholder-slate-500 dark:placeholder-slate-400 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold rounded-2xl border-2 border-sky-600 ring-2 ring-sky-500/20 hover:border-sky-700 focus:border-sky-700 pr-10 pl-16 py-2 focus:outline-none focus:ring-4 focus:ring-sky-500/35 transition-all font-mono font-black shadow-md shadow-sky-500/10 tracking-wider"
                                autocomplete="off"
                                title="تێکست بۆکسی لێدانی بارکۆد (یاخود کلیلی F2 داگرە)">
 

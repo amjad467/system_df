@@ -81,7 +81,7 @@
 
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
             <!-- Right Info (Identity & Live Clock) -->
-            <div class="lg:col-span-5 space-y-2">
+            <div class="lg:col-span-4 space-y-2">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span class="px-3.5 py-1.5 rounded-2xl text-xs font-black bg-sky-100 text-sky-800 border border-sky-500/30 flex items-center gap-2 shadow-sm">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
@@ -129,28 +129,28 @@
                 </div>
             </div>
 
-            <!-- Center: Barcode Search Input (Moved up into header) -->
-            <div class="lg:col-span-4 w-full space-y-2">
+            <!-- Center: Barcode Search Input (Large & High-Focus) -->
+            <div class="lg:col-span-5 w-full space-y-2">
                 <form action="{{ route('dashboard') }}" method="GET" @submit.prevent="searchBarcode()" class="relative">
-                    <div class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-sky-500/70 hover:border-sky-500 focus-within:border-sky-600 focus-within:ring-4 focus-within:ring-sky-500/20 transition shadow-md">
-                        <div class="absolute right-3.5 text-sky-600 pointer-events-none">
-                            <i class="fa-solid fa-barcode text-lg" :class="isLoading ? 'animate-pulse text-amber-600' : ''"></i>
+                    <div class="relative flex items-center bg-white rounded-2xl border-2 border-sky-600 ring-4 ring-sky-500/20 hover:border-sky-700 focus-within:border-sky-700 focus-within:ring-sky-500/40 transition shadow-xl shadow-sky-500/15">
+                        <div class="absolute right-4 text-sky-600 pointer-events-none">
+                            <i class="fa-solid fa-barcode text-2xl" :class="isLoading ? 'animate-pulse text-amber-600' : ''"></i>
                         </div>
                         <input type="text"
                                name="search"
                                x-model="term"
                                id="barcodeWorkstationInput"
                                placeholder="لێدانی بارکۆد یان گەڕان... (F2)"
-                               class="w-full bg-transparent text-slate-900 placeholder-slate-500 text-sm sm:text-base font-mono font-black pr-11 pl-28 py-3 focus:outline-none text-right tracking-wider"
+                               class="w-full bg-transparent text-slate-900 placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold text-lg sm:text-xl font-mono font-black pr-14 pl-32 py-4 focus:outline-none text-right tracking-wider"
                                autocomplete="off"
                                autofocus
                                @keydown.window.f2.prevent="$el.focus(); $el.select()">
-                        <div class="absolute left-2 flex items-center gap-1.5">
-                            <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-600 bg-white border border-slate-300 rounded-md shadow-xs" title="داگرتنی F2 بۆ فۆکەس">F2</kbd>
+                        <div class="absolute left-2.5 flex items-center gap-1.5">
+                            <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-[11px] font-mono font-bold text-slate-700 bg-slate-100 border border-slate-300 rounded-lg shadow-xs" title="داگرتنی F2 بۆ فۆکەس">F2</kbd>
                             <button type="submit"
                                     :disabled="isLoading"
-                                    class="px-3 py-1.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow transition flex items-center gap-1 disabled:opacity-50">
-                                <i class="fa-solid fa-magnifying-glass text-[11px]" :class="isLoading ? 'fa-spin' : ''"></i>
+                                    class="px-4 py-2 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-sky-600/30 transition flex items-center gap-1.5 disabled:opacity-50">
+                                <i class="fa-solid fa-magnifying-glass text-xs" :class="isLoading ? 'fa-spin' : ''"></i>
                                 <span x-text="isLoading ? '...' : 'گەڕان'">گەڕان</span>
                             </button>
                         </div>

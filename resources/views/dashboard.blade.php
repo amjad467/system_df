@@ -93,21 +93,21 @@
             </div>
         </div>
 
-        <!-- Integrated Barcode Search & Fast Scanner (Prominent, High, & Sleek) -->
-        <div class="relative z-10 pt-2 border-t border-slate-200">
-            <form action="{{ route('transactions.scan') }}" method="POST" class="max-w-3xl mx-auto relative group">
+        <!-- Integrated Barcode Search & Fast Scanner (Large & High-Focus) -->
+        <div class="relative z-10 pt-3 border-t border-slate-200">
+            <form action="{{ route('transactions.scan') }}" method="POST" class="max-w-4xl mx-auto relative group">
                 @csrf
-                <div class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-sky-500/60 hover:border-sky-400 focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-500/25 transition shadow-2xl">
+                <div class="relative flex items-center bg-white rounded-2xl border-2 border-sky-600 ring-4 ring-sky-500/20 hover:border-sky-700 focus-within:border-sky-700 focus-within:ring-sky-500/40 transition shadow-xl shadow-sky-500/15">
                     <!-- Scanner Icon -->
                     <div class="absolute right-4 text-sky-600 pointer-events-none">
-                        <i class="fa-solid fa-barcode text-xl"></i>
+                        <i class="fa-solid fa-barcode text-2xl"></i>
                     </div>
 
                     <input type="text" 
                            name="barcode" 
                            id="dashBarcodeInput" 
                            placeholder="بارکۆدی ١٠ ڕەقەمی بنووسە یان سکانی بکە... (F2)" 
-                           class="w-full bg-transparent text-slate-900 placeholder-slate-500 text-base sm:text-lg font-mono font-black pr-14 pl-32 py-3.5 sm:py-4 focus:outline-none text-right tracking-wider"
+                           class="w-full bg-transparent text-slate-900 placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold text-lg sm:text-xl font-mono font-black pr-14 pl-36 py-4 sm:py-5 focus:outline-none text-right tracking-wider"
                            autocomplete="off"
                            autofocus
                            title="لێرە بارکۆد لێبدە یان بە ئامێری سکانەر لێیبدە (F2)">
