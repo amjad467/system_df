@@ -14,10 +14,10 @@
             <p class="text-xs sm:text-sm text-slate-600 mt-1">دیاریکردنی بەڕێوەبەری سەرەکی بۆ نووسراوە فەرمییەکان، دەستکاریکردنی بڕی رسومات، پول، فۆڕم و کەشف.</p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('settings.lookups', ['tab' => 'directors']) }}" class="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+            <a href="{{ route('settings.lookups', ['tab' => 'directors']) }}" class="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-800 border border-indigo-500/30 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
                 <i class="fa-solid fa-user-tie"></i> لیستی سەرجەم بەڕێوەبەران
             </a>
-            <a href="{{ route('dashboard') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-300 text-xs font-bold rounded-xl border border-slate-300 transition flex items-center gap-1">
+            <a href="{{ route('dashboard') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold rounded-xl border border-slate-300 transition flex items-center gap-1">
                 <i class="fa-solid fa-arrow-right ml-1"></i> گەڕانەوە
             </a>
         </div>
@@ -35,20 +35,20 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-300 pb-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg border border-indigo-500/30 shadow-inner">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg border border-indigo-500/30 shadow-inner">
                         <i class="fa-solid fa-stamp"></i>
                     </div>
                     <div>
                         <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
                             <span>ڕێکخستنی هەڵبژاردنی بەڕێوەبەر بۆ نووسراوە فەرمییەکان</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">داواکراو</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">داواکراو</span>
                         </h3>
                         <p class="text-xs text-slate-600">ناوی ئەو بەڕێوەبەرەی لێرە دیاری دەکەیت، لەسەر هەموو نووسراوەکان دەردەکەوێت (قەدەغەکردنی هاتووچۆ، پووچەڵکردنەوە، پشکنین، بەڵێننامە).</p>
                     </div>
                 </div>
 
                 @if($activeDirector)
-                    <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black shadow">
+                    <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-100 border border-emerald-500/40 text-emerald-800 text-xs font-black shadow">
                         <i class="fa-solid fa-circle-check text-emerald-600"></i>
                         <span>بەڕێوەبەری سەرەکی ئێستا:</span>
                         <span class="text-slate-900 underline">{{ $activeDirector->name }}</span>
@@ -280,7 +280,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <span class="px-3 py-1 rounded-full text-xs font-black border"
-                      :class="waConnected ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'"
+                      :class="waConnected ? 'bg-emerald-100 text-emerald-800 border-emerald-500/50' : 'bg-amber-100 text-amber-800 border-amber-500/40'"
                       x-text="waStatus"></span>
                 <button type="button" @click="checkStatus()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-600 text-xs text-white font-bold">نوێکردنەوە</button>
             </div>

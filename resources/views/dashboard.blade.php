@@ -18,7 +18,7 @@
                     <h1 class="text-base sm:text-xl font-black text-slate-900 leading-tight">
                         بەخێربێیت، <span class="text-sky-700">{{ auth()->user()->clean_name }}</span>
                     </h1>
-                    <span class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">
+                    <span class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-xl bg-sky-500/15 text-sky-800 border border-sky-500/30 font-bold">
                         {{ auth()->user()->clean_role_name }}
                     </span>
                 </div>
@@ -33,15 +33,15 @@
                 <!-- Admin Segmented View Switcher -->
                 @if(auth()->user()->isAdmin())
                     <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-50 border border-slate-200 text-xs shadow-inner mt-0.5">
-                        <a href="{{ route('dashboard') }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ !request()->has('view') ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
+                        <a href="{{ route('dashboard') }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ !request()->has('view') ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-sky-700' }}">
                             <i class="fa-solid fa-gauge-high text-xs"></i>
                             <span>دیمەنی گشتی</span>
                         </a>
-                        <a href="{{ route('dashboard', ['view' => 'cashier']) }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ request('view') === 'cashier' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
+                        <a href="{{ route('dashboard', ['view' => 'cashier']) }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ request('view') === 'cashier' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:text-sky-700' }}">
                             <i class="fa-solid fa-cash-register text-xs"></i>
                             <span>قاسە و ژمێریاری</span>
                         </a>
-                        <a href="{{ route('dashboard', ['view' => 'archiver']) }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ request('view') === 'archiver' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
+                        <a href="{{ route('dashboard', ['view' => 'archiver']) }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ request('view') === 'archiver' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-700 hover:text-sky-700' }}">
                             <i class="fa-solid fa-box-archive text-xs"></i>
                             <span>ئەرشیف</span>
                         </a>
@@ -76,7 +76,7 @@
                             @endif
                         </span>
                         @if(($todayAdminCancelledCount ?? 0) > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-500/40">
                                 {{ $todayAdminCancelledCount }} هەڵوەشاوە
                             </span>
                         @endif
@@ -135,7 +135,7 @@
         <div class="bg-gradient-to-r from-rose-50 via-white to-rose-50 border-2 border-rose-500/50 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 animate-fadeIn">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg font-black shrink-0 border border-rose-500/40 animate-pulse">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-black shrink-0 border border-rose-500/40 animate-pulse">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
                     <div>
@@ -190,7 +190,7 @@
             <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-sky-500/40 transition group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">کۆی دەفتەر و مامەڵەکان</span>
-                    <div class="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/20 transition shadow-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-100 transition shadow-sm">
                         <i class="fa-solid fa-folder-tree text-base"></i>
                     </div>
                 </div>
@@ -199,7 +199,7 @@
                         {{ number_format($totalTransactions) }}
                     </div>
                     @if($todayDataEntryCount > 0)
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-500/30">
                             +{{ $todayDataEntryCount }} ئەمڕۆ
                         </span>
                     @else
@@ -216,7 +216,7 @@
             <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">دەفتەری بەسەرنەچوو</span>
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition shadow-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-100 transition shadow-sm">
                         <i class="fa-solid fa-circle-check text-base"></i>
                     </div>
                 </div>
@@ -224,7 +224,7 @@
                     <div class="text-xl sm:text-2xl font-black text-emerald-600 font-mono tracking-tight">
                         {{ number_format($unexpiredBookletsCount) }}
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-500/30">
                         کارا
                     </span>
                 </div>
@@ -238,7 +238,7 @@
             <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-rose-500/40 transition group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">دەفتەری بەسەرچوو</span>
-                    <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-rose-500/20 transition shadow-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-rose-100 transition shadow-sm">
                         <i class="fa-solid fa-clock-rotate-left text-base"></i>
                     </div>
                 </div>
@@ -260,7 +260,7 @@
             <div class="bg-white border border-amber-500/30 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-amber-500/60 transition group relative overflow-hidden">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-amber-600">نوسراوی بێ مرور</span>
-                    <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-100 transition shadow-sm">
                         <i class="fa-solid fa-file-circle-question text-base"></i>
                     </div>
                 </div>
@@ -282,7 +282,7 @@
             <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-purple-500/40 transition group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">پووچەڵکراوەکان</span>
-                    <div class="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition shadow-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-100 transition shadow-sm">
                         <i class="fa-solid fa-ban text-base"></i>
                     </div>
                 </div>
@@ -303,7 +303,7 @@
                 <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-600">کۆی داهاتی دارایی</span>
-                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition shadow-sm">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-100 transition shadow-sm">
                             <i class="fa-solid fa-coins text-base"></i>
                         </div>
                     </div>
@@ -313,7 +313,7 @@
                             <span class="text-xs font-normal text-emerald-700/80">د.ع</span>
                         </div>
                         @if($todayIncome > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-500/30 font-mono">
                                 +{{ number_format($todayIncome) }}
                             </span>
                         @endif
@@ -328,7 +328,7 @@
                 <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-teal-500/40 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-600">کۆی ئەرشیفکراوەکان</span>
-                        <div class="w-10 h-10 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-500/20 transition shadow-sm">
+                        <div class="w-10 h-10 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-100 transition shadow-sm">
                             <i class="fa-solid fa-box-archive text-base"></i>
                         </div>
                     </div>
@@ -336,7 +336,7 @@
                         <div class="text-xl sm:text-2xl font-black text-teal-600 font-mono tracking-tight">
                             {{ number_format($archiverTotalCount) }}
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-800 border border-teal-500/30">
                             +{{ $todayArchivedCount }} ئەمڕۆ
                         </span>
                     </div>
@@ -357,7 +357,7 @@
             <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl hover:border-sky-500/40 transition group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">مامەڵەی تۆمارکراوی ئەمڕۆ</span>
-                    <div class="w-11 h-11 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/20 transition shadow-sm">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-100 transition shadow-sm">
                         <i class="fa-solid fa-file-circle-plus text-lg"></i>
                     </div>
                 </div>
@@ -367,11 +367,11 @@
                     </div>
                     <div class="flex items-center gap-1">
                         @if(($todayAdminCancelledCount ?? 0) > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-500/40">
                                 {{ $todayAdminCancelledCount }} هەڵوەشاوە
                             </span>
                         @endif
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-800 border border-sky-500/30">
                             ئەمڕۆ
                         </span>
                     </div>
@@ -387,27 +387,27 @@
                 <div class="flex items-center justify-between">
                     @if($activeRole === 'inspector')
                         <span class="text-xs font-bold text-slate-600">تەخمینی تەواوکراوی ئەمڕۆ</span>
-                        <div class="w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-100 transition shadow-sm">
                             <i class="fa-solid fa-magnifying-glass text-lg"></i>
                         </div>
                     @elseif($activeRole === 'auditor')
                         <span class="text-xs font-bold text-slate-600">وردبینی تەواوکراوی ئەمڕۆ</span>
-                        <div class="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-100 transition shadow-sm">
                             <i class="fa-solid fa-clipboard-check text-lg"></i>
                         </div>
                     @elseif($activeRole === 'cashier')
                         <span class="text-xs font-bold text-slate-600">مامەڵەی پارەدراوی ئەمڕۆ</span>
-                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-100 transition shadow-sm">
                             <i class="fa-solid fa-receipt text-lg"></i>
                         </div>
                     @elseif($activeRole === 'booklet')
                         <span class="text-xs font-bold text-slate-600">دەفتەری چاپکراوی ئەمڕۆ</span>
-                        <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-100 transition shadow-sm">
                             <i class="fa-solid fa-passport text-lg"></i>
                         </div>
                     @else
                         <span class="text-xs font-bold text-slate-600">تەواوکراوی ئەمڕۆی بەشەکەت</span>
-                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-100 transition shadow-sm">
                             <i class="fa-solid fa-circle-check text-lg"></i>
                         </div>
                     @endif
@@ -426,7 +426,7 @@
                             {{ number_format($todayDataEntryCount) }}
                         @endif
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-500/30">
                         ئەمڕۆ
                     </span>
                 </div>
@@ -446,27 +446,27 @@
                 <div class="flex items-center justify-between">
                     @if($activeRole === 'inspector')
                         <span class="text-xs font-bold text-slate-600">چاوەڕوانی کەشف و تەخمین</span>
-                        <div class="w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-100 transition shadow-sm">
                             <i class="fa-solid fa-car-side text-lg"></i>
                         </div>
                     @elseif($activeRole === 'auditor')
                         <span class="text-xs font-bold text-slate-600">چاوەڕوانی وردبینی ژمێریاری</span>
-                        <div class="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-100 transition shadow-sm">
                             <i class="fa-solid fa-file-signature text-lg"></i>
                         </div>
                     @elseif($activeRole === 'cashier')
                         <span class="text-xs font-bold text-slate-600">چاوەڕوانی وەرگرتنی پارە</span>
-                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-100 transition shadow-sm">
                             <i class="fa-solid fa-cash-register text-lg"></i>
                         </div>
                     @elseif($activeRole === 'booklet')
                         <span class="text-xs font-bold text-slate-600">چاوەڕوانی چاپی دەفتەر</span>
-                        <div class="w-11 h-11 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-100 transition shadow-sm">
                             <i class="fa-solid fa-print text-lg"></i>
                         </div>
                     @else
                         <span class="text-xs font-bold text-slate-600">چاوەڕوانی لە نۆرەدا</span>
-                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-100 transition shadow-sm">
                             <i class="fa-solid fa-hourglass-half text-lg"></i>
                         </div>
                     @endif
@@ -485,7 +485,7 @@
                             {{ number_format($todayPendingInspection) }}
                         @endif
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-500/30">
                         لە نۆرەدا
                     </span>
                 </div>
@@ -499,7 +499,7 @@
             <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl hover:border-indigo-500/40 transition group">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">دەفتەری چاپکراوی ئەمڕۆ</span>
-                    <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-500/20 transition shadow-sm">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-100 transition shadow-sm">
                         <i class="fa-solid fa-book-bookmark text-lg"></i>
                     </div>
                 </div>
@@ -507,7 +507,7 @@
                     <div class="text-2xl sm:text-3xl font-black text-indigo-700 font-mono tracking-tight">
                         {{ number_format($todayBookletsCount) }}
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800 border border-indigo-500/30">
                         ئەمڕۆ
                     </span>
                 </div>
@@ -534,11 +534,11 @@
             </h3>
             <div class="flex items-center gap-2 flex-wrap">
                 @if(($todayAdminCancelledCount ?? 0) > 0)
-                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-500/40">
                         {{ $todayAdminCancelledCount }} هەڵوەشاوە
                     </span>
                 @endif
-                <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-800 border border-sky-500/30">
                     تەنها ئەمڕۆ: {{ now()->format('Y-m-d') }}
                 </span>
             </div>
@@ -582,13 +582,13 @@
         <div class="bg-gradient-to-r from-amber-50 via-white to-slate-50 border-2 border-amber-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-3 border-b border-amber-500/20 pb-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-black border border-amber-500/30 shadow-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-black border border-amber-500/30 shadow-sm">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
                     </div>
                     <div>
                         <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
                             <span>وێستگەی ژمێریار و چاپی محاسبة ٦٦ بۆ هەموو کاتەکان</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">ژمێریاری و پارەدان</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 border border-amber-500/30 font-bold">ژمێریاری و پارەدان</span>
                         </h2>
                         <p class="text-xs text-slate-600">
                             گەڕانی خێرا لە نێوان پسوولە و مامەڵەکان و چاپی دەستبەجێی فۆڕمی فەرمی محاسبة ٦٦ بۆ هەر بەروارێک.
@@ -661,7 +661,7 @@
                     </a>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('reports.accounting_66.export') }}" class="px-3 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 transition font-bold flex items-center gap-1">
+                    <a href="{{ route('reports.accounting_66.export') }}" class="px-3 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-800 border border-indigo-500/40 transition font-bold flex items-center gap-1">
                         <i class="fa-solid fa-file-excel text-xs"></i>
                         <span>داگرتنی داتا (CSV)</span>
                     </a>
@@ -746,11 +746,11 @@
 
                     <div class="flex items-center gap-2 flex-wrap">
                         <div class="hidden md:flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
-                            <span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-200 border border-teal-400/40">ژ. دەفتەر</span>
-                            <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-200 border border-sky-400/40">تابلۆ و ئۆتۆمبێل</span>
-                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/40">شاسی (VIN)</span>
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">ناو و مۆبایل</span>
-                            <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">بۆکس و بارکۆد</span>
+                            <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 border border-teal-400/40">ژ. دەفتەر</span>
+                            <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-400/40">تابلۆ و ئۆتۆمبێل</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-400/40">شاسی (VIN)</span>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-400/40">ناو و مۆبایل</span>
+                            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-400/40">بۆکس و بارکۆد</span>
                         </div>
                         <span class="px-2.5 py-1 rounded-xl bg-slate-50/90 border border-amber-500/35 text-[11px] font-bold text-amber-700">
                             چاوەڕوانی سەپمیت: <strong class="font-mono text-amber-600">{{ $pendingSubmit }}</strong>
@@ -821,19 +821,19 @@
                         </span>
                         <div class="inline-flex flex-wrap items-center gap-1 bg-slate-50/90 p-1 rounded-xl border border-slate-200">
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'today'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-900 hover:text-white hover:bg-sky-600' }}">
                                 ئەمڕۆ
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'week'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-900 hover:text-white hover:bg-sky-600' }}">
                                 ئەم هەفتەیە
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'month'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-900 hover:text-white hover:bg-sky-600' }}">
                                 ئەم مانگە
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'all'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-900 hover:text-white hover:bg-sky-600' }}">
                                 سەرجەم کاتەکان
                             </a>
                         </div>
@@ -1012,7 +1012,7 @@
     <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-sm">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center font-bold text-sm">
                     <i class="fa-solid fa-bars-progress"></i>
                 </div>
                 <div>
@@ -1038,7 +1038,7 @@
                    class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-orange-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-orange-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[10px] font-black">١</span>
+                            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-[10px] font-black">١</span>
                             <span>کەشف و تەخمین</span>
                         </span>
                         <i class="fa-solid fa-magnifying-glass text-slate-500 group-hover:text-orange-600 transition text-sm"></i>
@@ -1060,7 +1060,7 @@
                 <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-orange-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[10px] font-black">١</span>
+                            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-[10px] font-black">١</span>
                             <span>کەشف و تەخمین</span>
                         </span>
                         <i class="fa-solid fa-magnifying-glass text-slate-500 text-sm"></i>
@@ -1070,7 +1070,7 @@
                             <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingInspection }}</div>
                             <span class="text-[10px] text-slate-600 block mt-0.5">پشکنین • ئەمڕۆ: <strong class="text-orange-600 font-mono">{{ $todayInspectedCount }}</strong></span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-orange-500/10 text-orange-300 border border-orange-500/30">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-orange-500/10 text-orange-800 border border-orange-500/30">
                             چاوەڕوان
                         </span>
                     </div>
@@ -1086,7 +1086,7 @@
                    class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-purple-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-purple-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-[10px] font-black">٢</span>
+                            <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-[10px] font-black">٢</span>
                             <span>وردبینی ژمێریاری</span>
                         </span>
                         <i class="fa-solid fa-clipboard-check text-slate-500 group-hover:text-purple-600 transition text-sm"></i>
@@ -1108,7 +1108,7 @@
                 <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-purple-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-[10px] font-black">٢</span>
+                            <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-[10px] font-black">٢</span>
                             <span>وردبینی ژمێریاری</span>
                         </span>
                         <i class="fa-solid fa-clipboard-check text-slate-500 text-sm"></i>
@@ -1118,7 +1118,7 @@
                             <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingAudit }}</div>
                             <span class="text-[10px] text-slate-600 block mt-0.5">وردبینی • ئەمڕۆ: <strong class="text-purple-600 font-mono">{{ $todayAuditedCount }}</strong></span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/10 text-purple-800 border border-purple-500/30">
                             چاوەڕوان
                         </span>
                     </div>
@@ -1134,7 +1134,7 @@
                    class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-amber-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-amber-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-black">٣</span>
+                            <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black">٣</span>
                             <span>قاسە و پارەدان</span>
                         </span>
                         <i class="fa-solid fa-cash-register text-slate-500 group-hover:text-amber-600 transition text-sm"></i>
@@ -1156,7 +1156,7 @@
                 <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-amber-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-black">٣</span>
+                            <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-black">٣</span>
                             <span>قاسە و پارەدان</span>
                         </span>
                         <i class="fa-solid fa-cash-register text-slate-500 text-sm"></i>
@@ -1166,7 +1166,7 @@
                             <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingPayment }}</div>
                             <span class="text-[10px] text-slate-600 block mt-0.5">وەسڵی ۳۷/أ • ئەمڕۆ: <strong class="text-amber-600 font-mono">{{ $todayPaidCount }}</strong></span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-800 border border-amber-500/30">
                             چاوەڕوان
                         </span>
                     </div>
@@ -1182,7 +1182,7 @@
                    class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-sky-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-sky-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-black">٤</span>
+                            <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-[10px] font-black">٤</span>
                             <span>چاپی دەفتەر</span>
                         </span>
                         <i class="fa-solid fa-print text-slate-500 group-hover:text-sky-600 transition text-sm"></i>
@@ -1204,7 +1204,7 @@
                 <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-black text-sky-600 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-black">٤</span>
+                            <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-[10px] font-black">٤</span>
                             <span>چاپی دەفتەر</span>
                         </span>
                         <i class="fa-solid fa-print text-slate-500 text-sm"></i>
@@ -1214,7 +1214,7 @@
                             <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingBooklet }}</div>
                             <span class="text-[10px] text-slate-600 block mt-0.5">دەفتەر • ئەمڕۆ: <strong class="text-sky-600 font-mono">{{ $todayBookletsCount }}</strong></span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/10 text-sky-800 border border-sky-500/30">
                             چاوەڕوان
                         </span>
                     </div>
@@ -1238,7 +1238,7 @@
             <div>
                 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                     <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-sm">
+                        <div class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-700 flex items-center justify-center font-bold text-sm">
                             <i class="fa-solid fa-clock-rotate-left"></i>
                         </div>
                         <div>
@@ -1311,17 +1311,17 @@
                                     @endif
                                     <td class="p-3 text-center whitespace-nowrap">
                                         @if($tx->isAdminCancelled())
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30">هەڵوەشاوە</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-700 border border-rose-500/30">هەڵوەشاوە</span>
                                         @elseif($tx->is_submitted)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/10 text-teal-400 border border-teal-500/30">ئەرشیفکراوە</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/10 text-teal-700 border border-teal-500/30">ئەرشیفکراوە</span>
                                         @elseif($tx->is_booklet_completed)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">دەفتەر دەرکراوە</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-700 border border-indigo-500/30">دەفتەر دەرکراوە</span>
                                         @elseif($tx->is_paid)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30">پارەدراوە</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-700 border border-sky-500/30">پارەدراوە</span>
                                         @elseif($tx->is_audited)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">چاوەڕێی پارەدان</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/30">چاوەڕێی پارەدان</span>
                                         @elseif($tx->is_inspected)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30">چاوەڕێی وردبینی</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-700 border border-purple-500/30">چاوەڕێی وردبینی</span>
                                         @else
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">چاوەڕێی کەشف</span>
                                         @endif

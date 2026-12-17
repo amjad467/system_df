@@ -8,7 +8,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:hidden">
         <div>
             <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2.5">
-                <span class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-500 flex items-center justify-center text-lg border border-rose-500/30">
+                <span class="w-10 h-10 rounded-xl bg-rose-100 text-rose-500 flex items-center justify-center text-lg border border-rose-500/30">
                     <i class="fa-solid fa-ban"></i>
                 </span>
                 <span>تۆماری مامەڵە هەڵوەشاوەکان (ئەرشیفی هەڵوەشاندنەوە)</span>
@@ -44,7 +44,7 @@
         <div class="p-4 rounded-2xl bg-white dark:bg-white border border-rose-500/30 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-rose-600 dark:text-rose-600">کۆی مامەڵە هەڵوەشاوەکان</span>
-                <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-ban"></i>
                 </div>
             </div>
@@ -54,7 +54,7 @@
         <div class="p-4 rounded-2xl bg-white dark:bg-white border border-slate-200 dark:border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-amber-600 dark:text-amber-600">پسوولەی ٣٧-ئـ ی بلۆککراو</span>
-                <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-receipt"></i>
                 </div>
             </div>
@@ -64,7 +64,7 @@
         <div class="p-4 rounded-2xl bg-white dark:bg-white border border-slate-200 dark:border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-sky-600 dark:text-sky-600">ژمارەی دەفتەری بلۆککراو</span>
-                <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-book"></i>
                 </div>
             </div>
@@ -74,7 +74,7 @@
         <div class="p-4 rounded-2xl bg-white dark:bg-white border border-slate-200 dark:border-slate-200 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-600 dark:text-slate-700">کۆی بڕی پارەی هەڵوەشاوە</span>
-                <div class="w-9 h-9 rounded-xl bg-slate-500/20 text-slate-400 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-slate-500/20 text-slate-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-coins"></i>
                 </div>
             </div>
@@ -105,7 +105,7 @@
                     <i class="fa-solid fa-magnifying-glass ml-1"></i> گەڕان
                 </button>
                 @if($search || $dateFrom || $dateTo)
-                    <a href="{{ route('reports.cancelled_transactions') }}" class="py-2 px-3 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition flex items-center">
+                    <a href="{{ route('reports.cancelled_transactions') }}" class="py-2 px-3 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-900 text-xs font-bold rounded-xl transition flex items-center">
                         پاقژکردنەوە
                     </a>
                 @endif
@@ -152,7 +152,7 @@
                             </td>
                             <td class="py-3 px-3 text-center font-mono">
                                 @if(!empty($tx->receipt_37a_number))
-                                    <span class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 font-black inline-flex items-center gap-1" title="بلۆککراوە و بەکارنایەتەوە">
+                                    <span class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-800 border border-rose-500/30 font-black inline-flex items-center gap-1" title="بلۆککراوە و بەکارنایەتەوە">
                                         <i class="fa-solid fa-lock text-[10px]"></i>
                                         {{ $tx->receipt_37a_number }}
                                     </span>
@@ -162,7 +162,7 @@
                             </td>
                             <td class="py-3 px-3 text-center font-mono">
                                 @if(!empty($tx->booklet_number))
-                                    <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-black inline-flex items-center gap-1" title="بلۆککراوە و بەکارنایەتەوە">
+                                    <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-800 border border-amber-500/30 font-black inline-flex items-center gap-1" title="بلۆککراوە و بەکارنایەتەوە">
                                         <i class="fa-solid fa-lock text-[10px]"></i>
                                         {{ $tx->booklet_number }}
                                     </span>

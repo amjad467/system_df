@@ -38,7 +38,7 @@
         <!-- Two Main Tabs (دوو بەشەکە) -->
         <div class="flex items-center bg-white p-1.5 rounded-xl border border-slate-300 w-full md:w-auto">
             <a href="{{ route('transactions.official_prints', ['tab' => 'pending', 'date' => $selectedDate, 'search' => $search]) }}"
-               class="flex-1 md:flex-none px-5 py-2.5 rounded-lg text-sm font-extrabold transition flex items-center justify-center {{ $tab === 'pending' ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-100' }}">
+               class="flex-1 md:flex-none px-5 py-2.5 rounded-lg text-sm font-extrabold transition flex items-center justify-center {{ $tab === 'pending' ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30' : 'text-slate-700 hover:text-white hover:bg-sky-600' }}">
                 <i class="fa-solid fa-clock ml-2"></i>
                 چاوەڕوانی چاپ (Pending Print)
                 <span class="mr-2.5 bg-amber-50 text-amber-800 border border-amber-500/50 text-xs px-2.5 py-0.5 rounded-full font-mono font-black">
@@ -47,7 +47,7 @@
             </a>
             
             <a href="{{ route('transactions.official_prints', ['tab' => 'printed', 'date' => $selectedDate, 'search' => $search]) }}"
-               class="flex-1 md:flex-none px-5 py-2.5 rounded-lg text-sm font-extrabold transition flex items-center justify-center {{ $tab === 'printed' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-100' }}">
+               class="flex-1 md:flex-none px-5 py-2.5 rounded-lg text-sm font-extrabold transition flex items-center justify-center {{ $tab === 'printed' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30' : 'text-slate-700 hover:text-white hover:bg-sky-600' }}">
                 <i class="fa-solid fa-circle-check ml-2"></i>
                 چاپکراوەکان (Printed Archive)
                 <span class="mr-2.5 bg-emerald-50 text-emerald-800 border border-emerald-500/50 text-xs px-2.5 py-0.5 rounded-full font-mono font-black">
@@ -71,7 +71,7 @@
                 </a>
                 
                 <a href="{{ route('transactions.official_prints', ['tab' => $tab, 'date' => 'all', 'search' => $search]) }}" 
-                   class="px-3 py-2 {{ $selectedDate === 'all' ? 'bg-indigo-600 text-white font-black' : 'bg-white hover:bg-slate-200 text-slate-300' }} border border-slate-300 text-xs font-bold rounded-xl transition">
+                   class="px-3 py-2 {{ $selectedDate === 'all' ? 'bg-indigo-600 text-white font-black' : 'bg-white hover:bg-slate-200 text-slate-900' }} border border-slate-300 text-xs font-bold rounded-xl transition">
                     هەموو ڕێکەوتەکان
                 </a>
             </div>
@@ -241,7 +241,7 @@
 
                                         <!-- Disabled state after print command clicked -->
                                         <template x-if="hasPrinted">
-                                            <span class="px-3 py-1.5 bg-slate-200 text-slate-400 border border-slate-600 text-xs font-bold rounded-xl cursor-not-allowed opacity-60 flex items-center">
+                                            <span class="px-3 py-1.5 bg-slate-200 text-slate-700 border border-slate-600 text-xs font-bold rounded-xl cursor-not-allowed opacity-60 flex items-center">
                                                 <i class="fa-solid fa-check ml-1.5 text-emerald-600"></i> چاپکرا (ئامادەی گواستنەوە)
                                             </span>
                                         </template>
@@ -332,7 +332,7 @@
                                                     </p>
                                                 </div>
                                                 <div class="flex justify-end space-x-2 space-x-reverse pt-2">
-                                                    <button type="button" @click="showBookletModal = false" class="px-4 py-2 bg-slate-100 text-slate-300 hover:bg-slate-200 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
+                                                    <button type="button" @click="showBookletModal = false" class="px-4 py-2 bg-slate-100 text-slate-900 hover:bg-slate-200 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
                                                     <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg">تۆمارکردن و ئەکتیڤکردنی چاپ</button>
                                                 </div>
                                             </form>

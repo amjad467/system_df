@@ -31,7 +31,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:hidden">
         <div>
             <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2">
-                <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-lg">
+                <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-file-circle-question"></i>
                 </span>
                 <span>ئامار و بەدواداچوونی نووسراوەکانی هاتوچۆ (مرور)</span>
@@ -78,7 +78,7 @@
            class="p-4 rounded-2xl border transition group {{ $status === 'unreturned' ? 'bg-amber-500/15 border-amber-500 shadow-md' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-amber-400' }}">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-amber-700 dark:text-amber-600">نووسراوە نەگەڕاوەکان (مرور 0)</span>
-                <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-hourglass-half"></i>
                 </div>
             </div>
@@ -93,7 +93,7 @@
            class="p-4 rounded-2xl border transition group {{ $status === 'returned' ? 'bg-emerald-500/15 border-emerald-500 shadow-md' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-emerald-400' }}">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-emerald-700 dark:text-emerald-600">نووسراوە گەڕاوەکان (تۆمارکراو)</span>
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-circle-check"></i>
                 </div>
             </div>
@@ -111,7 +111,7 @@
         <div class="p-4 rounded-2xl bg-white dark:bg-white border border-slate-200 dark:border-slate-200 shadow-sm flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-600 dark:text-slate-700">ڕێژەی گەڕانەوەی هاتوچۆ</span>
-                <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-chart-line"></i>
                 </div>
             </div>
@@ -125,28 +125,28 @@
     <!-- Status Tabs -->
     <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-200 pb-3 print:hidden overflow-x-auto">
         <a href="{{ route('reports.unreturned_mrur', array_merge(request()->except('status', 'page'), ['status' => 'unreturned'])) }}" 
-           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 {{ $status === 'unreturned' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-100 dark:bg-slate-100/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-200' }}">
+           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 {{ $status === 'unreturned' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-100 dark:bg-slate-100/80 text-slate-600 dark:text-slate-900 hover:bg-slate-200 dark:hover:bg-slate-200' }}">
             <i class="fa-solid fa-hourglass-half"></i>
             <span>نووسراوە نەگەڕاوەکان (مرور 0)</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black {{ $status === 'unreturned' ? 'bg-slate-50 text-amber-400' : 'bg-amber-500/20 text-amber-600 dark:text-amber-300' }}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black {{ $status === 'unreturned' ? 'bg-slate-50 text-amber-700' : 'bg-amber-100 text-amber-600 dark:text-amber-800' }}">
                 {{ number_format($unreturnedCount) }}
             </span>
         </a>
 
         <a href="{{ route('reports.unreturned_mrur', array_merge(request()->except('status', 'page'), ['status' => 'returned'])) }}" 
-           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 {{ $status === 'returned' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-100/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-200' }}">
+           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 {{ $status === 'returned' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-100/80 text-slate-600 dark:text-slate-900 hover:bg-slate-200 dark:hover:bg-slate-200' }}">
             <i class="fa-solid fa-circle-check"></i>
             <span>نووسراوە گەڕاوەکان (تۆمارکراو)</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black {{ $status === 'returned' ? 'bg-emerald-800 text-white' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300' }}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black {{ $status === 'returned' ? 'bg-emerald-800 text-white' : 'bg-emerald-100 text-emerald-600 dark:text-emerald-800' }}">
                 {{ number_format($returnedCount) }}
             </span>
         </a>
 
         <a href="{{ route('reports.unreturned_mrur', array_merge(request()->except('status', 'page'), ['status' => 'all'])) }}" 
-           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 {{ $status === 'all' ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-100/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-200' }}">
+           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 {{ $status === 'all' ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-100/80 text-slate-600 dark:text-slate-900 hover:bg-slate-200 dark:hover:bg-slate-200' }}">
             <i class="fa-solid fa-list-check"></i>
             <span>سەرجەم مامەڵەکان (هەمووی)</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black {{ $status === 'all' ? 'bg-sky-800 text-white' : 'bg-sky-500/20 text-sky-600 dark:text-sky-300' }}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black {{ $status === 'all' ? 'bg-sky-800 text-white' : 'bg-sky-100 text-sky-600 dark:text-sky-800' }}">
                 {{ number_format($sumBoth) }}
             </span>
         </a>
@@ -193,7 +193,7 @@
                     <span>فلتەرکردن</span>
                 </button>
                 @if($search || $directorateId || $year || $boxNumber)
-                    <a href="{{ route('reports.unreturned_mrur', ['status' => $status]) }}" class="py-2 px-3 bg-slate-200 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-200 font-bold text-xs rounded-xl transition flex items-center justify-center" title="پاککردنەوەی فلتەرەکان">
+                    <a href="{{ route('reports.unreturned_mrur', ['status' => $status]) }}" class="py-2 px-3 bg-slate-200 dark:bg-slate-100 text-slate-700 dark:text-slate-900 hover:bg-slate-300 dark:hover:bg-slate-200 font-bold text-xs rounded-xl transition flex items-center justify-center" title="پاککردنەوەی فلتەرەکان">
                         <i class="fa-solid fa-xmark"></i>
                     </a>
                 @endif
@@ -309,7 +309,7 @@
                             <!-- Traffic Letter (نووسراوی هاتوچۆ) -->
                             <td class="py-3 px-3">
                                 @if($isReturned)
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-mono">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-800 border border-emerald-500/30 font-mono">
                                         <i class="fa-solid fa-circle-check text-[10px] text-emerald-500"></i>
                                         <span>{{ $tx->no_nusraw_mrur }}</span>
                                     </span>
@@ -317,7 +317,7 @@
                                         <span class="block text-[10px] text-slate-600 font-mono mt-0.5">{{ \Carbon\Carbon::parse($tx->date_nusraw_mrur)->format('Y-m-d') }}</span>
                                     @endif
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-800 border border-amber-500/30">
                                         <i class="fa-solid fa-hourglass-half text-[10px] text-amber-500"></i>
                                         <span>نەگەڕاوەتەوە (مرور 0)</span>
                                     </span>
@@ -377,7 +377,7 @@
             
             <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-200">
                 <h3 class="font-bold text-sm text-slate-900 dark:text-slate-900 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-sm">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center text-sm">
                         <i class="fa-solid fa-pen-to-square"></i>
                     </span>
                     <span>تۆمارکردن یان گۆڕینی نووسراوی وەڵامی هاتوچۆ</span>
@@ -452,7 +452,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-200">
-                    <button type="button" @click="showUpdateModal = false" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-100 hover:bg-slate-200 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition">
+                    <button type="button" @click="showUpdateModal = false" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-100 hover:bg-slate-200 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-900 text-xs font-bold rounded-xl transition">
                         پاشگەزبوونەوە
                     </button>
                     <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">

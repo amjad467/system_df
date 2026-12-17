@@ -182,7 +182,7 @@
                     <i class="fa-solid fa-download text-[11px]"></i>
                     <span>دامەزراندن</span>
                 </button>
-                <button type="button" @click="dismissBanner()" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <button type="button" @click="dismissBanner()" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-sky-600 text-slate-700 hover:text-white flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
@@ -193,7 +193,7 @@
     <!-- iOS Install Helper Modal -->
     <div x-show="showIosModal" x-cloak class="fixed inset-0 bg-slate-50/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div class="bg-white border border-slate-300 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200">
-            <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center mx-auto text-2xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 border border-sky-500/40 text-sky-700 flex items-center justify-center mx-auto text-2xl shadow-inner">
                 <i class="fa-brands fa-apple"></i>
             </div>
             <div>
@@ -308,12 +308,12 @@
 
                 <!-- Navigation Links (Desktop - Single Line Non-Wrapping) -->
                 <nav class="hidden lg:flex items-center space-x-1.5 space-x-reverse min-w-0 shrink-0">
-                    <a href="{{ route('dashboard') }}" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-black transition flex items-center gap-1.5 {{ request()->routeIs('dashboard') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-100 dark:hover:border-slate-300' }}">
+                    <a href="{{ route('dashboard') }}" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-black transition flex items-center gap-1.5 {{ request()->routeIs('dashboard') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-700 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-900 dark:hover:text-white dark:hover:bg-sky-600 dark:hover:border-slate-300' }}">
                         <i class="fa-solid fa-chart-pie text-xs opacity-90 text-sky-600 dark:text-sky-600"></i>
                         <span>داشبۆرد</span>
                     </a>
                     @if(auth()->check())
-                        <a href="{{ route('transactions.index') }}" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('transactions.index') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-100 dark:hover:border-slate-300' }}">
+                        <a href="{{ route('transactions.index') }}" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('transactions.index') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-700 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-900 dark:hover:text-white dark:hover:bg-sky-600 dark:hover:border-slate-300' }}">
                             <i class="fa-solid fa-list-check text-xs opacity-80 text-sky-600 dark:text-sky-600"></i>
                             <span>مامەڵەکان</span>
                         </a>
@@ -321,7 +321,7 @@
 
                     <!-- چاپی نوسراوەکان (Allowed via Permission) -->
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.official_index')))
-                        <a href="{{ route('transactions.official_prints') }}" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('transactions.official_prints') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-100 dark:hover:border-slate-300' }}">
+                        <a href="{{ route('transactions.official_prints') }}" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('transactions.official_prints') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-700 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-900 dark:hover:text-white dark:hover:bg-sky-600 dark:hover:border-slate-300' }}">
                             <i class="fa-solid fa-print text-xs opacity-80 text-sky-600 dark:text-sky-600"></i>
                             <span>نوسراوەکان</span>
                         </a>
@@ -331,7 +331,7 @@
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
                         <div class="relative" x-data="{ openReportsMenu: false }">
                             <button @click="openReportsMenu = !openReportsMenu" type="button" 
-                                    class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('reports.*') || request()->routeIs('transactions.expired_booklets') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-100 dark:hover:border-slate-300' }}">
+                                    class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('reports.*') || request()->routeIs('transactions.expired_booklets') ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-700 dark:border-sky-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-sky-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-900 dark:hover:text-white dark:hover:bg-sky-600 dark:hover:border-slate-300' }}">
                                 <i class="fa-solid fa-chart-line text-xs text-sky-600 dark:text-sky-600"></i>
                                 <span>ڕاپۆرتەکان</span>
                                 <i class="fa-solid fa-chevron-down text-[8px] transition-transform duration-200" :class="openReportsMenu ? 'rotate-180' : ''"></i>
@@ -341,34 +341,34 @@
                                  x-transition.origin.top.right.duration.150ms
                                  class="absolute right-0 mt-2 w-52 bg-white dark:bg-white border border-slate-200 dark:border-slate-300 rounded-2xl shadow-2xl p-1.5 z-50 space-y-1">
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('reports.accounting_66'))
-                                    <a href="{{ route('reports.accounting_66') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.accounting_66*') ? 'bg-emerald-600 text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-100 hover:text-slate-900 dark:hover:text-white' }}">
+                                    <a href="{{ route('reports.accounting_66') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.accounting_66*') ? 'bg-emerald-600 text-white' : 'text-slate-700 dark:text-slate-900 hover:bg-sky-600 dark:hover:bg-sky-600 hover:text-slate-900 dark:hover:text-white' }}">
                                         <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-emerald-600 dark:text-emerald-600"></i>
                                         <span>محاسبة ٦٦</span>
                                     </a>
                                 @endif
-                                <a href="{{ route('transactions.expired_booklets') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('transactions.expired_booklets') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
+                                <a href="{{ route('transactions.expired_booklets') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('transactions.expired_booklets') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-800 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
                                     <i class="fa-solid fa-calendar-xmark w-4 text-center text-rose-600 dark:text-rose-600"></i>
                                     <span>دەفتەرە بەسەرچووەکان</span>
                                 </a>
-                                <a href="{{ route('reports.unreturned_mrur') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.unreturned_mrur*') ? 'bg-amber-500 text-slate-900' : 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10' }}">
+                                <a href="{{ route('reports.unreturned_mrur') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.unreturned_mrur*') ? 'bg-amber-500 text-slate-900' : 'text-amber-700 dark:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-500/10' }}">
                                     <div class="flex items-center gap-2.5">
                                         <i class="fa-solid fa-file-circle-question w-4 text-center text-amber-500"></i>
                                         <span>نووسراوە بێ مرورەکان</span>
                                     </div>
-                                    <span class="text-[10px] bg-amber-500/20 text-amber-600 dark:text-amber-300 px-1.5 py-0.5 rounded-md font-mono font-bold">
+                                    <span class="text-[10px] bg-amber-100 text-amber-600 dark:text-amber-800 px-1.5 py-0.5 rounded-md font-mono font-bold">
                                         {{ \Illuminate\Support\Facades\Cache::remember('nav_badge_unreturned_mrur', 60, fn() => \App\Models\Transaction::where('transaction_type_id', 1)->whereNull('cancelled_at')->where(fn($q) => $q->whereNull('no_nusraw_mrur')->orWhere('no_nusraw_mrur', '0')->orWhere('no_nusraw_mrur', ''))->count()) }}
                                     </span>
                                 </a>
-                                <a href="{{ route('reports.citizens_multiple_cars') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.citizens_multiple_cars*') ? 'bg-indigo-600 text-white' : 'text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' }}">
+                                <a href="{{ route('reports.citizens_multiple_cars') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.citizens_multiple_cars*') ? 'bg-indigo-600 text-white' : 'text-indigo-700 dark:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' }}">
                                     <i class="fa-solid fa-users-viewfinder w-4 text-center text-indigo-500"></i>
                                     <span>هاوڵاتیانی فرە ئۆتۆمبێل</span>
                                 </a>
-                                <a href="{{ route('reports.cancelled_transactions') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.cancelled_transactions*') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
+                                <a href="{{ route('reports.cancelled_transactions') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('reports.cancelled_transactions*') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
                                     <div class="flex items-center gap-2.5">
                                         <i class="fa-solid fa-ban w-4 text-center text-rose-500"></i>
                                         <span>مامەڵە هەڵوەشاوەکان</span>
                                     </div>
-                                    <span class="text-[10px] bg-rose-500/20 text-rose-600 dark:text-rose-300 px-1.5 py-0.5 rounded-md font-mono font-bold">
+                                    <span class="text-[10px] bg-rose-100 text-rose-600 dark:text-rose-800 px-1.5 py-0.5 rounded-md font-mono font-bold">
                                         {{ \Illuminate\Support\Facades\Cache::remember('nav_badge_cancelled_tx', 60, fn() => \App\Models\Transaction::withoutCompanionPledges()->where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->where(fn($q) => $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL'))->where(fn($q) => $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس'))->count()) }}
                                     </span>
                                 </a>
@@ -388,7 +388,7 @@
                     @if($canSeeAdminMenu)
                         <div class="relative" x-data="{ openAdminMenu: false }">
                             <button @click="openAdminMenu = !openAdminMenu" type="button" 
-                                    class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('settings.*') || request()->routeIs('users.*') || request()->routeIs('logs.*') || request()->routeIs('transactions.trash') || request()->routeIs('security.*') ? 'bg-indigo-100 text-indigo-900 border border-indigo-300 dark:bg-indigo-500/15 dark:text-indigo-400 dark:border-indigo-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-indigo-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-100 dark:hover:border-slate-300' }}">
+                                    class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('settings.*') || request()->routeIs('users.*') || request()->routeIs('logs.*') || request()->routeIs('transactions.trash') || request()->routeIs('security.*') ? 'bg-indigo-100 text-indigo-900 border border-indigo-300 dark:bg-indigo-500/15 dark:text-indigo-700 dark:border-indigo-500/30 shadow-sm' : 'text-slate-800 font-extrabold hover:text-indigo-700 hover:bg-white hover:border-slate-300 border border-transparent shadow-none hover:shadow-sm dark:text-slate-900 dark:hover:text-white dark:hover:bg-sky-600 dark:hover:border-slate-300' }}">
                                 <i class="fa-solid fa-gear text-indigo-600 dark:text-indigo-600 text-xs"></i>
                                 <span>کارگێڕی</span>
                                 <i class="fa-solid fa-chevron-down text-[8px] transition-transform duration-200" :class="openAdminMenu ? 'rotate-180' : ''"></i>
@@ -398,54 +398,54 @@
                                  x-transition.origin.top.right.duration.150ms
                                  class="absolute right-0 mt-2 w-56 bg-white dark:bg-white border border-slate-200 dark:border-slate-300 rounded-2xl shadow-2xl p-2 z-50 space-y-1">
                                 @if(auth()->user()->isAdmin())
-                                    <a href="{{ route('settings.permissions') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.permissions*') ? 'bg-purple-600 text-white' : 'text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/10' }}">
+                                    <a href="{{ route('settings.permissions') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.permissions*') ? 'bg-purple-600 text-white' : 'text-purple-700 dark:text-purple-800 hover:bg-purple-50 dark:hover:bg-purple-500/10' }}">
                                         <i class="fa-solid fa-user-shield w-4 text-center"></i>
                                         <span>خشتەی پێرمشنەکان</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('users.manage'))
-                                    <a href="{{ route('users.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('users.index') ? 'bg-indigo-600 text-white' : 'text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' }}">
+                                    <a href="{{ route('users.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('users.index') ? 'bg-indigo-600 text-white' : 'text-indigo-700 dark:text-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' }}">
                                         <i class="fa-solid fa-users-gear w-4 text-center"></i>
                                         <span>فەرمانبەران</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('settings.lookups'))
-                                    <a href="{{ route('settings.lookups', ['tab' => 'directors']) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.lookups') && request('tab') == 'directors' ? 'bg-indigo-600 text-white' : 'text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' }}">
+                                    <a href="{{ route('settings.lookups', ['tab' => 'directors']) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.lookups') && request('tab') == 'directors' ? 'bg-indigo-600 text-white' : 'text-indigo-700 dark:text-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-500/10' }}">
                                         <i class="fa-solid fa-user-tie w-4 text-center"></i>
                                         <span>ڕێکخستنی بەڕێوەبەر</span>
                                     </a>
-                                    <a href="{{ route('settings.lookups') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.lookups') && request('tab') != 'directors' ? 'bg-teal-600 text-white' : 'text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-500/10' }}">
+                                    <a href="{{ route('settings.lookups') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.lookups') && request('tab') != 'directors' ? 'bg-teal-600 text-white' : 'text-teal-700 dark:text-teal-800 hover:bg-teal-50 dark:hover:bg-teal-500/10' }}">
                                         <i class="fa-solid fa-folder-tree w-4 text-center"></i>
                                         <span>پێناسەکان</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('settings.pricing'))
-                                    <a href="{{ route('settings.pricing') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.pricing') ? 'bg-amber-600 text-white' : 'text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10' }}">
+                                    <a href="{{ route('settings.pricing') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('settings.pricing') ? 'bg-amber-600 text-white' : 'text-amber-700 dark:text-amber-800 hover:bg-amber-50 dark:hover:bg-amber-500/10' }}">
                                         <i class="fa-solid fa-sliders w-4 text-center"></i>
                                         <span>نرخەکان</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin())
-                                    <a href="{{ route('legal_blocks.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('legal_blocks.*') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
+                                    <a href="{{ route('legal_blocks.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('legal_blocks.*') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-800 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
                                         <i class="fa-solid fa-ban w-4 text-center"></i>
                                         <span>ڕاگرتنی یاسایی / لیستی ڕەش</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.restore'))
                                     <div class="border-t border-slate-200 dark:border-slate-200 my-1"></div>
-                                    <a href="{{ route('transactions.trash') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('transactions.trash') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
+                                    <a href="{{ route('transactions.trash') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('transactions.trash') ? 'bg-rose-600 text-white' : 'text-rose-700 dark:text-rose-800 hover:bg-rose-50 dark:hover:bg-rose-500/10' }}">
                                         <i class="fa-solid fa-trash-can w-4 text-center"></i>
                                         <span>مامەڵە سڕاوەکان</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('logs.view'))
-                                    <a href="{{ route('logs.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('logs.index') ? 'bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-100' }}">
+                                    <a href="{{ route('logs.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('logs.index') ? 'bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-100' }}">
                                         <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
                                         <span>لۆگی سیستم</span>
                                     </a>
                                 @endif
                                 @if(auth()->user()->isAdmin())
-                                    <a href="{{ route('security.hub') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('security.*') ? 'bg-red-600 text-white' : 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10' }}">
+                                    <a href="{{ route('security.hub') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('security.*') ? 'bg-red-600 text-white' : 'text-red-700 dark:text-red-700 hover:bg-red-50 dark:hover:bg-red-500/10' }}">
                                         <div class="flex items-center gap-2.5">
                                             <i class="fa-solid fa-shield-halved w-4 text-center"></i>
                                             <span>ئاسایش و مۆنیتەرینگ</span>
@@ -458,7 +458,7 @@
                                         @endif
                                     </a>
                                     <div class="border-t border-slate-200 dark:border-slate-200 my-1"></div>
-                                    <a href="{{ route('settings.backup.download') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/10" title="داگرتنی کۆپی یەدەگی داتابەیس">
+                                    <a href="{{ route('settings.backup.download') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-sky-700 dark:text-sky-800 hover:bg-sky-50 dark:hover:bg-sky-500/10" title="داگرتنی کۆپی یەدەگی داتابەیس">
                                         <i class="fa-solid fa-database w-4 text-center text-sky-600 dark:text-sky-600"></i>
                                         <span>باک ئەپی داتابەیس (Backup)</span>
                                     </a>
@@ -506,7 +506,7 @@
                                     <h4 class="text-xs font-bold text-sky-700 dark:text-sky-600 flex items-center gap-1.5">
                                         <i class="fa-solid fa-bell"></i>
                                         <span>ئاگادارییەکان</span>
-                                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-400 font-mono font-bold">{{ $unreadNotifications->count() }} نوێ</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-700 font-mono font-bold">{{ $unreadNotifications->count() }} نوێ</span>
                                     </h4>
                                     @if($unreadNotifications->count() > 0)
                                         <form action="{{ route('notifications.mark_all_read') }}" method="POST">
@@ -537,7 +537,7 @@
                             <button @click="openUserDropdown = !openUserDropdown" type="button"
                                     class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 dark:bg-slate-100/90 dark:hover:bg-slate-200 dark:border-slate-300 dark:text-slate-900 text-right transition shadow-sm active:scale-95"
                                     title="پڕۆفایل و ڕێکخستنی ئەکاونت">
-                                <div class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-400 flex items-center justify-center text-xs shrink-0 font-bold">
+                                <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 dark:text-sky-700 flex items-center justify-center text-xs shrink-0 font-bold">
                                     <i class="fa-solid fa-user-gear"></i>
                                 </div>
                                 <div class="hidden sm:block min-w-0 pr-0.5 text-right leading-tight">
@@ -558,7 +558,7 @@
 
                                 <!-- Change Password -->
                                 <button type="button" @click="showMyPasswordModal = true; openUserDropdown = false;" 
-                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition text-right">
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-800 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition text-right">
                                     <i class="fa-solid fa-key w-4 text-center text-amber-600 dark:text-amber-600"></i>
                                     <span>گۆڕینی وشەی نهێنی (پاسۆرد)</span>
                                 </button>
@@ -566,7 +566,7 @@
                                 <!-- PWA Install (Admin Only) -->
                                 @if(auth()->user()->isAdmin())
                                     <button type="button" x-show="!isInstalled" @click="promptInstall(); openUserDropdown = false;" 
-                                            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/10 transition text-right">
+                                            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-sky-700 dark:text-sky-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 transition text-right">
                                         <i class="fa-solid fa-cloud-arrow-down w-4 text-center text-sky-600 dark:text-sky-600"></i>
                                         <span>داگرتنی سیستەم وەک ئەپ</span>
                                     </button>
@@ -577,7 +577,7 @@
                                 <!-- Logout -->
                                 <form action="{{ route('logout') }}" method="POST" class="block">
                                     @csrf
-                                    <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition text-right">
+                                    <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition text-right">
                                         <i class="fa-solid fa-power-off w-4 text-center text-rose-600 dark:text-rose-500"></i>
                                         <span>چوونەدەرەوە لە سیستەم</span>
                                     </button>
@@ -589,7 +589,7 @@
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" 
-                                    class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-300 dark:border-rose-500/40 flex items-center gap-1.5 text-xs font-bold transition shadow-sm active:scale-95" 
+                                    class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-800 dark:border-rose-500/40 flex items-center gap-1.5 text-xs font-bold transition shadow-sm active:scale-95" 
                                     title="چوونەدەرەوە لە سیستەم">
                                 <i class="fa-solid fa-power-off text-xs text-rose-600 dark:text-rose-600"></i>
                                 <span class="hidden xl:inline text-xs font-black">چوونەدەرەوە</span>
@@ -605,7 +605,7 @@
                     <!-- User Profile Card in Drawer -->
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-white border border-slate-200 dark:border-slate-300 flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-xl bg-sky-600/20 text-sky-400 flex items-center justify-center font-bold text-base">
+                            <div class="w-10 h-10 rounded-xl bg-sky-600/20 text-sky-700 flex items-center justify-center font-bold text-base">
                                 <i class="fa-solid fa-user-shield"></i>
                             </div>
                             <div>
@@ -728,10 +728,10 @@
                         </a>
                     @endif
                     @if(auth()->check() && auth()->user()->isAdmin())
-                        <a href="{{ route('security.hub') }}" class="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 dark:text-red-400 font-bold">
+                        <a href="{{ route('security.hub') }}" class="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 dark:text-red-700 font-bold">
                             <i class="fa-solid fa-shield-halved ml-1.5"></i> ئاسایش
                         </a>
-                        <a href="{{ route('settings.backup.download') }}" class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 font-bold">
+                        <a href="{{ route('settings.backup.download') }}" class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-700 font-bold">
                             <i class="fa-solid fa-database ml-1.5"></i> باک ئەپ (Backup)
                         </a>
                     @endif
@@ -739,7 +739,7 @@
 
                 @auth
                     <div class="pt-3 border-t border-slate-200 dark:border-slate-300 flex items-center justify-between text-xs">
-                        <button type="button" @click="showMyPasswordModal = true" class="px-3 py-2 bg-amber-500/20 text-amber-600 dark:text-amber-300 rounded-xl font-bold flex items-center">
+                        <button type="button" @click="showMyPasswordModal = true" class="px-3 py-2 bg-amber-100 text-amber-600 dark:text-amber-800 rounded-xl font-bold flex items-center">
                             <i class="fa-solid fa-key ml-1"></i> گۆڕینی پاسوۆرد
                         </button>
                         <form action="{{ route('logout') }}" method="POST" class="inline">
@@ -786,7 +786,7 @@
     <!-- Flash Notifications -->
     <div class="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 mt-3 sm:mt-4 w-full">
         @if (session('success'))
-            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 dark:text-emerald-400 px-4 py-3 rounded-xl shadow-lg flex items-center justify-between mb-4 text-xs sm:text-sm">
+            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 dark:text-emerald-700 px-4 py-3 rounded-xl shadow-lg flex items-center justify-between mb-4 text-xs sm:text-sm">
                 <div class="flex items-center">
                     <i class="fa-solid fa-circle-check text-lg sm:text-xl ml-3"></i>
                     <span>{{ session('success') }}</span>
@@ -795,7 +795,7 @@
         @endif
 
         @if (session('warning'))
-            <div class="bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-300 px-4 py-3 rounded-xl shadow-lg flex items-center justify-between mb-4 text-xs sm:text-sm">
+            <div class="bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-800 px-4 py-3 rounded-xl shadow-lg flex items-center justify-between mb-4 text-xs sm:text-sm">
                 <div class="flex items-center">
                     <i class="fa-solid fa-triangle-exclamation text-lg sm:text-xl ml-3"></i>
                     <span>{{ session('warning') }}</span>
@@ -815,7 +815,7 @@
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
 
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-500/20 border-2 border-rose-500/50 flex items-center justify-center mx-auto text-rose-400 text-3xl sm:text-4xl shadow-inner">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-100 border-2 border-rose-500/50 flex items-center justify-center mx-auto text-rose-700 text-3xl sm:text-4xl shadow-inner">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
 
@@ -977,7 +977,7 @@
                                     <span>⚠️ {{ $userHelp }}</span>
                                 </div>
                             @endif
-                            <div class="text-[9px] font-mono text-red-300/90 break-all dir-ltr text-left bg-black/50 p-1.5 rounded select-all max-h-24 overflow-y-auto" title="{{ $errText }}">
+                            <div class="text-[9px] font-mono text-red-800/90 break-all dir-ltr text-left bg-black/50 p-1.5 rounded select-all max-h-24 overflow-y-auto" title="{{ $errText }}">
                                 {{ $errText }}
                             </div>
                         </div>

@@ -580,9 +580,9 @@
 
     <!-- Alert 1: Booklet Desk Guard (خاڵی ۳: هۆشیارکردنەوە بۆ چاپی دەفتەر) -->
     @if(auth()->check() && auth()->user()->role === 'booklet' && in_array($typeId, [5, 6, 8]))
-        <div class="p-4 rounded-2xl bg-amber-500/15 border-2 border-amber-500/60 flex items-center justify-between text-amber-200 shadow-xl backdrop-blur-md">
+        <div class="p-4 rounded-2xl bg-amber-500/15 border-2 border-amber-500/60 flex items-center justify-between text-amber-800 shadow-xl backdrop-blur-md">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-500/40 flex items-center justify-center text-amber-700 text-lg shrink-0">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
                 <div>
@@ -598,9 +598,9 @@
 
     <!-- Alert 2: Legal Desk Guard (خاڵی ٦: هۆشیارکردنەوە بۆ بەشی یاسا) -->
     @if(auth()->check() && auth()->user()->isLegal() && $typeId !== 1)
-        <div class="p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/60 flex items-center justify-between text-rose-200 shadow-xl backdrop-blur-md">
+        <div class="p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/60 flex items-center justify-between text-rose-800 shadow-xl backdrop-blur-md">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-lg shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 border border-rose-500/40 flex items-center justify-center text-rose-700 text-lg shrink-0">
                     <i class="fa-solid fa-ban"></i>
                 </div>
                 <div>
@@ -681,7 +681,7 @@
         <!-- جۆری مامەڵە بە گەورەیی و ڕوونی لە سەرەوەی فۆرمی تەخمین -->
         <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-orange-500/80 shadow-orange-500/20' }} bg-slate-50/95 flex flex-wrap items-center justify-between gap-3 shadow-lg">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-orange-500/20 text-orange-400' }} shrink-0">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-orange-100 text-orange-700' }} shrink-0">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open' }}"></i>
                 </div>
                 <div>
@@ -690,7 +690,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black px-3 py-1 rounded-lg bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                <span class="text-xs font-black px-3 py-1 rounded-lg bg-orange-100 text-orange-800 border border-orange-500/40">
                     قۆناغی ٢: کەشف و تەخمین
                 </span>
                 <span class="font-mono text-sm font-black text-sky-600 bg-white px-3 py-1 rounded-lg border border-slate-300">
@@ -758,14 +758,14 @@
                 <div class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-2 border-sky-500/60 p-2.5 sm:p-3 rounded-xl flex items-center justify-between flex-wrap gap-2 shadow-inner">
                     <!-- Chassis VIN -->
                     <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-bold shrink-0">
+                        <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-bold shrink-0">
                             <i class="fa-solid fa-fingerprint"></i>
                         </span>
                         <div>
                             <span class="text-[10px] text-sky-600 font-bold block uppercase tracking-wider">ژمارەی شاسی (CHASSIS VIN)</span>
                             <span class="font-mono text-sm sm:text-base font-black text-amber-700 uppercase tracking-widest select-all">{{ $transaction->chassis_number }}</span>
                         </div>
-                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}'); alert('ژمارەی شاسی کۆپی کرا');" class="mr-1 px-2 py-0.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 border border-sky-500/40 rounded text-[11px] font-bold transition flex items-center gap-1" title="کۆپیکردنی شاسی">
+                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}'); alert('ژمارەی شاسی کۆپی کرا');" class="mr-1 px-2 py-0.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-800 border border-sky-500/40 rounded text-[11px] font-bold transition flex items-center gap-1" title="کۆپیکردنی شاسی">
                             <i class="fa-regular fa-copy"></i>
                             <span>کۆپیکردن</span>
                         </button>
@@ -916,7 +916,7 @@
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>بڕیاری کەشف و تەخمین</span>
                     </h4>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-500/40">
                         ئامادەیە بۆ تەخمین
                     </span>
                 </div>
@@ -1004,7 +1004,7 @@
                         <span>گەڕاندنەوە بۆ داتائەنتەری (هەڵەی زانیاری)</span>
                     </button>
                 @else
-                    <div class="px-3 py-2 bg-orange-500/10 text-orange-300 border border-orange-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                    <div class="px-3 py-2 bg-orange-500/10 text-orange-800 border border-orange-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-clock text-orange-600"></i>
                         <span>چاوەڕێی کەشف و تەخمینە</span>
                     </div>
@@ -1024,7 +1024,7 @@
         <!-- جۆری مامەڵە بە گەورەیی و ڕوونی لە سەرەوەی فۆرمی وردبینی -->
         <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-purple-500/80 shadow-purple-500/20' }} bg-slate-50/95 flex flex-wrap items-center justify-between gap-3 shadow-lg">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-purple-500/20 text-purple-400' }} shrink-0">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-purple-100 text-purple-700' }} shrink-0">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open' }}"></i>
                 </div>
                 <div>
@@ -1033,7 +1033,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black px-3 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                <span class="text-xs font-black px-3 py-1 rounded-lg bg-purple-100 text-purple-800 border border-purple-500/40">
                     قۆناغی ٣: پەسەندکردنی وردبینی
                 </span>
                 <span class="font-mono text-sm font-black text-sky-600 bg-white px-3 py-1 rounded-lg border border-slate-300">
@@ -1102,14 +1102,14 @@
                 <div class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-2 border-sky-500/60 p-2.5 sm:p-3 rounded-xl flex items-center justify-between flex-wrap gap-2 shadow-inner">
                     <!-- Chassis VIN -->
                     <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-bold shrink-0">
+                        <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-bold shrink-0">
                             <i class="fa-solid fa-fingerprint"></i>
                         </span>
                         <div>
                             <span class="text-[10px] text-sky-600 font-bold block uppercase tracking-wider">ژمارەی شاسی (CHASSIS VIN)</span>
                             <span class="font-mono text-sm sm:text-base font-black text-amber-700 uppercase tracking-widest select-all">{{ $transaction->chassis_number }}</span>
                         </div>
-                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}'); alert('ژمارەی شاسی کۆپی کرا');" class="mr-1 px-2 py-0.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 border border-sky-500/40 rounded text-[11px] font-bold transition flex items-center gap-1" title="کۆپیکردنی شاسی">
+                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}'); alert('ژمارەی شاسی کۆپی کرا');" class="mr-1 px-2 py-0.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-800 border border-sky-500/40 rounded text-[11px] font-bold transition flex items-center gap-1" title="کۆپیکردنی شاسی">
                             <i class="fa-regular fa-copy"></i>
                             <span>کۆپیکردن</span>
                         </button>
@@ -1178,15 +1178,15 @@
                                             $diffDays = (int)$todayDay->diffInDays($endDay, false);
                                         @endphp
                                         @if($diffDays < 0)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-500/30">
                                                 <i class="fa-solid fa-triangle-exclamation"></i> بەسەرچووە (بە {{ abs($diffDays) }} ڕۆژ)
                                             </span>
                                         @elseif($diffDays === 0)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-500/30">
                                                 <i class="fa-solid fa-clock"></i> ئەمڕۆ بەسەردەچێت (ڕۆژی کۆتایی)
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-500/30">
                                                 <i class="fa-solid fa-calendar-check"></i> ماوە: {{ $diffDays }} ڕۆژ
                                             </span>
                                         @endif
@@ -1280,13 +1280,13 @@
                         <i class="fa-solid fa-clipboard-check"></i>
                         <span>بڕیاری وردبینی</span>
                     </h4>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-500/40">
                         ئامادەیە بۆ پەسەندکردن
                     </span>
                 </div>
 
                 @if($transaction->is_booklet_lost || !empty($transaction->lost_letter_number))
-                <div class="bg-amber-500/20 border-2 border-amber-500/60 rounded-xl p-2.5 text-xs font-bold text-amber-200 flex items-center gap-2">
+                <div class="bg-amber-100 border-2 border-amber-500/60 rounded-xl p-2.5 text-xs font-bold text-amber-800 flex items-center gap-2">
                     <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base shrink-0"></i>
                     <div class="leading-tight">
                         <span class="font-black text-amber-700 block">دەفتەری ئەم ئۆتۆمبێلە ونبووە:</span>
@@ -1501,7 +1501,7 @@
         <!-- جۆری مامەڵە لە سەرەوەی فۆرمەکە -->
         <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-emerald-500/80 shadow-emerald-500/20' }} bg-slate-50/95 flex flex-wrap items-center justify-between gap-3 shadow-lg">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-emerald-500/20 text-emerald-400' }} shrink-0">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-emerald-100 text-emerald-700' }} shrink-0">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open' }}"></i>
                 </div>
                 <div>
@@ -1510,7 +1510,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                <span class="text-xs font-black px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-500/40">
                     {{ $postAuditStageLabel }}
                 </span>
                 <span class="font-mono text-sm font-black text-sky-600 bg-white px-3 py-1 rounded-lg border border-slate-300">
@@ -1552,14 +1552,14 @@
                 <!-- هێڵی ژمارەی شاسی و تابلۆ -->
                 <div class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-2 border-sky-500/60 p-2.5 sm:p-3 rounded-xl flex items-center justify-between flex-wrap gap-2 shadow-inner">
                     <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-bold shrink-0">
+                        <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-bold shrink-0">
                             <i class="fa-solid fa-fingerprint"></i>
                         </span>
                         <div>
                             <span class="text-[10px] text-sky-600 font-bold block uppercase tracking-wider">ژمارەی شاسی (CHASSIS VIN)</span>
                             <span class="font-mono text-sm sm:text-base font-black text-amber-700 uppercase tracking-widest select-all">{{ $transaction->chassis_number }}</span>
                         </div>
-                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}'); alert('ژمارەی شاسی کۆپی کرا');" class="mr-1 px-2 py-0.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 border border-sky-500/40 rounded text-[11px] font-bold transition flex items-center gap-1" title="کۆپیکردنی شاسی">
+                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}'); alert('ژمارەی شاسی کۆپی کرا');" class="mr-1 px-2 py-0.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-800 border border-sky-500/40 rounded text-[11px] font-bold transition flex items-center gap-1" title="کۆپیکردنی شاسی">
                             <i class="fa-regular fa-copy"></i>
                             <span>کۆپیکردن</span>
                         </button>
@@ -1710,11 +1710,11 @@
                         <span>وردەکاری پارەدان</span>
                     </h4>
                     @if($transaction->is_paid)
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-500/40">
                             <i class="fa-solid fa-check ml-1"></i> وەرگیراوە
                         </span>
                     @else
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-500/40">
                             چاوەڕێی وەسڵی ٣٧/أ
                         </span>
                     @endif
@@ -1855,7 +1855,7 @@
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2 flex-wrap">
                         <span>قۆناغەکانی کارکردنی مامەڵە</span>
-                        <span class="text-sm font-black px-3 py-1 rounded-xl border-2 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' }} inline-flex items-center gap-1.5 shadow-sm">
+                        <span class="text-sm font-black px-3 py-1 rounded-xl border-2 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' }} inline-flex items-center gap-1.5 shadow-sm">
                             <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-600' }} text-xs"></i>
                             <span>{{ $typeName }}</span>
                         </span>
@@ -1866,15 +1866,15 @@
             <!-- دۆخی قۆناغی ئێستا بە پوختی -->
             <div>
                 @if($isCancelled)
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center gap-1.5">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-500/15 text-rose-800 border border-rose-500/30 flex items-center gap-1.5">
                         <i class="fa-solid fa-ban"></i> ئەم مامەڵەیە هەڵوەشاوەتەوە
                     </span>
                 @elseif($isSubmitted)
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 flex items-center gap-1.5">
                         <i class="fa-solid fa-circle-check"></i> سەرجەم قۆناغەکان تەواوبوون و ئەرشیفکرا
                     </span>
                 @else
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 shadow-sm">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500/15 text-sky-800 border border-sky-500/30 flex items-center gap-1.5 shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
                         ئێستا چاوەڕێی: <strong class="text-slate-900 mr-1">{{ $transaction->getCurrentStageName() }}</strong>
                     </span>
@@ -1884,12 +1884,12 @@
 
         <div class="grid grid-cols-1 {{ $requiresBooklet ? 'sm:grid-cols-6' : 'sm:grid-cols-5' }} gap-3 relative">
             <!-- Step 1: Data Entry -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s1Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 shadow-sm' : 'bg-white/60 border-slate-200 text-slate-500' }}">
+            <div class="p-3.5 rounded-2xl border transition relative {{ $s1Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : 'bg-white/60 border-slate-200 text-slate-500' }}">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s1Done ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/40' : 'bg-slate-100 text-slate-400' }}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s1Done ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/40' : 'bg-slate-100 text-slate-700' }}">
                         <i class="fa-solid fa-check text-[10px]"></i>
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s1Done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-100 text-slate-500' }}">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s1Done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500' }}">
                         تەواوە
                     </span>
                 </div>
@@ -1900,9 +1900,9 @@
             </div>
 
             <!-- Step 2: Inspection -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s2Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 shadow-sm' : ($activeStep === 2 ? 'bg-gradient-to-b from-orange-500/15 to-slate-50 border-orange-500/60 text-orange-200 ring-2 ring-orange-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
+            <div class="p-3.5 rounded-2xl border transition relative {{ $s2Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 2 ? 'bg-gradient-to-b from-orange-500/15 to-slate-50 border-orange-500/60 text-orange-800 ring-2 ring-orange-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s2Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 2 ? 'bg-orange-500 text-white animate-pulse shadow-md shadow-orange-500/40' : 'bg-slate-100 text-slate-400') }}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s2Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 2 ? 'bg-orange-500 text-white animate-pulse shadow-md shadow-orange-500/40' : 'bg-slate-100 text-slate-700') }}">
                         @if($s2Done)
                             <i class="fa-solid fa-check text-[10px]"></i>
                         @elseif($activeStep === 2)
@@ -1911,7 +1911,7 @@
                             ۲
                         @endif
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s2Done ? 'bg-emerald-500/20 text-emerald-300' : ($activeStep === 2 ? 'bg-orange-500/20 text-orange-300 font-black' : 'bg-slate-100 text-slate-500') }}">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s2Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 2 ? 'bg-orange-100 text-orange-800 font-black' : 'bg-slate-100 text-slate-500') }}">
                         {{ $s2Done ? 'تەواوە' : ($activeStep === 2 ? 'لە کاردایە' : 'چاوەڕێیە') }}
                     </span>
                 </div>
@@ -1922,9 +1922,9 @@
             </div>
 
             <!-- Step 3: Audit -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s3Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 shadow-sm' : ($activeStep === 3 ? 'bg-gradient-to-b from-purple-500/15 to-slate-50 border-purple-500/60 text-purple-200 ring-2 ring-purple-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
+            <div class="p-3.5 rounded-2xl border transition relative {{ $s3Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 3 ? 'bg-gradient-to-b from-purple-500/15 to-slate-50 border-purple-500/60 text-purple-800 ring-2 ring-purple-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s3Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 3 ? 'bg-purple-600 text-white animate-pulse shadow-md shadow-purple-600/40' : 'bg-slate-100 text-slate-400') }}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s3Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 3 ? 'bg-purple-600 text-white animate-pulse shadow-md shadow-purple-600/40' : 'bg-slate-100 text-slate-700') }}">
                         @if($s3Done)
                             <i class="fa-solid fa-check text-[10px]"></i>
                         @elseif($activeStep === 3)
@@ -1933,7 +1933,7 @@
                             ۳
                         @endif
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s3Done ? 'bg-emerald-500/20 text-emerald-300' : ($activeStep === 3 ? 'bg-purple-500/20 text-purple-300 font-black' : 'bg-slate-100 text-slate-500') }}">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s3Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 3 ? 'bg-purple-100 text-purple-800 font-black' : 'bg-slate-100 text-slate-500') }}">
                         {{ $s3Done ? 'تەواوە' : ($activeStep === 3 ? 'لە کاردایە' : 'چاوەڕێیە') }}
                     </span>
                 </div>
@@ -1944,9 +1944,9 @@
             </div>
 
             <!-- Step 4: Payment -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s4Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 shadow-sm' : ($activeStep === 4 ? 'bg-gradient-to-b from-emerald-500/15 to-slate-50 border-emerald-500/60 text-emerald-200 ring-2 ring-emerald-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
+            <div class="p-3.5 rounded-2xl border transition relative {{ $s4Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 4 ? 'bg-gradient-to-b from-emerald-500/15 to-slate-50 border-emerald-500/60 text-emerald-800 ring-2 ring-emerald-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s4Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 4 ? 'bg-emerald-600 text-white animate-pulse shadow-md shadow-emerald-600/40' : 'bg-slate-100 text-slate-400') }}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s4Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 4 ? 'bg-emerald-600 text-white animate-pulse shadow-md shadow-emerald-600/40' : 'bg-slate-100 text-slate-700') }}">
                         @if($s4Done)
                             <i class="fa-solid fa-check text-[10px]"></i>
                         @elseif($activeStep === 4)
@@ -1955,7 +1955,7 @@
                             ٤
                         @endif
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s4Done ? 'bg-emerald-500/20 text-emerald-300' : ($activeStep === 4 ? 'bg-emerald-500/20 text-emerald-300 font-black' : 'bg-slate-100 text-slate-500') }}">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s4Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 4 ? 'bg-emerald-100 text-emerald-800 font-black' : 'bg-slate-100 text-slate-500') }}">
                         {{ $s4Done ? 'تەواوە' : ($activeStep === 4 ? 'لە کاردایە' : 'چاوەڕێیە') }}
                     </span>
                 </div>
@@ -1967,9 +1967,9 @@
 
             <!-- Step 5: Booklet (only if requires booklet) -->
             @if($requiresBooklet)
-                <div class="p-3.5 rounded-2xl border transition relative {{ $s5Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 shadow-sm' : ($activeStep === 5 ? 'bg-gradient-to-b from-blue-500/15 to-slate-50 border-blue-500/60 text-blue-200 ring-2 ring-blue-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
+                <div class="p-3.5 rounded-2xl border transition relative {{ $s5Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 5 ? 'bg-gradient-to-b from-blue-500/15 to-slate-50 border-blue-500/60 text-blue-800 ring-2 ring-blue-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s5Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 5 ? 'bg-blue-600 text-white animate-pulse shadow-md shadow-blue-600/40' : 'bg-slate-100 text-slate-400') }}">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s5Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 5 ? 'bg-blue-600 text-white animate-pulse shadow-md shadow-blue-600/40' : 'bg-slate-100 text-slate-700') }}">
                             @if($s5Done)
                                 <i class="fa-solid fa-check text-[10px]"></i>
                             @elseif($activeStep === 5)
@@ -1978,7 +1978,7 @@
                                 ٥
                             @endif
                         </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s5Done ? 'bg-emerald-500/20 text-emerald-300' : ($activeStep === 5 ? 'bg-blue-500/20 text-blue-300 font-black' : 'bg-slate-100 text-slate-500') }}">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s5Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 5 ? 'bg-blue-100 text-blue-800 font-black' : 'bg-slate-100 text-slate-500') }}">
                             {{ $s5Done ? 'تەواوە' : ($activeStep === 5 ? 'لە کاردایە' : 'چاوەڕێیە') }}
                         </span>
                     </div>
@@ -1990,9 +1990,9 @@
             @endif
 
             <!-- Step 6 (or Step 5): Submit & Archive -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s6Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 shadow-sm' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-gradient-to-b from-indigo-500/15 to-slate-50 border-indigo-500/60 text-indigo-200 ring-2 ring-indigo-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
+            <div class="p-3.5 rounded-2xl border transition relative {{ $s6Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-gradient-to-b from-indigo-500/15 to-slate-50 border-indigo-500/60 text-indigo-800 ring-2 ring-indigo-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s6Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-600 text-white animate-pulse shadow-md shadow-indigo-600/40' : 'bg-slate-100 text-slate-400') }}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s6Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-600 text-white animate-pulse shadow-md shadow-indigo-600/40' : 'bg-slate-100 text-slate-700') }}">
                         @if($s6Done)
                             <i class="fa-solid fa-check text-[10px]"></i>
                         @elseif($activeStep === ($requiresBooklet ? 6 : 5))
@@ -2001,7 +2001,7 @@
                             {{ $requiresBooklet ? '٦' : '٥' }}
                         @endif
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s6Done ? 'bg-emerald-500/20 text-emerald-300' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-500/20 text-indigo-300 font-black' : 'bg-slate-100 text-slate-500') }}">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s6Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-100 text-indigo-800 font-black' : 'bg-slate-100 text-slate-500') }}">
                         {{ $s6Done ? 'تەواوە' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'لە کاردایە' : 'چاوەڕێیە') }}
                     </span>
                 </div>
@@ -2017,7 +2017,7 @@
             @if($transaction->is_audited && ($transaction->isCancellation() || $transaction->isBookletIssue() || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6))
                 <div class="mt-3 p-3.5 rounded-xl bg-slate-50/90 border-2 border-sky-500/40 shadow-lg flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2 text-xs font-black text-sky-700">
-                        <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
+                        <span class="w-8 h-8 rounded-lg bg-sky-100 border border-sky-500/40 flex items-center justify-center text-sky-700">
                             <i class="fa-solid fa-print"></i>
                         </span>
                         <span>چاپی نووسراوە فەرمی و یاساییەکان:</span>
@@ -2085,7 +2085,7 @@
                                 <i class="fa-solid fa-rotate-left ml-1.5"></i> گەڕاندنەوە بۆ داتائەنتەری (هەڵەی زانیاری)
                             </button>
                         @else
-                            <span class="px-3 py-1.5 bg-orange-500/10 text-orange-300 border border-orange-500/30 rounded-xl text-xs font-bold flex items-center">
+                            <span class="px-3 py-1.5 bg-orange-500/10 text-orange-800 border border-orange-500/30 rounded-xl text-xs font-bold flex items-center">
                                 <i class="fa-solid fa-clock ml-1.5 text-orange-600"></i> چاوەڕێی کەشف و تەخمینە (تەنها ئەندازیاری تەخمین دەتوانێت ئەم قۆناغە تێپەڕێنێت)
                             </span>
                         @endif
@@ -2112,7 +2112,7 @@
                             </button>
 
                             @if($transaction->is_booklet_lost || !empty($transaction->lost_letter_number))
-                                <span class="px-2.5 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded-xl text-xs font-black flex items-center gap-1.5" title="دەفتەری ئەم ئۆتۆمبێلە ونبووە">
+                                <span class="px-2.5 py-1.5 bg-amber-100 text-amber-800 border border-amber-500/50 rounded-xl text-xs font-black flex items-center gap-1.5" title="دەفتەری ئەم ئۆتۆمبێلە ونبووە">
                                     <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
                                     دەفتەری ونبوو
                                 </span>
@@ -2122,7 +2122,7 @@
                                 <i class="fa-solid fa-rotate-left ml-1.5"></i> گەڕاندنەوە بەهۆی بوونی هەڵە
                             </button>
                         @else
-                            <span class="px-3 py-1.5 bg-purple-500/10 text-purple-300 border border-purple-500/30 rounded-xl text-xs font-bold flex items-center">
+                            <span class="px-3 py-1.5 bg-purple-500/10 text-purple-800 border border-purple-500/30 rounded-xl text-xs font-bold flex items-center">
                                 <i class="fa-solid fa-clock ml-1.5 text-purple-600"></i> چاوەڕێی پەسەندکردنی وردبینییە (تەنها کارمەندی وردبین دەتوانێت پەسەندی بکات)
                             </span>
                         @endif
@@ -2149,7 +2149,7 @@
                                 <i class="fa-solid fa-receipt ml-1.5"></i> ستێپی ٤: تۆمارکردنی وەسڵی ۳۷/أ و پارەدان
                             </button>
                         @else
-                            <span class="px-3 py-1.5 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center">
+                            <span class="px-3 py-1.5 bg-emerald-500/10 text-emerald-800 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center">
                                 <i class="fa-solid fa-hand-holding-dollar ml-1.5 text-emerald-600"></i> چاوەڕێی وەرگرتنی پارەیە (تەنها ژمێریار / وەسڵبڕ دەتوانێت پارە وەربگرێت)
                             </span>
                         @endif
@@ -2165,11 +2165,11 @@
                                             <i class="fa-solid fa-receipt"></i>
                                             <span>چاپی هەردوو ۳۷/أ (پێکەوە)</span>
                                         </a>
-                                        <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-sky-300 hover:text-white text-xs font-bold rounded-xl border border-sky-500/30 transition flex items-center gap-1" title="تەنها وەسڵی دەرهێنان">
+                                        <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank" class="px-2.5 py-2 bg-slate-100 hover:bg-sky-600 text-sky-800 hover:text-white text-xs font-bold rounded-xl border border-sky-500/30 transition flex items-center gap-1" title="تەنها وەسڵی دەرهێنان">
                                             <i class="fa-solid fa-book-open text-[11px]"></i>
                                             <span>وەسڵی دەرهێنان</span>
                                         </a>
-                                        <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'pledge']) }}" target="_blank" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-amber-300 hover:text-white text-xs font-bold rounded-xl border border-amber-500/30 transition flex items-center gap-1" title="تەنها وەسڵی بەڵێننامە">
+                                        <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'pledge']) }}" target="_blank" class="px-2.5 py-2 bg-slate-100 hover:bg-sky-600 text-amber-800 hover:text-white text-xs font-bold rounded-xl border border-amber-500/30 transition flex items-center gap-1" title="تەنها وەسڵی بەڵێننامە">
                                             <i class="fa-solid fa-file-contract text-[11px]"></i>
                                             <span>وەسڵی بەڵێننامە</span>
                                         </a>
@@ -2198,7 +2198,7 @@
                                     <i class="fa-solid fa-book-bookmark ml-1.5"></i> ستێپی ٥: تۆمارکردنی ژمارەی دەفتەر
                                 </button>
                             @else
-                                <span class="px-3 py-1.5 bg-blue-500/10 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center">
+                                <span class="px-3 py-1.5 bg-blue-500/10 text-blue-800 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center">
                                     <i class="fa-solid fa-clock ml-1.5 text-blue-600"></i> چاوەڕێی ژمارەی دەفتەرە (تەنها کارمەندی بەشی دەفتەر دەتوانێت دەفتەر تۆمار بکات)
                                 </span>
                             @endif
@@ -2254,7 +2254,7 @@
     <div class="flex items-center justify-end">
         <button type="button" @click="showExtraDetails = !showExtraDetails"
                 class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition shadow-sm"
-                :class="showExtraDetails ? 'bg-slate-100 text-slate-300 border-slate-300 hover:bg-slate-200' : 'bg-sky-50 text-sky-300 border-sky-500/40 hover:bg-sky-100'">
+                :class="showExtraDetails ? 'bg-slate-100 text-slate-900 border-slate-300 hover:bg-slate-200' : 'bg-sky-50 text-sky-800 border-sky-500/40 hover:bg-sky-100'">
             <i class="fa-solid" :class="showExtraDetails ? 'fa-chevron-up' : 'fa-circle-info'"></i>
             <span x-text="showExtraDetails ? 'شاردنەوەی زانیاری زیاتر' : 'بینینی زانیاری زیاتر (شۆفێر و نرخەکان)'"></span>
         </button>
@@ -2268,13 +2268,13 @@
                 <span class="flex items-center">
                     <i class="fa-solid fa-id-card ml-2"></i> زانیارییەکانی شۆفێر و هاووڵاتی (وردبینی زانیاری)
                     @if(auth()->user()->role === 'auditor' || $activeStep === 3)
-                        <span class="mr-2 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                        <span class="mr-2 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-500/40">
                             <i class="fa-solid fa-magnifying-glass-chart ml-1"></i> فۆکەسی وردبینی
                         </span>
                     @endif
                 </span>
                 @if($transaction->phone_number)
-                    <a href="tel:{{ $transaction->phone_number }}" class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-lg font-mono flex items-center gap-1 hover:bg-emerald-500/30 transition">
+                    <a href="tel:{{ $transaction->phone_number }}" class="text-xs bg-emerald-100 text-emerald-800 border border-emerald-500/40 px-2.5 py-1 rounded-lg font-mono flex items-center gap-1 hover:bg-emerald-500/30 transition">
                         <i class="fa-solid fa-phone text-[10px]"></i> {{ $transaction->phone_number }}
                     </a>
                 @endif
@@ -2466,7 +2466,7 @@
                 <span class="flex items-center">
                     <i class="fa-solid fa-receipt ml-2"></i> وردەکاری دارایی و نرخەکان
                     @if(auth()->user()->role === 'cashier' || $activeStep === 4)
-                        <span class="mr-2 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        <span class="mr-2 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-500/40">
                             <i class="fa-solid fa-hand-holding-dollar ml-1"></i> فۆکەسی وەسڵبڕین
                         </span>
                     @endif
@@ -2537,9 +2537,9 @@
                 <div class="flex justify-between py-1 text-xs">
                     <span class="text-slate-600">بارودۆخی پارەدان:</span>
                     @if($transaction->is_paid)
-                        <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 font-bold rounded border border-emerald-500/30">پارەدراوە (وەسڵ: {{ $transaction->receipt_37a_number }})</span>
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded border border-emerald-500/30">پارەدراوە (وەسڵ: {{ $transaction->receipt_37a_number }})</span>
                     @else
-                        <span class="px-2 py-0.5 bg-rose-500/20 text-rose-300 font-bold rounded border border-rose-500/30">نەدراوە (Unpaid)</span>
+                        <span class="px-2 py-0.5 bg-rose-100 text-rose-800 font-bold rounded border border-rose-500/30">نەدراوە (Unpaid)</span>
                     @endif
                 </div>
             </div>
@@ -2551,7 +2551,7 @@
         <div class="bg-white border border-slate-300 rounded-2xl max-w-lg w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden text-right ring-2 ring-emerald-500/20" @click.away="showPayModal = false">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50/40 shrink-0">
                 <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-500/30 flex items-center justify-center text-sm">
                         <i class="fa-solid fa-receipt"></i>
                     </span>
                     <span>تۆمارکردنی وەسڵی ۳۷/أ و وەرگرتنی پارە</span>
@@ -2565,7 +2565,7 @@
                     <!-- جۆری مامەڵە بە بارزی لە مۆداڵی پارەدان -->
                     <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-emerald-500/80 shadow-emerald-500/20' }} bg-slate-50/95 flex items-center justify-between shadow-lg">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-emerald-500/20 text-emerald-400' }} shrink-0">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-emerald-100 text-emerald-700' }} shrink-0">
                                 <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-receipt' }}"></i>
                             </div>
                             <div>
@@ -2573,7 +2573,7 @@
                                 <span class="text-lg font-black text-slate-900">{{ $typeName }}</span>
                             </div>
                         </div>
-                        <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                        <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                             #{{ $transaction->barcode }}
                         </span>
                     </div>
@@ -2715,7 +2715,7 @@
 
                 <!-- Modal Footer (داککراو و هەمیشە دیار لە خوارەوە بەبێ بڕین) -->
                 <div class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-                    <button type="button" @click="showPayModal = false" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-300 hover:text-white text-xs font-bold rounded-xl transition">
+                    <button type="button" @click="showPayModal = false" class="px-4 py-2.5 bg-slate-100 hover:bg-sky-600 text-slate-900 hover:text-white text-xs font-bold rounded-xl transition">
                         پاشگەزبوونەوە
                     </button>
                     <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-lg shadow-emerald-900/40 hover:shadow-emerald-900/60 transition flex items-center gap-2">
@@ -2837,7 +2837,7 @@
                                     <i class="fa-solid fa-copy text-base text-emerald-800"></i>
                                     <span>چاپی هەردوو پسوولەکە پێکەوە (۲ پەڕە)</span>
                                 </span>
-                                <span class="px-2 py-0.5 rounded bg-black/40 text-[11px] font-mono text-emerald-200">{{ $hasPaidGuarantor ? 'دەفتەر + ٢ بەڵێننامە' : 'دەرهێنان + بەڵێننامە' }}</span>
+                                <span class="px-2 py-0.5 rounded bg-black/40 text-[11px] font-mono text-emerald-800">{{ $hasPaidGuarantor ? 'دەفتەر + ٢ بەڵێننامە' : 'دەرهێنان + بەڵێننامە' }}</span>
                             </a>
                             <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'unified']) }}" target="_blank"
                                @click="showPaymentPromptModal = false"
@@ -2859,7 +2859,7 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank"
                                    @click="showPaymentPromptModal = false"
-                                   class="px-2.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-sky-300 hover:text-white text-[11px] font-black rounded-xl border border-sky-500/40 transition text-center flex flex-col items-center justify-center gap-0.5 shadow">
+                                   class="px-2.5 py-2.5 bg-slate-100 hover:bg-sky-600 text-sky-800 hover:text-white text-[11px] font-black rounded-xl border border-sky-500/40 transition text-center flex flex-col items-center justify-center gap-0.5 shadow">
                                     <span>وەسڵی دەرهێنان</span>
                                     <span class="text-[10px] text-slate-600 font-mono">{{ number_format($bookletFee) }} د.ع</span>
                                 </a>
@@ -2898,7 +2898,7 @@
         <div class="bg-white border border-blue-500/50 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto touch-scroll">
             <div class="flex items-center justify-between border-b border-slate-300 pb-3">
                 <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+                    <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 border border-blue-500/30 flex items-center justify-center">
                         <i class="fa-solid fa-file-invoice"></i>
                     </span>
                     <span>چاپی فیشەی داتائەنتەری و بەدواداچوون</span>
@@ -2964,7 +2964,7 @@
         <div class="bg-white border border-teal-500/50 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-300 pb-3">
                 <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center">
+                    <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 border border-teal-500/30 flex items-center justify-center">
                         <i class="fa-solid fa-file-waveform"></i>
                     </span>
                     <span>چاپی پسوولەی کەشف و خەمڵاندن (تەخمین)</span>
@@ -3037,7 +3037,7 @@
         <div class="bg-white border-2 border-sky-500/60 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl" @click.away="showArchiveInspectionPromptModal = false">
             <div class="flex items-center justify-between border-b border-slate-300 pb-3">
                 <h3 class="text-base font-black text-sky-700 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 border border-sky-500/30 flex items-center justify-center">
                         <i class="fa-solid fa-file-circle-check"></i>
                     </span>
                     <span>سەبمیتی پشکنین تەواوبوو - چاپی نووسراوی فەرمی</span>
@@ -3086,7 +3086,7 @@
             <!-- جۆری مامەڵە بە بارزی -->
             <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-rose-500/80 shadow-rose-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-500/20 text-rose-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-100 text-rose-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-file-contract' }}"></i>
                     </div>
                     <div>
@@ -3094,7 +3094,7 @@
                         <span class="text-base font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     #{{ $transaction->barcode }}
                 </span>
             </div>
@@ -3144,7 +3144,7 @@
             <!-- جۆری مامەڵە بە بارزی لە مۆداڵی دەفتەر -->
             <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-blue-500/80 shadow-blue-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-blue-500/20 text-blue-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-blue-100 text-blue-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-book-bookmark' }}"></i>
                     </div>
                     <div>
@@ -3152,7 +3152,7 @@
                         <span class="text-base font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     {{ $transaction->barcode }}
                 </span>
             </div>
@@ -3186,7 +3186,7 @@
             <!-- جۆری مامەڵە بە بارزی -->
             <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-rose-500/80 shadow-rose-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-500/20 text-rose-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-100 text-rose-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-ban' }}"></i>
                     </div>
                     <div>
@@ -3194,7 +3194,7 @@
                         <span class="text-base font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     {{ $transaction->barcode }}
                 </span>
             </div>
@@ -3315,7 +3315,7 @@
             <!-- جۆری مامەڵە بە بارزی -->
             <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-rose-500/80 shadow-rose-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-500/20 text-rose-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-100 text-rose-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-ban' }}"></i>
                     </div>
                     <div>
@@ -3323,7 +3323,7 @@
                         <span class="text-base font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     {{ $transaction->barcode }}
                 </span>
             </div>
@@ -3333,7 +3333,7 @@
                 <input type="hidden" name="return_stage" :value="returnStage">
 
                 <!-- ئاگاداری تایبەت بە گەڕاندنەوە لە ستێپی وردبینی (تەنها قۆناغی وردبینی هەڵدەوەشێتەوە، تەخمین پارێزراوە) -->
-                <div x-show="returnStage === 'audit' || (!returnStage && {{ $transaction->is_inspected ? 'true' : 'false' }})" class="p-3.5 bg-purple-500/15 border-2 border-purple-500/40 rounded-xl space-y-2 text-purple-200">
+                <div x-show="returnStage === 'audit' || (!returnStage && {{ $transaction->is_inspected ? 'true' : 'false' }})" class="p-3.5 bg-purple-500/15 border-2 border-purple-500/40 rounded-xl space-y-2 text-purple-800">
                     <div class="font-black flex items-center gap-2 text-purple-700 text-xs">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm animate-pulse"></i>
                         <span>ئاگاداری: گەڕاندنەوە لە ستێپی وردبینی</span>
@@ -3350,7 +3350,7 @@
                 </div>
 
                 <!-- ئاگاداری تایبەت بە گەڕاندنەوە لە ستێپی تەخمین (قۆناغی تەخمین هەڵدەوەشێتەوە) -->
-                <div x-show="returnStage === 'inspection' || (!returnStage && !{{ $transaction->is_inspected ? 'true' : 'false' }})" class="p-3.5 bg-amber-500/15 border-2 border-amber-500/40 rounded-xl space-y-2 text-amber-200">
+                <div x-show="returnStage === 'inspection' || (!returnStage && !{{ $transaction->is_inspected ? 'true' : 'false' }})" class="p-3.5 bg-amber-500/15 border-2 border-amber-500/40 rounded-xl space-y-2 text-amber-800">
                     <div class="font-black flex items-center gap-2 text-amber-700 text-xs">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm animate-pulse"></i>
                         <span>ئاگاداری: گەڕاندنەوە لە ستێپی تەخمین</span>
@@ -3391,7 +3391,7 @@
             <!-- جۆری مامەڵە بە بارزی -->
             <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-rose-500/80 shadow-rose-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-500/20 text-rose-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-100 text-rose-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-ban' }}"></i>
                     </div>
                     <div>
@@ -3399,7 +3399,7 @@
                         <span class="text-base font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     {{ $transaction->barcode }}
                 </span>
             </div>
@@ -3490,7 +3490,7 @@
             <!-- جۆری مامەڵە بە بارزی -->
             <div class="p-3 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-rose-500/80 shadow-rose-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-500/20 text-rose-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-rose-100 text-rose-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-trash-can' }}"></i>
                     </div>
                     <div>
@@ -3498,7 +3498,7 @@
                         <span class="text-base font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     #{{ $transaction->barcode }}
                 </span>
             </div>
@@ -3509,7 +3509,7 @@
                         <i class="fa-solid fa-link text-amber-600"></i>
                         <span>ئەم مامەڵەیە دەرهێنان و بەڵێننامەی پێکەوەییە (۲ لە ۱)!</span>
                     </div>
-                    <div class="p-3 bg-amber-500/10 border border-amber-500/40 rounded-xl space-y-2 text-xs text-amber-200">
+                    <div class="p-3 bg-amber-500/10 border border-amber-500/40 rounded-xl space-y-2 text-xs text-amber-800">
                         <p class="text-[11px] font-bold leading-relaxed">
                             بە سڕینەوەی ئەم مامەڵەیە، <strong>هەردوو مامەڵەکە پێکەوە دەسڕدرێنەوە</strong>:
                         </p>
@@ -3564,7 +3564,7 @@
             <!-- سەردێڕ و دوگمەی داخستن -->
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/40 flex items-center justify-center text-lg">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 border border-purple-500/40 flex items-center justify-center text-lg">
                         <i class="fa-solid fa-clipboard-check"></i>
                     </div>
                     <div>
@@ -3580,7 +3580,7 @@
             <!-- سەرەوەی فۆرمەکە: جۆری مامەڵە بە گەورەیی و ڕوونی -->
             <div class="p-3.5 rounded-2xl border-2 {{ $typeTheme['border'] ?? 'border-purple-500/80 shadow-purple-500/20' }} bg-slate-50/95 shadow-lg flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-purple-500/20 text-purple-400' }} shrink-0">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-purple-100 text-purple-700' }} shrink-0">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-clipboard-check' }}"></i>
                     </div>
                     <div>
@@ -3640,7 +3640,7 @@
                             <span class="text-[10px] text-sky-600 font-bold block">ژمارەی شاسی (VIN):</span>
                             <span class="font-mono text-sm sm:text-base font-black text-slate-900 tracking-widest select-all uppercase">{{ $transaction->chassis_number }}</span>
                         </div>
-                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}');" class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-1 rounded border border-sky-500/40 hover:bg-sky-500/30">
+                        <button type="button" onclick="navigator.clipboard.writeText('{{ $transaction->chassis_number }}');" class="text-[10px] bg-sky-100 text-sky-800 px-2 py-1 rounded border border-sky-500/40 hover:bg-sky-500/30">
                             کۆپی
                         </button>
                     </div>
@@ -3740,7 +3740,7 @@
                     </div>
 
                     @if($transaction->is_booklet_lost || !empty($transaction->lost_letter_number))
-                    <div class="bg-amber-500/20 border-2 border-amber-500/60 rounded-xl p-2.5 text-xs font-bold text-amber-200 flex items-center gap-2">
+                    <div class="bg-amber-100 border-2 border-amber-500/60 rounded-xl p-2.5 text-xs font-bold text-amber-800 flex items-center gap-2">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base shrink-0"></i>
                         <div class="leading-tight">
                             <span class="font-black text-amber-700 block">دەفتەری ئەم مامەڵەیە ونبووە:</span>
@@ -3815,7 +3815,7 @@
             <!-- جۆری مامەڵە بە بارزی لە مۆداڵی سەبمیت و ئەرشیف -->
             <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-indigo-500/80 shadow-indigo-500/20' }} bg-slate-50/90 flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-indigo-500/20 text-indigo-400' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg {{ $typeTheme['iconBg'] ?? 'bg-indigo-100 text-indigo-700' }}">
                         <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-box-archive' }}"></i>
                     </div>
                     <div>
@@ -3823,7 +3823,7 @@
                         <span class="text-lg font-black text-slate-900">{{ $typeName }}</span>
                     </div>
                 </div>
-                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-300 border border-slate-300">
+                <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-black/50 text-sky-800 border border-slate-300">
                     {{ $transaction->barcode }}
                 </span>
             </div>
@@ -3926,13 +3926,13 @@
                 @endif
 
                 @if((int)$transaction->transaction_type_id === 8 || ($transaction->transactionType && str_contains($transaction->transactionType->name_kurdish, 'پشکنین')))
-                    <div class="p-3 bg-sky-500/10 border border-sky-500/30 rounded-xl text-sky-300 text-xs font-semibold flex items-center gap-2">
+                    <div class="p-3 bg-sky-500/10 border border-sky-500/30 rounded-xl text-sky-800 text-xs font-semibold flex items-center gap-2">
                         <i class="fa-solid fa-file-circle-check text-sky-600 text-sm"></i>
                         <span>تێبینی: دوای پەسەندکردن و سەبمیت، داوای چاپی نووسراوی فەرمی پشکنینت لێدەکرێت.</span>
                     </div>
                 @endif
 
-                <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-300 flex items-center gap-2">
+                <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-800 flex items-center gap-2">
                     <i class="fa-solid fa-circle-info text-amber-600 text-sm"></i>
                     <span>تێبینی: دوای ئەنجامدانی سەبمیت، مامەڵەکە ئەرشیف دەبێت و چاپەکان تەنها لە دەسەڵاتی ئەدمین دەمێننەوە.</span>
                 </div>
@@ -3957,7 +3957,7 @@
                     <i class="fa-solid fa-barcode text-[10px] ml-1 text-sky-500"></i>{{ $transaction->barcode }}
                 </span>
 
-                <span class="px-2.5 py-1.5 rounded-lg text-xs font-black border flex items-center gap-1.5 whitespace-nowrap shrink-0 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' }}" title="جۆری مامەڵە">
+                <span class="px-2.5 py-1.5 rounded-lg text-xs font-black border flex items-center gap-1.5 whitespace-nowrap shrink-0 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' }}" title="جۆری مامەڵە">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-600' }} text-[10px]"></i>
                     <span>{{ $typeName }}</span>
                 </span>
@@ -3974,15 +3974,15 @@
             <!-- ناوەڕاست: دۆخی قۆناغی ئێستا و بڕی پارە -->
             <div class="hidden md:flex items-center gap-2 shrink-0">
                 @if($isCancelled)
-                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-500/30 flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-ban"></i> مامەڵە هەڵوەشاوەتەوە
                     </span>
                 @elseif($isSubmitted)
-                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-500/30 flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-circle-check"></i> تەواوبوو و ئەرشیفکراوە
                     </span>
                 @else
-                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-800 border border-sky-500/30 flex items-center gap-1.5 whitespace-nowrap">
                         <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0"></span>
                         <span>قۆناغ: <strong class="text-slate-900">{{ $transaction->getCurrentStageName() }}</strong></span>
                     </span>
@@ -4121,7 +4121,7 @@
                 @endif
 
                 <!-- Scroll to Top button -->
-                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-white rounded-xl border border-slate-300 text-xs transition shrink-0" title="بڕۆ بۆ سەرەوە">
+                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white rounded-xl border border-slate-300 text-xs transition shrink-0" title="بڕۆ بۆ سەرەوە">
                     <i class="fa-solid fa-arrow-up"></i>
                 </button>
             </div>

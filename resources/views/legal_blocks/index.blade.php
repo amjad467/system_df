@@ -11,7 +11,7 @@
             <div>
                 <h1 class="text-lg font-black text-slate-900 dark:text-slate-900 flex items-center gap-2">
                     <span>ڕاگرتنی یاسایی و تێبینی ئەدمین (لیستی ڕەش)</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-black bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">{{ $activeCount }} چالاک</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-black bg-rose-500/15 text-rose-600 dark:text-rose-800 border border-rose-500/30">{{ $activeCount }} چالاک</span>
                 </h1>
                 <p class="text-xs text-slate-500 dark:text-slate-600">قەدەغەکردنی دەفتەر و مامەڵە بۆ ئۆتۆمبێل/هاووڵاتی کێشەدار، یان دانانی تێبینی ئاگادارکردنەوە پێش کارکردن</p>
             </div>
@@ -53,11 +53,11 @@
                         <tr class="{{ $b->is_active ? 'bg-rose-500/5' : 'opacity-60' }}">
                             <td class="p-3.5 whitespace-nowrap">
                                 @if($b->block_type === 'block')
-                                    <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 font-black inline-flex items-center gap-1">
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-800 border border-rose-500/30 font-black inline-flex items-center gap-1">
                                         <i class="fa-solid fa-ban"></i> ڕاگرتن (بلۆک)
                                     </span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-black inline-flex items-center gap-1">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-800 border border-amber-500/30 font-black inline-flex items-center gap-1">
                                         <i class="fa-solid fa-bell"></i> تێبینی ئاگادارکردنەوە
                                     </span>
                                 @endif

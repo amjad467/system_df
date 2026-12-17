@@ -18,7 +18,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl sm:text-2xl font-black text-slate-900">تۆماری چالاکی و لۆگی سیستەم</h1>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-500/30">
                             <i class="fa-solid fa-fingerprint text-[10px]"></i>
                             ووردبینی هەموو جوڵەکان • Audit Trail
                         </span>
@@ -36,7 +36,7 @@
                     <i class="fa-solid fa-file-excel"></i>
                     <span>داگرتنی ڕاپۆرت (Excel / CSV)</span>
                 </a>
-                <a href="{{ route('dashboard') }}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300">
+                <a href="{{ route('dashboard') }}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300">
                     <i class="fa-solid fa-arrow-left"></i>
                     <span>داشبۆرد</span>
                 </a>
@@ -49,7 +49,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xl">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">کۆی گشتی تۆمارەکان</span>
-                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-database"></i>
                 </div>
             </div>
@@ -62,7 +62,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xl">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">چالاکییەکانی ئەمڕۆ</span>
-                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-calendar-day"></i>
                 </div>
             </div>
@@ -75,7 +75,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xl">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">فەرمانبەرانی چالاک ئەمڕۆ</span>
-                <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-users"></i>
                 </div>
             </div>
@@ -88,7 +88,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xl">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">کردارە هەستیارەکان</span>
-                <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
             </div>

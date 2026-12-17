@@ -30,7 +30,7 @@
             <div class="text-xs text-slate-600 flex items-center gap-2.5 mt-1.5 flex-wrap">
                 <span>بارکۆد: <strong class="font-mono text-sky-600 text-sm">#{{ $transaction->barcode }}</strong></span>
                 <span>|</span>
-                <span class="px-3.5 py-1 rounded-xl text-sm sm:text-base font-black bg-amber-500/20 text-amber-300 border-2 border-amber-500/50 shadow">
+                <span class="px-3.5 py-1 rounded-xl text-sm sm:text-base font-black bg-amber-100 text-amber-800 border-2 border-amber-500/50 shadow">
                     جۆری مامەڵە: {{ $transaction->transactionType?->name_kurdish }}
                 </span>
             </div>
@@ -39,7 +39,7 @@
             <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-600 bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg font-mono">
                 <kbd class="text-amber-700 font-bold">Alt + S</kbd> پاشەکەوتکردن
             </span>
-            <a href="{{ route('transactions.show', $transaction->id) }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-300 text-sm font-semibold rounded-xl border border-slate-300 transition">
+            <a href="{{ route('transactions.show', $transaction->id) }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 text-sm font-semibold rounded-xl border border-slate-300 transition">
                 <i class="fa-solid fa-arrow-right ml-1"></i> گەڕانەوە
             </a>
         </div>
@@ -136,14 +136,14 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button type="button"
                                 @click="hasGuarantor = false; calculateFees()"
-                                :class="!hasGuarantor ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/35 ring-2 ring-emerald-400/70' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-800 dark:text-emerald-300 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-100'"
+                                :class="!hasGuarantor ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/35 ring-2 ring-emerald-400/70' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-800 dark:text-emerald-800 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-100'"
                                 class="px-3 py-2.5 rounded-xl border-2 text-xs font-black transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-house-user"></i>
                             <span>هەرێمی کوردستان (بێ کەفیل)</span>
                         </button>
                         <button type="button"
                                 @click="hasGuarantor = true; calculateFees()"
-                                :class="hasGuarantor ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/35 ring-2 ring-amber-400/70' : 'bg-amber-50 dark:bg-amber-50 text-amber-900 dark:text-amber-300 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-100'"
+                                :class="hasGuarantor ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/35 ring-2 ring-amber-400/70' : 'bg-amber-50 dark:bg-amber-50 text-amber-900 dark:text-amber-800 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-100'"
                                 class="px-3 py-2.5 rounded-xl border-2 text-xs font-black transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-user-shield"></i>
                             <span>دەرەوەی هەرێم / عێراق و بیانی (بە کەفیل)</span>
@@ -157,7 +157,7 @@
                         <label class="block text-xs font-bold text-slate-800">
                             ناوى شۆفێرى يه‌كه‌م بە کوردی / عەرەبی *
                         </label>
-                        <button type="button" @click="toggleArabicLayout()" class="text-[10px] text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-2 py-0.5 rounded font-sans flex items-center gap-1 transition">
+                        <button type="button" @click="toggleArabicLayout()" class="text-[10px] text-sky-700 bg-sky-500/10 hover:bg-sky-100 border border-sky-500/30 px-2 py-0.5 rounded font-sans flex items-center gap-1 transition">
                             <i class="fa-solid fa-keyboard"></i>
                             <span x-text="arabicInputMode === 'ar101' ? 'کیبۆرد: عەرەبی ١٠١' : 'کیبۆرد: فۆنەتیک'"></span>
                         </button>
@@ -185,7 +185,7 @@
                             <button type="button" @click="autoFillEnglishName('visitor_name_edit', 'visitor_name_eng_edit')" class="text-[10px] text-amber-600 hover:text-amber-700 font-bold underline flex items-center gap-1">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> وەرگێڕان
                             </button>
-                            <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-bold">
+                            <span class="text-[10px] text-amber-700 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-bold">
                                 CAPITAL (LTR)
                             </span>
                         </div>
@@ -210,7 +210,7 @@
                         <label class="block text-xs font-semibold text-slate-700">
                             ناوى شۆفێری دووه‌م بە کوردی (ئارەزوومەندانه)
                         </label>
-                        <button type="button" @click="toggleArabicLayout()" class="text-[10px] text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-2 py-0.5 rounded font-sans flex items-center gap-1 transition">
+                        <button type="button" @click="toggleArabicLayout()" class="text-[10px] text-sky-700 bg-sky-500/10 hover:bg-sky-100 border border-sky-500/30 px-2 py-0.5 rounded font-sans flex items-center gap-1 transition">
                             <i class="fa-solid fa-keyboard"></i>
                             <span x-text="arabicInputMode === 'ar101' ? 'عەرەبی ١٠١' : 'فۆنەتیک'"></span>
                         </button>
@@ -237,7 +237,7 @@
                             <button type="button" @click="autoFillEnglishName('second_driver_name_edit', 'second_driver_name_eng_edit')" class="text-[10px] text-amber-600 hover:text-amber-700 font-bold underline flex items-center gap-1">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> وەرگێڕان
                             </button>
-                            <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-bold">
+                            <span class="text-[10px] text-amber-700 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-bold">
                                 CAPITAL (LTR)
                             </span>
                         </div>
@@ -498,10 +498,10 @@
             <!-- BUS / TRUCK / HEAVY VEHICLE TOGGLE (ئۆتۆمبێلی گەورە: پاس یان بارهەڵگر) -->
             <div class="mt-4 pt-3 border-t border-slate-300">
                 <label class="flex items-center justify-between p-3 rounded-xl border transition cursor-pointer select-none"
-                       :class="isBus ? 'bg-amber-500/15 border-amber-500/70 text-amber-200 ring-1 ring-amber-500/40' : 'bg-white/60 border-slate-300 text-slate-300 hover:bg-slate-100/50'">
+                       :class="isBus ? 'bg-amber-500/15 border-amber-500/70 text-amber-800 ring-1 ring-amber-500/40' : 'bg-white/60 border-slate-300 text-slate-900 hover:bg-slate-100/50'">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-lg flex items-center justify-center transition"
-                             :class="isBus ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400'">
+                             :class="isBus ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-700'">
                             <i class="fa-solid fa-truck-moving text-sm"></i>
                         </div>
                         <div>
@@ -521,11 +521,11 @@
             <!-- LOST BOOKLET SECTION (حاڵەتی ونبوونی دەفتەر) -->
             <div class="mt-3 pt-3 border-t border-slate-300">
                 <div class="rounded-xl border transition p-3"
-                     :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-100 ring-1 ring-amber-500/40' : 'bg-white/60 border-slate-300 text-slate-300'">
+                     :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-100 ring-1 ring-amber-500/40' : 'bg-white/60 border-slate-300 text-slate-900'">
                     <label class="flex items-center justify-between cursor-pointer select-none">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-lg flex items-center justify-center transition"
-                                 :class="isBookletLost ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400'">
+                                 :class="isBookletLost ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-700'">
                                 <i class="fa-solid fa-file-circle-question text-sm"></i>
                             </div>
                             <div>
@@ -783,7 +783,7 @@
             </div>
 
             <div class="flex items-center justify-end pt-2 border-t border-slate-200">
-                <button type="button" @click="showPassportPlaceModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-300 text-xs font-bold rounded-xl transition">
+                <button type="button" @click="showPassportPlaceModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold rounded-xl transition">
                     داخستن
                 </button>
             </div>

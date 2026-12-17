@@ -172,7 +172,7 @@
                class="px-4 py-2 bg-white dark:bg-white text-slate-700 dark:text-slate-700 hover:text-sky-600 dark:hover:text-slate-900 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-200 transition flex items-center gap-2 shadow-sm">
                 <i class="fa-solid fa-chart-pie text-sky-600 dark:text-sky-600"></i>
                 <span>ئامار و بەدواداچوونی وەجبەکان</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 font-mono font-bold">WhatsApp/Viber</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 dark:bg-sky-100 text-sky-800 dark:text-sky-800 font-mono font-bold">WhatsApp/Viber</span>
             </a>
         </div>
 
@@ -198,7 +198,7 @@
                     <span class="text-xs font-bold text-rose-700 dark:text-rose-600 block mb-1">بەسەرچووەکان (دەستبەجێ پێویست بە تازەکردنەوە)</span>
                     <span class="text-3xl font-black text-rose-600 dark:text-rose-600 font-mono">{{ number_format($expiredCount) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-100 text-rose-600 dark:text-rose-700 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
             </div>
@@ -213,7 +213,7 @@
                     <span class="text-xs font-bold text-amber-700 dark:text-amber-600 block mb-1">لە ٣٠ ڕۆژی داهاتوودا بەسەردەچن</span>
                     <span class="text-3xl font-black text-amber-600 dark:text-amber-600 font-mono">{{ number_format($expiringSoonCount) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-100 text-amber-600 dark:text-amber-700 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-clock"></i>
                 </div>
             </div>
@@ -228,7 +228,7 @@
                     <span class="text-xs font-bold text-sky-700 dark:text-sky-600 block mb-1">کۆی گشتی بەدواداچوون</span>
                     <span class="text-3xl font-black text-sky-600 dark:text-sky-600 font-mono">{{ number_format($totalCount) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-100 text-sky-600 dark:text-sky-700 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-book-bookmark"></i>
                 </div>
             </div>
@@ -243,7 +243,7 @@
                     <span class="text-xs font-black text-indigo-700 dark:text-indigo-700 block mb-1">بەسەرچوونی دەفتەرە کەفیلدارەکان</span>
                     <span class="text-3xl font-black text-indigo-600 dark:text-indigo-600 font-mono">{{ number_format($guarantorExpiredCount ?? 0) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-100 text-indigo-600 dark:text-indigo-700 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-user-shield"></i>
                 </div>
             </div>
@@ -265,27 +265,27 @@
 
             <!-- Unnotified Leads (Fresh) -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unnotified', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($noticeStatus ?? '') === 'unnotified' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 dark:bg-sky-50 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-800 hover:bg-sky-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($noticeStatus ?? '') === 'unnotified' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 dark:bg-sky-50 text-sky-700 dark:text-sky-700 border border-sky-300 dark:border-sky-800 hover:bg-sky-100' }}">
                 <i class="fa-solid fa-sparkles"></i>
                 <span>نەنێردراوەکان / نوێ ({{ $unnotifiedCount }})</span>
             </a>
 
             <!-- Notified -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'notified', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? '') === 'notified' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-50 dark:bg-indigo-50 text-indigo-700 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-800 hover:bg-indigo-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? '') === 'notified' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-50 dark:bg-indigo-50 text-indigo-700 dark:text-indigo-700 border border-indigo-300 dark:border-indigo-800 hover:bg-indigo-100' }}">
                 ئاگادارکراوەکان ({{ $notifiedCount }})
             </a>
 
             <!-- Attended (Green) -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'attended', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-700 dark:text-emerald-700 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100' }}">
                 <i class="fa-solid fa-circle-check"></i>
                 <span>هاتووە 🟢 ({{ $attendedNoticesCount }})</span>
             </a>
 
             <!-- Unattended (Red) -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unattended', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'bg-rose-50 dark:bg-rose-50 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-800 hover:bg-rose-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'bg-rose-50 dark:bg-rose-50 text-rose-700 dark:text-rose-700 border border-rose-300 dark:border-rose-800 hover:bg-rose-100' }}">
                 <i class="fa-solid fa-clock"></i>
                 <span>نەهاتووە 🔴 ({{ $unattendedNoticesCount }})</span>
             </a>
@@ -301,12 +301,12 @@
                 هەمووی
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'guarantor_only']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($guarantorFilter ?? '') === 'guarantor_only' ? 'bg-indigo-600 text-white shadow-lg ring-2 ring-indigo-400' : 'bg-indigo-50 dark:bg-indigo-50 text-indigo-700 dark:text-indigo-300 border-2 border-indigo-400/60 hover:bg-indigo-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($guarantorFilter ?? '') === 'guarantor_only' ? 'bg-indigo-600 text-white shadow-lg ring-2 ring-indigo-400' : 'bg-indigo-50 dark:bg-indigo-50 text-indigo-700 dark:text-indigo-800 border-2 border-indigo-400/60 hover:bg-indigo-100' }}">
                 <i class="fa-solid fa-user-shield"></i>
                 <span>تەنها کەفیلدارەکان ({{ $guarantorExpiredCount ?? 0 }})</span>
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'normal_only']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? '') === 'normal_only' ? 'bg-slate-200 text-white shadow' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? '') === 'normal_only' ? 'bg-slate-200 text-white shadow' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-900' }}">
                 ئاساییەکان ({{ $normalExpiredCount ?? 0 }})
             </a>
         </div>
@@ -334,15 +334,15 @@
         <!-- Status Tabs -->
         <div class="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
             <a href="{{ route('transactions.expired_booklets', ['status' => 'expired', 'search' => request('search'), 'year' => request('year'), 'year_type' => request('year_type'), 'notice_status' => request('notice_status')]) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expired' ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-300' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expired' ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-900 hover:text-sky-700 border border-slate-300 dark:border-slate-300' }}">
                 <i class="fa-solid fa-circle-exclamation text-xs"></i> بەسەرچووەکان ({{ $expiredCount }})
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => 'expiring_soon', 'search' => request('search'), 'year' => request('year'), 'year_type' => request('year_type'), 'notice_status' => request('notice_status')]) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expiring_soon' ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-300' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expiring_soon' ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-900 hover:text-sky-700 border border-slate-300 dark:border-slate-300' }}">
                 <i class="fa-solid fa-clock text-xs"></i> لە ٣٠ ڕۆژدا ({{ $expiringSoonCount }})
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => 'all', 'search' => request('search'), 'year' => request('year'), 'year_type' => request('year_type'), 'notice_status' => request('notice_status')]) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'all' ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-300' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'all' ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-900 hover:text-sky-700 border border-slate-300 dark:border-slate-300' }}">
                 <i class="fa-solid fa-layer-group text-xs"></i> هەمووی ({{ $totalCount }})
             </a>
         </div>
@@ -444,7 +444,7 @@
                                     </div>
                                 @endif
                                 @if($tx->has_guarantor || $tx->guarantor_name)
-                                    <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border border-indigo-400/50 text-[10px] font-black">
+                                    <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-100 text-indigo-800 dark:text-indigo-800 border border-indigo-400/50 text-[10px] font-black">
                                         <i class="fa-solid fa-user-shield"></i>
                                         <span>کەفیل: {{ $tx->guarantor_name ?: '-' }} ({{ $tx->citizen_country ?: '-' }})</span>
                                     </div>
@@ -492,15 +492,15 @@
                             <!-- Status Badge -->
                             <td class="p-3.5 whitespace-nowrap">
                                 @if($isPast)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/30">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-100 text-rose-800 dark:text-rose-800 border border-rose-300 dark:border-rose-500/30">
                                         <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> بەسەرچووە ({{ $daysDiff }} ڕۆژ)
                                     </span>
                                 @elseif($isToday)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-100 text-amber-800 dark:text-amber-800 border border-amber-300 dark:border-amber-500/30">
                                         <i class="fa-solid fa-clock text-[10px]"></i> ئەمڕۆ بەسەردەچێت
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-100 text-emerald-800 dark:text-emerald-800 border border-emerald-300 dark:border-emerald-500/30">
                                         <i class="fa-solid fa-calendar-check text-[10px]"></i> ماوە: {{ $daysDiff }} ڕۆژ
                                     </span>
                                 @endif
@@ -510,12 +510,12 @@
                             <td class="p-3.5 text-center whitespace-nowrap">
                                 @if($tx->latestBookletNotice)
                                     @if($tx->latestBookletNotice->status === 'attended' || $tx->latestBookletNotice->attended_at)
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 inline-flex items-center gap-1" 
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-100 text-emerald-800 dark:text-emerald-800 border border-emerald-300 dark:border-emerald-500/40 inline-flex items-center gap-1" 
                                               title="سەردانی کردووە بەرواری: {{ $tx->latestBookletNotice->attended_at?->format('Y-m-d') }}">
                                             <i class="fa-solid fa-circle-check"></i> هاتووە
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 inline-flex items-center gap-1"
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 dark:bg-rose-100 text-rose-800 dark:text-rose-800 border border-rose-300 dark:border-rose-500/40 inline-flex items-center gap-1"
                                               title="نامەی بۆ چووە لە بەرواری: {{ $tx->latestBookletNotice->sent_at?->format('Y-m-d') }}">
                                             <i class="fa-solid fa-clock"></i> نەهاتووە
                                         </span>
@@ -725,7 +725,7 @@
                                 <span>ناردن بۆ هەموویان پێکەوە</span>
                             </button>
                             <button type="button" @click="activeQueueIndex = Math.min(activeQueueIndex + 1, batchResult.notices.length - 1)" 
-                                    class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition">
+                                    class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-900 text-xs font-bold rounded-xl transition">
                                 تێپەڕاندن (Next)
                             </button>
                         </div>

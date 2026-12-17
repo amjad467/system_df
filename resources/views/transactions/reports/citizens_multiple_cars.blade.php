@@ -37,7 +37,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:hidden">
         <div>
             <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2">
-                <span class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-500 flex items-center justify-center text-lg shadow-sm">
+                <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-500 flex items-center justify-center text-lg shadow-sm">
                     <i class="fa-solid fa-users-viewfinder"></i>
                 </span>
                 <span>ڕاپۆرتی هاوڵاتیانی خاوەن چەند ئۆتۆمبێل (کارا و بەسەرچوو)</span>
@@ -103,7 +103,7 @@
            class="p-4 rounded-2xl border transition group {{ ($status ?? '') === 'active' ? 'bg-emerald-500/15 border-emerald-500 shadow-md ring-2 ring-emerald-500/20' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-emerald-400' }}">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-emerald-700 dark:text-emerald-600">ئۆتۆمبێلە کاراکان (Active)</span>
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-circle-check"></i>
                 </div>
             </div>
@@ -122,7 +122,7 @@
            class="p-4 rounded-2xl border transition group {{ ($status ?? '') === 'expired' ? 'bg-rose-500/15 border-rose-500 shadow-md ring-2 ring-rose-500/20' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-rose-400' }}">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-rose-700 dark:text-rose-600">ئۆتۆمبێلە بەسەرچووەکان (Expired)</span>
-                <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-500 flex items-center justify-center text-sm">
+                <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-500 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </div>
             </div>
@@ -250,7 +250,7 @@
                     <i class="fa-solid fa-filter"></i>
                     <span>فلتەر</span>
                 </button>
-                <a href="{{ route('reports.citizens_multiple_cars') }}" title="سڕینەوەی فلتەرەکان" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl transition flex items-center justify-center">
+                <a href="{{ route('reports.citizens_multiple_cars') }}" title="سڕینەوەی فلتەرەکان" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-600 dark:text-slate-900 text-xs font-bold rounded-xl transition flex items-center justify-center">
                     <i class="fa-solid fa-rotate-left"></i>
                 </a>
             </div>
@@ -301,7 +301,7 @@
                             <!-- Citizen Name -->
                             <td class="py-3 px-4 font-bold text-slate-900 dark:text-slate-900">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs flex-shrink-0">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-700 flex items-center justify-center text-xs flex-shrink-0">
                                         <i class="fa-solid fa-user"></i>
                                     </span>
                                     <span>{{ $rowName }}</span>
@@ -328,7 +328,7 @@
 
                             <!-- Total Car Count -->
                             <td class="py-3 px-4 text-center">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black bg-sky-500/15 text-sky-700 dark:text-sky-800 border border-sky-500/30">
                                     <i class="fa-solid fa-car text-[10px]"></i>
                                     <span class="font-mono">{{ $citizen->car_count }}</span>
                                     <span class="text-[10px]">ئۆتۆمبێل</span>
@@ -339,14 +339,14 @@
                             <td class="py-3 px-4 text-center">
                                 <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
                                     @if($citizen->active_cars > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-800 border border-emerald-500/30">
                                             <i class="fa-solid fa-check text-[9px]"></i>
                                             <span class="font-mono">{{ $citizen->active_cars }}</span>
                                             <span>کارا</span>
                                         </span>
                                     @endif
                                     @if($citizen->expired_cars > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-rose-500/15 text-rose-700 dark:text-rose-800 border border-rose-500/30">
                                             <i class="fa-solid fa-clock-rotate-left text-[9px]"></i>
                                             <span class="font-mono">{{ $citizen->expired_cars }}</span>
                                             <span>بەسەرچوو</span>
@@ -357,7 +357,7 @@
 
                             <!-- Booklet Count -->
                             <td class="py-3 px-4 text-center">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black bg-amber-500/15 text-amber-700 dark:text-amber-800 border border-amber-500/30">
                                     <i class="fa-solid fa-book text-[10px]"></i>
                                     <span class="font-mono">{{ $citizen->total_booklets }}</span>
                                     <span class="text-[10px]">دەفتەر</span>
@@ -373,7 +373,7 @@
                                         </span>
                                     @endforeach
                                     @if(count($plates) > 4)
-                                        <span class="px-1.5 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-200 text-slate-600 dark:text-slate-300 font-mono text-[10px] font-bold">
+                                        <span class="px-1.5 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-200 text-slate-600 dark:text-slate-900 font-mono text-[10px] font-bold">
                                             +{{ count($plates) - 4 }} تریش
                                         </span>
                                     @endif
@@ -523,12 +523,12 @@
                                                 <!-- Status Badge: Strictly Active or Expired -->
                                                 <td class="py-2.5 px-3 text-center">
                                                     <template x-if="tx.is_expired">
-                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-700 border border-rose-500/30">
                                                             <i class="fa-solid fa-clock-rotate-left ml-1 text-[9px]"></i>بەسەرچوو
                                                         </span>
                                                     </template>
                                                     <template x-if="!tx.is_expired">
-                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-700 border border-emerald-500/30">
                                                             <i class="fa-solid fa-circle-check ml-1 text-[9px]"></i>کارا
                                                         </span>
                                                     </template>

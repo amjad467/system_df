@@ -85,7 +85,7 @@
         <!-- iOS Install Helper Modal -->
         <div x-show="showIosModal" x-cloak class="fixed inset-0 bg-slate-50/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
             <div class="bg-white border border-slate-300 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
-                <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center mx-auto text-2xl shadow-inner">
+                <div class="w-14 h-14 rounded-2xl bg-sky-100 border border-sky-500/40 text-sky-700 flex items-center justify-center mx-auto text-2xl shadow-inner">
                     <i class="fa-brands fa-apple"></i>
                 </div>
                 <div>
@@ -122,12 +122,12 @@
 
         <!-- Flash messages -->
         @if(session('success'))
-            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3 rounded-xl text-xs text-center font-bold">
+            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 p-3 rounded-xl text-xs text-center font-bold">
                 {{ session('success') }}
             </div>
         @endif
         @if($errors->any())
-            <div class="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-3.5 rounded-xl text-xs text-center font-bold space-y-1">
+            <div class="bg-rose-500/10 border border-rose-500/30 text-rose-700 p-3.5 rounded-xl text-xs text-center font-bold space-y-1">
                 <div><i class="fa-solid fa-circle-exclamation ml-1"></i> {{ $errors->first() }}</div>
                 <div class="text-[11px] text-amber-700 font-normal">بۆ چوونەژوورەوەی ڕاستەوخۆ دەتوانیت لە خوارەوە یەکێک لە ئەکاونتەکان کلیک بکەیت.</div>
             </div>
@@ -194,13 +194,13 @@
                 </div>
 
                 <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 pt-1 text-[11px]">
-                    <a href="{{ route('quick_login', 'data_entry') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-300 rounded-lg text-center transition font-semibold" title="کارمەندی داتائەنتەری">داتائەنتەری</a>
-                    <a href="{{ route('quick_login', 'inspector') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-300 rounded-lg text-center transition font-semibold" title="لێپرسراوی تەخمین">تەخمین</a>
+                    <a href="{{ route('quick_login', 'data_entry') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="کارمەندی داتائەنتەری">داتائەنتەری</a>
+                    <a href="{{ route('quick_login', 'inspector') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="لێپرسراوی تەخمین">تەخمین</a>
                     <a href="{{ route('quick_login', 'legal') }}" class="py-1.5 px-1 bg-amber-50 hover:bg-amber-100 border border-amber-700/70 text-amber-700 rounded-lg text-center transition font-bold" title="فەرمانبەری یاسایی (بەڵێننامە)">یاسایی</a>
-                    <a href="{{ route('quick_login', 'auditor') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-300 rounded-lg text-center transition font-semibold" title="وردبینی">وردبینی</a>
-                    <a href="{{ route('quick_login', 'cashier') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-300 rounded-lg text-center transition font-semibold" title="ژمێریار و وەسڵبڕ">وەسڵبڕ</a>
-                    <a href="{{ route('quick_login', 'booklet') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-300 rounded-lg text-center transition font-semibold" title="بەشی دەفتەر">دەفتەر</a>
-                    <a href="{{ route('quick_login', 'archiver') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-300 rounded-lg text-center transition font-semibold" title="کارمەندی ئەرشیف و سەپمیت">ئەرشیف</a>
+                    <a href="{{ route('quick_login', 'auditor') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="وردبینی">وردبینی</a>
+                    <a href="{{ route('quick_login', 'cashier') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="ژمێریار و وەسڵبڕ">وەسڵبڕ</a>
+                    <a href="{{ route('quick_login', 'booklet') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="بەشی دەفتەر">دەفتەر</a>
+                    <a href="{{ route('quick_login', 'archiver') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="کارمەندی ئەرشیف و سەپمیت">ئەرشیف</a>
                 </div>
             </div>
         </div>

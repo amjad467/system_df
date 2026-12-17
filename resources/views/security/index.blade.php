@@ -18,7 +18,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl sm:text-2xl font-black text-slate-900">ناوەندی ئاسایش و مۆنیتەرینگی سیستەم</h1>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-500/30">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             قەڵغانی چالاک • Active Shield
                         </span>
@@ -34,7 +34,7 @@
                 @if($stats['unresolved'] > 0)
                     <form action="{{ route('security.resolve_all') }}" method="POST" onsubmit="return confirm('ئایا دڵنیایت لە چارەسەرکردنی سەرجەم ئاگادارییەکان؟');">
                         @csrf
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300">
                             <i class="fa-solid fa-check-double text-emerald-600"></i>
                             <span>چارەسەرکردنی هەموو ({{ $stats['unresolved'] }})</span>
                         </button>
@@ -54,7 +54,7 @@
         <div class="bg-white rounded-2xl p-5 border {{ $stats['unresolved'] > 0 ? 'border-red-500/50 shadow-lg shadow-red-500/10' : 'border-slate-200' }} relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">ئاگاداریی نوێ</span>
-                <div class="w-8 h-8 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-red-500/15 text-red-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-bell"></i>
                 </div>
             </div>
@@ -70,7 +70,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">هێرشی ڕاگیراو (ئەمڕۆ)</span>
-                <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-hand"></i>
                 </div>
             </div>
@@ -86,7 +86,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">ئایپییە بلۆککراوەکان</span>
-                <div class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-ban"></i>
                 </div>
             </div>
@@ -102,7 +102,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-600">پاسوۆردی هەڵە (ئەمڕۆ)</span>
-                <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-sm">
+                <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-700 flex items-center justify-center text-sm">
                     <i class="fa-solid fa-key"></i>
                 </div>
             </div>
@@ -118,7 +118,7 @@
     <!-- Navigation Tabs -->
     <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
         <button @click="activeTab = 'incidents'" type="button"
-                :class="activeTab === 'incidents' ? 'bg-red-600 text-white shadow-md shadow-red-600/20' : 'bg-white text-slate-400 hover:text-white'"
+                :class="activeTab === 'incidents' ? 'bg-red-600 text-white shadow-md shadow-red-600/20' : 'bg-white text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-list-check"></i>
             <span>تۆماری ڕووداوە ئەمنییەکان</span>
@@ -130,21 +130,21 @@
         </button>
 
         <button @click="activeTab = 'blocked_ips'" type="button"
-                :class="activeTab === 'blocked_ips' ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20' : 'bg-white text-slate-400 hover:text-white'"
+                :class="activeTab === 'blocked_ips' ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20' : 'bg-white text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-ban"></i>
             <span>لیستی ڕەشی ئایپییەکان ({{ $stats['blocked_ips_count'] }})</span>
         </button>
 
         <button @click="activeTab = 'settings'" type="button"
-                :class="activeTab === 'settings' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'bg-white text-slate-400 hover:text-white'"
+                :class="activeTab === 'settings' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'bg-white text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
             <i class="fa-brands fa-telegram"></i>
             <span>ڕێکخستنی تەلەگرام و بەرگری</span>
         </button>
 
         <button @click="activeTab = 'health'" type="button"
-                :class="activeTab === 'health' ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'bg-white text-slate-400 hover:text-white'"
+                :class="activeTab === 'health' ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'bg-white text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-heart-pulse"></i>
             <span>تەندروستی سێرڤەر</span>
@@ -246,7 +246,7 @@
                                         @if(!$inc->is_resolved)
                                             <form action="{{ route('security.resolve', $inc) }}" method="POST" class="inline">
                                                 @csrf
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition flex items-center gap-1">
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 text-[11px] font-bold transition flex items-center gap-1">
                                                     <i class="fa-solid fa-check"></i>
                                                     <span>چارەسەرکرا</span>
                                                 </button>
@@ -263,7 +263,7 @@
                                             <input type="hidden" name="ip_address" value="{{ $inc->ip_address }}">
                                             <input type="hidden" name="reason" value="بلۆککردن لەسەر ڕووداوی: {{ $inc->type_name_kurdish }}">
                                             <input type="hidden" name="duration_hours" value="24">
-                                            <button type="submit" class="px-2 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 text-[11px] font-bold transition" title="بلۆککردنی ئەم ئایپییە بۆ ٢٤ کاتژمێر">
+                                            <button type="submit" class="px-2 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-700 border border-red-500/30 text-[11px] font-bold transition" title="بلۆککردنی ئەم ئایپییە بۆ ٢٤ کاتژمێر">
                                                 <i class="fa-solid fa-ban"></i>
                                             </button>
                                         </form>
@@ -379,7 +379,7 @@
                                     <form action="{{ route('security.unblock_ip', $bIp) }}" method="POST" onsubmit="return confirm('ئایا دڵنیایت لە لابردنی بلۆکی ئەم ئایپییە؟');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition flex items-center gap-1 mx-auto">
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 text-[11px] font-bold transition flex items-center gap-1 mx-auto">
                                             <i class="fa-solid fa-lock-open"></i>
                                             <span>لابردنی بلۆک</span>
                                         </button>
@@ -454,7 +454,7 @@
                                 .then(data => { testingTelegram = false; testStatus = data; })
                                 .catch(e => { testingTelegram = false; testStatus = { success: false, message: 'کێشە لە پەیوەندی بە سێرڤەر: ' + e }; });
                             "
-                            class="px-4 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 text-xs font-bold transition flex items-center gap-2">
+                            class="px-4 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-800 border border-sky-500/30 text-xs font-bold transition flex items-center gap-2">
                         <i class="fa-solid fa-paper-plane" :class="testingTelegram ? 'animate-bounce' : ''"></i>
                         <span>تاقیکردنەوەی ناردنی نامە بۆ تەلەگرامەکەم</span>
                     </button>

@@ -21,7 +21,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <span class="font-black text-slate-900 text-xs">{{ $title }}</span>
-                    <span id="savedIndicator_{{ $docId }}" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <span id="savedIndicator_{{ $docId }}" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-500/40">
                         پاشەکەوتکراوە ✓
                     </span>
                 </div>
@@ -101,7 +101,7 @@
             </button>
 
             <!-- Reset button -->
-            <button type="button" onclick="resetStudioConfig_{{ $docId }}()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-300 hover:text-white rounded-xl border border-slate-300 transition text-[11px] font-bold" title="گێڕانەوە بۆ باری بنەڕەتی">
+            <button type="button" onclick="resetStudioConfig_{{ $docId }}()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-sky-600 text-slate-900 hover:text-white rounded-xl border border-slate-300 transition text-[11px] font-bold" title="گێڕانەوە بۆ باری بنەڕەتی">
                 <svg class="w-3.5 h-3.5 ml-1 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 <span>ڕێسێت</span>
             </button>
@@ -113,7 +113,7 @@
             </button>
 
             <!-- Close button -->
-            <button type="button" onclick="window.close()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-white rounded-xl border border-slate-300 transition" title="داخستن">
+            <button type="button" onclick="window.close()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white rounded-xl border border-slate-300 transition" title="داخستن">
                 <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>

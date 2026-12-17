@@ -7,7 +7,7 @@
     <div class="bg-slate-100/90 border border-rose-500/30 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3 space-x-reverse">
-                <div class="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-xl shadow-lg shadow-rose-500/10 shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-rose-100 border border-rose-500/40 flex items-center justify-center text-rose-700 text-xl shadow-lg shadow-rose-500/10 shrink-0">
                     <i class="fa-solid fa-trash-can"></i>
                 </div>
                 <div>
@@ -134,7 +134,7 @@
                         <tr>
                             <td colspan="6" class="py-14 text-center text-slate-600">
                                 <div class="max-w-md mx-auto space-y-3 bg-white/60 p-6 rounded-2xl border border-slate-300">
-                                    <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400 text-2xl">
+                                    <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-700 text-2xl">
                                         <i class="fa-solid fa-check"></i>
                                     </div>
                                     <h4 class="text-base font-bold text-slate-800">هیچ مامەڵەیەکی سڕاوە لە ئەرشیفی تەنەکەخۆڵدا نییە!</h4>

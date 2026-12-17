@@ -15,7 +15,7 @@
                 <div>
                     <h1 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
                         <span>ڕاپۆرتی فەرمی ژمێریاری (محاسبة ٦٦)</span>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">بەشی وەسڵ و داهات</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-500/30 font-mono">بەشی وەسڵ و داهات</span>
                     </h1>
                     <p class="text-xs md:text-sm text-slate-600 mt-0.5">بەڕێوەبەرایەتی گومرگی سلێمانی • بەدواداچوونی وەسڵەکان، داهات و هەڵوەشاوەکان</p>
                 </div>
@@ -54,43 +54,43 @@
                 $presetQueryBase = request()->except(['page', 'date_from', 'date_to', 'ignore_date', 'exact_date', 'filter_month', 'filter_year']);
             @endphp
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'today'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'today' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'today' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 ئەمڕۆ
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'yesterday'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'yesterday' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'yesterday' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 دوێنێ
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'this_week'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_week' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_week' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 ئەم هەفتەیە
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_week'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_week' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_week' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 هەفتەی پێشوو
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'this_month'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_month' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_month' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 ئەم مانگە
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_month'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_month' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_month' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 مانگی پێشوو
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_6_months'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_6_months' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_6_months' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 ٦ مانگی پێشوو
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'this_year'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_year' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'this_year' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 ئەمساڵ ({{ date('Y') }})
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'last_year'])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_year' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ $activePreset === 'last_year' ? 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 ساڵی پێشوو ({{ date('Y') - 1 }})
             </a>
             <a href="{{ route('reports.accounting_66', array_merge($presetQueryBase, ['preset' => 'all', 'ignore_date' => 1])) }}"
-               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ ($activePreset === 'all' || !empty($ignoreDate)) ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/30' : 'bg-white text-slate-300 border-slate-300 hover:bg-slate-100 hover:text-white' }}">
+               class="px-3 py-1.5 rounded-lg border font-semibold transition {{ ($activePreset === 'all' || !empty($ignoreDate)) ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/30' : 'bg-white text-slate-900 border-slate-300 hover:bg-sky-600 hover:text-white' }}">
                 هەموو کاتەکان (بێ بەروار)
             </a>
         </div>
@@ -270,7 +270,7 @@
                     </div>
                     <div class="md:col-span-6 flex items-end gap-2 pt-2 md:pt-0 flex-wrap">
                         <button type="button" @click="clearDates()"
-                                class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sky-300 font-bold text-xs border border-sky-500/30 transition flex items-center justify-center gap-1 cursor-pointer"
+                                class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sky-800 font-bold text-xs border border-sky-500/30 transition flex items-center justify-center gap-1 cursor-pointer"
                                 title="لابردنی بەروار">
                             <i class="fa-solid fa-calendar-xmark"></i> بێ بەروار
                         </button>
@@ -279,7 +279,7 @@
                             <i class="fa-solid fa-filter"></i> گەڕان و فلتەرکردن
                         </button>
                         <a href="{{ route('reports.accounting_66') }}"
-                           class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 hover:text-white font-bold text-xs border border-slate-300 transition flex items-center justify-center"
+                           class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-900 hover:text-white font-bold text-xs border border-slate-300 transition flex items-center justify-center"
                            title="پاقژکردنەوەی هەموو مەرجەکان">
                             <i class="fa-solid fa-rotate-left ml-1"></i> پاقژکردنەوە
                         </a>
@@ -347,7 +347,7 @@
     <!-- Grand Total Highlight Banner -->
     <div class="bg-gradient-to-r from-amber-50 via-slate-800/90 to-amber-50 border border-amber-500/40 p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-500/40 flex items-center justify-center text-amber-700 shrink-0">
                 <i class="fa-solid fa-coins text-2xl"></i>
             </div>
             <div>
@@ -412,7 +412,7 @@
                         @php
                             $isCanc = $tx->isAdminCancelled();
                         @endphp
-                        <tr class="hover:bg-slate-200/30 transition {{ $isCanc ? 'bg-rose-50 text-slate-400' : 'text-slate-100' }}">
+                        <tr class="hover:bg-slate-200/30 transition {{ $isCanc ? 'bg-rose-50 text-slate-700' : 'text-slate-100' }}">
                             <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">
                                 {{ $index + 1 }}
                             </td>
@@ -455,7 +455,7 @@
                             </td>
                             <td class="py-3 px-3 text-center">
                                 @if($isCanc)
-                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-bold inline-block"
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-500/30 text-[10px] font-bold inline-block"
                                           title="{{ $tx->cancellation_reason ?? 'هەڵوەشاوەتەوە' }}">
                                         هەڵوەشاوەتەوە
                                     </span>
@@ -465,7 +465,7 @@
                                         </span>
                                     @endif
                                 @else
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
                                         پارەدراوە
                                     </span>
                                 @endif
@@ -477,7 +477,7 @@
                                         <i class="fa-solid fa-eye text-xs"></i>
                                     </a>
                                     <a href="{{ route('transactions.print_payment_receipt', $tx->id) }}" target="_blank" title="چاپی پسوولە"
-                                       class="p-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white transition">
+                                       class="p-1.5 rounded-lg bg-amber-100 hover:bg-amber-500 text-amber-300 hover:text-white transition">
                                         <i class="fa-solid fa-receipt text-xs"></i>
                                     </a>
                                 </div>
@@ -498,7 +498,7 @@
             </table>
         </div>
         @if($transactions->count() > 500)
-            <div class="p-3 bg-amber-500/10 border-t border-amber-500/30 text-center text-xs text-amber-300 font-semibold">
+            <div class="p-3 bg-amber-500/10 border-t border-amber-500/30 text-center text-xs text-amber-800 font-semibold">
                 <i class="fa-solid fa-gauge-high ml-1"></i>
                 بۆ خێراکردنی وێبگەڕ، تەنها یەکەم <strong>٥٠٠</strong> مامەڵە لە خشتەکەدا پیشاندراون لە کۆی <strong>{{ number_format($transactions->count()) }}</strong> مامەڵە. هەموو کۆیەکان دروستن و لە کاتی <strong>چاپ</strong> یان <strong>Excel</strong> هەموو مامەڵەکان دەردەچن.
             </div>

@@ -63,7 +63,7 @@
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-600 block mb-1">کۆی نێردراوەکان</span>
                     <span class="text-3xl font-black font-mono text-slate-900 dark:text-slate-900">{{ number_format($totalNotices) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-700 flex items-center justify-center text-xl shadow-sm">
                     <i class="fa-solid fa-paper-plane"></i>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                     <span class="text-xs font-bold text-emerald-700 dark:text-emerald-600 block mb-1">سەردانیان کردووە (هاتووە)</span>
                     <span class="text-3xl font-black font-mono text-emerald-600 dark:text-emerald-600">{{ number_format($totalAttended) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-700 flex items-center justify-center text-xl shadow-sm">
                     <i class="fa-solid fa-circle-check"></i>
                 </div>
             </div>
@@ -91,7 +91,7 @@
                     <span class="text-xs font-bold text-rose-700 dark:text-rose-600 block mb-1">سەردانیان نەکردووە (نەهاتووە)</span>
                     <span class="text-3xl font-black font-mono text-rose-600 dark:text-rose-600">{{ number_format($totalUnattended) }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-700 flex items-center justify-center text-xl shadow-sm">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
             </div>
@@ -105,7 +105,7 @@
                     <span class="text-xs font-bold text-indigo-700 dark:text-indigo-600 block mb-1">ڕێژەی سەرکەوتنی هاتن</span>
                     <span class="text-3xl font-black font-mono text-indigo-600 dark:text-indigo-600">%{{ $attendanceRate }}</span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-700 flex items-center justify-center text-xl shadow-sm">
                     <i class="fa-solid fa-percent"></i>
                 </div>
             </div>
@@ -157,11 +157,11 @@
                             </td>
                             <td class="p-3.5">
                                 @if($b->channel === 'whatsapp')
-                                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 inline-flex items-center gap-1">
+                                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 dark:bg-emerald-100 text-emerald-800 dark:text-emerald-800 border border-emerald-300 dark:border-emerald-500/40 inline-flex items-center gap-1">
                                         <i class="fa-brands fa-whatsapp"></i> واتسئەپ
                                     </span>
                                 @elseif($b->channel === 'viber')
-                                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-500/40 inline-flex items-center gap-1">
+                                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-100 dark:bg-purple-100 text-purple-800 dark:text-purple-800 border border-purple-300 dark:border-purple-500/40 inline-flex items-center gap-1">
                                         <i class="fa-brands fa-viber"></i> ڤایبەر
                                     </span>
                                 @else
@@ -227,7 +227,7 @@
             <div class="p-5 border-b border-slate-200 dark:border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-50 dark:bg-slate-50/60">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 dark:bg-sky-100 text-sky-800 dark:text-sky-800 border border-sky-300 dark:border-sky-500/40">
                             {{ $selectedBatchSummary['batch_code'] }}
                         </span>
                         <h3 class="text-base font-black text-slate-900 dark:text-slate-900">
@@ -249,15 +249,15 @@
                     <!-- Status Filter Tabs -->
                     <div class="flex items-center bg-slate-200/80 dark:bg-slate-100 rounded-xl p-1 gap-1 text-xs">
                         <a href="{{ route('booklet_notices.index', ['batch' => $selectedBatchCode]) }}" 
-                           class="px-2.5 py-1 rounded-lg font-bold transition {{ !request('filter') ? 'bg-sky-600 text-white shadow' : 'text-slate-700 dark:text-slate-300 hover:text-white' }}">
+                           class="px-2.5 py-1 rounded-lg font-bold transition {{ !request('filter') ? 'bg-sky-600 text-white shadow' : 'text-slate-700 dark:text-slate-900 hover:text-sky-700' }}">
                             هەمووی ({{ $selectedBatchSummary['total_count'] }})
                         </a>
                         <a href="{{ route('booklet_notices.index', ['batch' => $selectedBatchCode, 'filter' => 'attended']) }}" 
-                           class="px-2.5 py-1 rounded-lg font-bold transition {{ request('filter') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'text-slate-700 dark:text-slate-300 hover:text-white' }}">
+                           class="px-2.5 py-1 rounded-lg font-bold transition {{ request('filter') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'text-slate-700 dark:text-slate-900 hover:text-sky-700' }}">
                             هاتووە 🟢 ({{ $selectedBatchSummary['attended_count'] }})
                         </a>
                         <a href="{{ route('booklet_notices.index', ['batch' => $selectedBatchCode, 'filter' => 'unattended']) }}" 
-                           class="px-2.5 py-1 rounded-lg font-bold transition {{ request('filter') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'text-slate-700 dark:text-slate-300 hover:text-white' }}">
+                           class="px-2.5 py-1 rounded-lg font-bold transition {{ request('filter') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'text-slate-700 dark:text-slate-900 hover:text-sky-700' }}">
                             نەهاتووە 🔴 ({{ $selectedBatchSummary['unattended_count'] }})
                         </a>
                     </div>
@@ -321,12 +321,12 @@
                                 </td>
                                 <td class="p-3.5 text-center">
                                     @if($isAttended)
-                                        <span class="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 inline-flex items-center gap-1.5 shadow-sm">
+                                        <span class="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-100 dark:bg-emerald-100 text-emerald-800 dark:text-emerald-800 border border-emerald-300 dark:border-emerald-500/40 inline-flex items-center gap-1.5 shadow-sm">
                                             <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-600"></i>
                                             <span>هاتووە و مامەڵەی کردووە</span>
                                         </span>
                                     @else
-                                        <span class="px-3 py-1 rounded-full text-[11px] font-black bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 inline-flex items-center gap-1.5 shadow-sm">
+                                        <span class="px-3 py-1 rounded-full text-[11px] font-black bg-rose-100 dark:bg-rose-100 text-rose-800 dark:text-rose-800 border border-rose-300 dark:border-rose-500/40 inline-flex items-center gap-1.5 shadow-sm">
                                             <i class="fa-solid fa-clock text-rose-600 dark:text-rose-600"></i>
                                             <span>سەردانی نەکردووە (چاوەڕوانە)</span>
                                         </span>

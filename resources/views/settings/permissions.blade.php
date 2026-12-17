@@ -65,7 +65,7 @@
             
             <form action="{{ route('settings.permissions.reset') }}" method="POST" onsubmit="return confirm('ئایا دڵنیایت لە گەڕاندنەوەی سەرجەم پێرمشنەکان بۆ باری بنەڕەتی فەرمی؟');" class="inline">
                 @csrf
-                <button type="submit" class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="گەڕاندنەوە بۆ دەسەڵاتە فەرمییە بنەڕەتییەکان">
+                <button type="submit" class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 border border-amber-500/40 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="گەڕاندنەوە بۆ دەسەڵاتە فەرمییە بنەڕەتییەکان">
                     <i class="fa-solid fa-rotate-left"></i>
                     <span>باری بنەڕەتی</span>
                 </button>
@@ -80,14 +80,14 @@
         <div class="flex items-center gap-2">
             <button type="button" 
                     @click="activeTab = 'roles'" 
-                    :class="activeTab === 'roles' ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white hover:bg-slate-100'" 
+                    :class="activeTab === 'roles' ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-white hover:bg-sky-600'" 
                     class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-table-cells"></i>
                 <span>خشتەی دەسەڵاتی بەشەکان (Role Matrix)</span>
             </button>
             <button type="button" 
                     @click="activeTab = 'user'" 
-                    :class="activeTab === 'user' ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white hover:bg-slate-100'" 
+                    :class="activeTab === 'user' ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-white hover:bg-sky-600'" 
                     class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-user-gear"></i>
                 <span>پێرمشنی تایبەتی فەرمانبەر (Custom User)</span>
@@ -118,7 +118,7 @@
             <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-lg flex items-center gap-2 overflow-x-auto touch-scroll">
                 <button type="button" 
                         @click="selectedCategory = 'all'" 
-                        :class="selectedCategory === 'all' ? 'bg-sky-600 text-white shadow' : 'bg-slate-100/80 text-slate-300 hover:bg-slate-100'"
+                        :class="selectedCategory === 'all' ? 'bg-sky-600 text-white shadow' : 'bg-slate-100/80 text-slate-900 hover:bg-slate-100'"
                         class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                     <i class="fa-solid fa-layer-group"></i>
                     <span>هەموو بەشەکان</span>
@@ -128,7 +128,7 @@
                 @foreach($categories as $catKey => $category)
                     <button type="button" 
                             @click="selectedCategory = '{{ $catKey }}'" 
-                            :class="selectedCategory === '{{ $catKey }}' ? 'bg-sky-600 text-white shadow' : 'bg-slate-100/80 text-slate-300 hover:bg-slate-100'"
+                            :class="selectedCategory === '{{ $catKey }}' ? 'bg-sky-600 text-white shadow' : 'bg-slate-100/80 text-slate-900 hover:bg-slate-100'"
                             class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                         <i class="{{ $category['icon'] }}"></i>
                         <span>{{ explode('(', $category['label'])[0] }}</span>
@@ -162,19 +162,19 @@
                             <div class="flex items-center gap-2">
                                 <button type="button" 
                                         @click="checkAllForCategory('{{ $catKey }}', true)" 
-                                        class="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold rounded-lg transition flex items-center gap-1 cursor-pointer">
+                                        class="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 border border-emerald-500/30 text-[11px] font-bold rounded-lg transition flex items-center gap-1 cursor-pointer">
                                     <i class="fa-solid fa-check-double text-[10px]"></i>
                                     <span>هەموو چێک بکە</span>
                                 </button>
                                 <button type="button" 
                                         @click="checkAllForCategory('{{ $catKey }}', false)" 
-                                        class="px-2.5 py-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-[11px] font-bold rounded-lg transition flex items-center gap-1 cursor-pointer">
+                                        class="px-2.5 py-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 border border-rose-500/30 text-[11px] font-bold rounded-lg transition flex items-center gap-1 cursor-pointer">
                                     <i class="fa-solid fa-ban text-[10px]"></i>
                                     <span>هەموو لابدە</span>
                                 </button>
                                 <button type="button" 
                                         @click="toggleCategory('{{ $catKey }}')" 
-                                        class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-300 rounded-lg text-xs transition cursor-pointer" 
+                                        class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg text-xs transition cursor-pointer" 
                                         title="کورتکردنەوە / کردنەوە">
                                     <i class="fa-solid" :class="collapsedCategories['{{ $catKey }}'] ? 'fa-chevron-down' : 'fa-chevron-up'"></i>
                                 </button>
@@ -271,7 +271,7 @@
             <!-- ========================================================================= -->
             <div class="sticky bottom-4 z-40 bg-white border-2 border-indigo-500/40 rounded-2xl p-4 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-4 mt-6">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                         <i class="fa-solid fa-lock-open text-sm"></i>
                     </div>
                     <div>
@@ -318,19 +318,19 @@
             @if($selectedUser)
                 <div class="flex items-center gap-2 flex-wrap">
                     @if($selectedUser->custom_permissions !== null)
-                        <span class="px-3 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span class="px-3 py-1.5 bg-amber-100 text-amber-800 border border-amber-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5">
                             <i class="fa-solid fa-sliders text-amber-600"></i>
                             پێرمشنی تایبەت (Custom)
                         </span>
                         <form action="{{ route('settings.permissions.user', $selectedUser->id) }}" method="POST" onsubmit="return confirm('ئایا دڵنیایت لە لابردنی پێرمشنە تایبەتەکان و گەڕاندنەوەی بۆ باری بنەڕەتی بەشەکەی؟');">
                             @csrf
                             <input type="hidden" name="reset_to_role" value="1">
-                            <button type="submit" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-300 rounded-xl text-xs font-bold border border-slate-300 transition cursor-pointer">
+                            <button type="submit" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl text-xs font-bold border border-slate-300 transition cursor-pointer">
                                 <i class="fa-solid fa-rotate-left ml-1"></i> گەڕاندنەوە بۆ دەسەڵاتی بەشەکەی
                             </button>
                         </form>
                     @else
-                        <span class="px-3 py-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span class="px-3 py-1.5 bg-sky-100 text-sky-800 border border-sky-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5">
                             <i class="fa-solid fa-shield-halved text-sky-600"></i>
                             دەسەڵاتی بنەڕەتی بەشەکەی وەرگرتووە ({{ $selectedUser->role_name_kurdish }})
                         </span>
@@ -354,8 +354,8 @@
                             <p class="text-xs text-slate-600">دەتوانیت هەر کارێک بۆ ئەم کارمەندە زیاد یان کەم بکەیت بە چێک بۆکس.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" @click="checkAllForUser(true)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-emerald-400 rounded-lg text-xs font-bold cursor-pointer">هەموو چێک بکە</button>
-                            <button type="button" @click="checkAllForUser(false)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-rose-400 rounded-lg text-xs font-bold cursor-pointer">هەموو لابدە</button>
+                            <button type="button" @click="checkAllForUser(true)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-emerald-700 rounded-lg text-xs font-bold cursor-pointer">هەموو چێک بکە</button>
+                            <button type="button" @click="checkAllForUser(false)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-rose-700 rounded-lg text-xs font-bold cursor-pointer">هەموو لابدە</button>
                             <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow transition cursor-pointer">
                                 <i class="fa-solid fa-floppy-disk ml-1"></i> پاشەکەوتکردن
                             </button>

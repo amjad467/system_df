@@ -219,7 +219,7 @@
     <div x-show="validationError" 
          x-cloak 
          x-transition 
-         class="p-3 bg-rose-500/15 border-2 border-rose-500/60 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-between shadow-lg">
+         class="p-3 bg-rose-500/15 border-2 border-rose-500/60 rounded-xl text-rose-700 dark:text-rose-800 text-xs font-bold flex items-center justify-between shadow-lg">
         <div class="flex items-center gap-2">
             <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base animate-bounce"></i>
             <span x-text="validationError"></span>
@@ -239,7 +239,7 @@
                 <div>
                     <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-slate-900 flex items-center gap-2">
                         <span>تۆمارکردنی مامەڵەی نوێ</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30" x-text="getTypeName()"></span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-700 border border-sky-500/30" x-text="getTypeName()"></span>
                     </h2>
                 </div>
             </div>
@@ -249,7 +249,7 @@
                     <kbd class="text-sky-600 dark:text-sky-600 font-bold">Alt + S</kbd> پاشەکەوت
                 </span>
                 <a href="{{ auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver') ? route('transactions.index') : route('dashboard') }}" 
-                   class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-300 transition flex items-center gap-1.5">
+                   class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-900 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-300 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     <span>گەڕانەوە</span>
                 </a>
@@ -361,7 +361,7 @@
                         </label>
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded transition"
-                                  :class="chassisNumber && chassisNumber.length === 17 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : (chassisNumber && chassisNumber.length > 0 ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400' : 'text-slate-400')"
+                                  :class="chassisNumber && chassisNumber.length === 17 ? 'bg-emerald-100 text-emerald-600 dark:text-emerald-700 border border-emerald-500/30' : (chassisNumber && chassisNumber.length > 0 ? 'bg-sky-500/10 text-sky-600 dark:text-sky-700' : 'text-slate-700')"
                                   x-text="(chassisNumber ? chassisNumber.length : 0) + ' / 17'"></span>
                             <span x-show="isCheckingChassis" x-cloak class="text-[11px] text-sky-500 flex items-center gap-1 font-bold animate-pulse font-mono">
                                 <i class="fa-solid fa-spinner fa-spin"></i> پشکنین...
@@ -386,7 +386,7 @@
                            class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold tracking-widest uppercase transition">
 
                     <!-- Active Booklet Warning Alert (Only blocks when SAME vehicle: same chassis OR same plate) -->
-                    <div x-show="isSameVehicleBlocked() && typeId == 1" x-cloak class="p-3.5 bg-rose-500/15 border-2 border-rose-500 rounded-xl text-rose-800 dark:text-rose-200 space-y-2.5 shadow-md">
+                    <div x-show="isSameVehicleBlocked() && typeId == 1" x-cloak class="p-3.5 bg-rose-500/15 border-2 border-rose-500 rounded-xl text-rose-800 dark:text-rose-800 space-y-2.5 shadow-md">
                         <div class="flex items-center justify-between font-black text-xs sm:text-sm flex-wrap gap-1.5">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base animate-pulse"></i>
@@ -437,7 +437,7 @@
                     </div>
 
                     <!-- تێبینی گەورە کاتێک کارمەند ئۆتۆمبێلێکی تری هەڵبژارد بۆ هەمان هاووڵاتی -->
-                    <div x-show="switchedToAnotherVehicle && typeId == 1" x-cloak class="p-3 bg-amber-500/15 border-2 border-amber-500/80 rounded-xl text-amber-900 dark:text-amber-200 space-y-1 shadow-sm">
+                    <div x-show="switchedToAnotherVehicle && typeId == 1" x-cloak class="p-3 bg-amber-500/15 border-2 border-amber-500/80 rounded-xl text-amber-900 dark:text-amber-800 space-y-1 shadow-sm">
                         <div class="flex items-center gap-2 font-black text-xs">
                             <i class="fa-solid fa-user-check text-amber-500 text-sm"></i>
                             <span>تۆمارێکی نوێ بۆ ئۆتۆمبێلێکی تری ئەم هاووڵاتییە</span>
@@ -448,7 +448,7 @@
                     </div>
 
                     <!-- Allowed Transaction Badge for Other Types (Renewal/Cancellation) -->
-                    <div x-show="isSameVehicleBlocked() && typeId != 1" x-cloak class="p-2.5 bg-emerald-500/15 border border-emerald-500/50 rounded-xl text-emerald-800 dark:text-emerald-200 space-y-1 shadow-sm">
+                    <div x-show="isSameVehicleBlocked() && typeId != 1" x-cloak class="p-2.5 bg-emerald-500/15 border border-emerald-500/50 rounded-xl text-emerald-800 dark:text-emerald-800 space-y-1 shadow-sm">
                         <div class="flex items-center justify-between font-bold text-xs">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i>
@@ -462,7 +462,7 @@
                     </div>
 
                     <!-- Found Alert Badge -->
-                    <div x-show="chassisFound && chassisPreviousInfo && (!isSameVehicleBlocked() || typeId != 1)" x-cloak class="p-1.5 bg-emerald-500/15 border border-emerald-500/40 rounded-lg text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+                    <div x-show="chassisFound && chassisPreviousInfo && (!isSameVehicleBlocked() || typeId != 1)" x-cloak class="p-1.5 bg-emerald-500/15 border border-emerald-500/40 rounded-lg text-[11px] text-emerald-700 dark:text-emerald-800 flex items-center justify-between">
                         <span class="flex items-center gap-1">
                             <i class="fa-solid fa-circle-check text-emerald-500"></i>
                             <span>شاسی دۆزرایەوە؛ زانیارییەکان هێنرانەوە.</span>
@@ -669,7 +669,7 @@
                 <!-- BUS / TRUCK / HEAVY VEHICLE TOGGLE (ئۆتۆمبێلی گەورە: پاس یان بارهەڵگر) -->
                 <div class="pt-1">
                     <label class="flex items-center justify-between p-2 rounded-xl border transition cursor-pointer select-none"
-                           :class="isBus ? 'bg-amber-500/15 border-amber-500/70 text-amber-900 dark:text-amber-200 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-100/50'">
+                           :class="isBus ? 'bg-amber-500/15 border-amber-500/70 text-amber-900 dark:text-amber-800 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-100/50'">
                         <div class="flex items-center gap-2">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
                                  :class="isBus ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-100 text-slate-500'">
@@ -692,7 +692,7 @@
                 <!-- LOST BOOKLET OPTION (شاردراوەیە لە دەرهێنانی دەفتەری نوێ) -->
                 <div x-show="typeId != 1" x-cloak class="pt-1">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-300'">
+                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
@@ -792,7 +792,7 @@
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button"
                                 @click="residencyType = 'kurdistan'; hasGuarantor = false; if (missingField === 'residencyType') missingField = ''; calculateFees()"
-                                :class="residencyType === 'kurdistan' ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/40 ring-2 ring-emerald-400/70 scale-[1.02]' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-800 dark:text-emerald-300 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-100 hover:border-emerald-500'"
+                                :class="residencyType === 'kurdistan' ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/40 ring-2 ring-emerald-400/70 scale-[1.02]' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-800 dark:text-emerald-800 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-100 hover:border-emerald-500'"
                                 class="px-2.5 py-2.5 rounded-xl border-2 text-[11px] font-black transition-all duration-150 flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-house-user text-xs"></i>
@@ -802,7 +802,7 @@
                         </button>
                         <button type="button"
                                 @click="residencyType = 'outside'; hasGuarantor = true; if (missingField === 'residencyType') missingField = ''; calculateFees()"
-                                :class="residencyType === 'outside' ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/40 ring-2 ring-amber-400/70 scale-[1.02]' : 'bg-amber-50 dark:bg-amber-50 text-amber-900 dark:text-amber-300 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-100 hover:border-amber-500'"
+                                :class="residencyType === 'outside' ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/40 ring-2 ring-amber-400/70 scale-[1.02]' : 'bg-amber-50 dark:bg-amber-50 text-amber-900 dark:text-amber-800 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-100 hover:border-amber-500'"
                                 class="px-2.5 py-2.5 rounded-xl border-2 text-[11px] font-black transition-all duration-150 flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-user-shield text-xs"></i>
@@ -988,7 +988,7 @@
                 <!-- 8. Guarantor Section (بەڵێننامەی کەفیل - تەنها بۆ دەرهێنانی دەفتەر) -->
                 <div x-show="typeId == 1" x-cloak class="pt-1.5">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-300'">
+                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
@@ -1126,19 +1126,19 @@
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" 
                                 @click="numYears = 1; updateDates(); calculateFees();" 
-                                :class="numYears == 1 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-200'"
+                                :class="numYears == 1 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-900 border border-slate-300 dark:border-slate-200'"
                                 class="py-1 rounded-lg text-xs transition cursor-pointer">
                             ١ ساڵ
                         </button>
                         <button type="button" 
                                 @click="numYears = 2; updateDates(); calculateFees();" 
-                                :class="numYears == 2 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-200'"
+                                :class="numYears == 2 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-900 border border-slate-300 dark:border-slate-200'"
                                 class="py-1 rounded-lg text-xs transition cursor-pointer">
                             ٢ ساڵ
                         </button>
                         <button type="button" 
                                 @click="numYears = 3; updateDates(); calculateFees();" 
-                                :class="numYears == 3 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-200'"
+                                :class="numYears == 3 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-900 border border-slate-300 dark:border-slate-200'"
                                 class="py-1 rounded-lg text-xs transition cursor-pointer">
                             ٣ ساڵ
                         </button>
@@ -1290,7 +1290,7 @@
                                     class="text-[11px] px-2.5 py-1 text-slate-800 dark:text-slate-800 hover:bg-sky-50 dark:hover:bg-sky-50 flex items-center gap-1.5 transition cursor-pointer">
                                 <span class="font-bold" x-text="m.name_kurdish"></span>
                                 <span class="text-[10px] text-slate-600 font-mono" x-show="m.name_english" x-text="m.name_english"></span>
-                                <span x-show="!m.name_english" class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">بێ ئینگلیزی</span>
+                                <span x-show="!m.name_english" class="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-500 border border-amber-500/30">بێ ئینگلیزی</span>
                             </button>
                             <button type="button" 
                                     @click.stop="startEditMake(m)" 
@@ -1394,7 +1394,7 @@
                                     class="text-[11px] px-2.5 py-1 text-slate-800 dark:text-slate-800 hover:bg-amber-50 dark:hover:bg-amber-50 flex items-center gap-1.5 transition cursor-pointer">
                                 <span class="font-bold" x-text="c.name_kurdish"></span>
                                 <span class="text-[10px] text-slate-600 font-mono" x-show="c.name_english" x-text="c.name_english"></span>
-                                <span x-show="!c.name_english" class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">بێ ئینگلیزی</span>
+                                <span x-show="!c.name_english" class="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-500 border border-amber-500/30">بێ ئینگلیزی</span>
                             </button>
                             <button type="button" 
                                     @click.stop="startEditColor(c)" 

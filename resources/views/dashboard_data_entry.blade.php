@@ -83,7 +83,7 @@
             <!-- Left Info (Identity & Live Clock) -->
             <div class="space-y-2">
                 <div class="flex items-center gap-2.5 flex-wrap">
-                    <span class="px-3.5 py-1.5 rounded-2xl text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-2 shadow-sm">
+                    <span class="px-3.5 py-1.5 rounded-2xl text-xs font-black bg-sky-100 text-sky-800 border border-sky-500/30 flex items-center gap-2 shadow-sm">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
                         <span>وێستگەی کارمەندی داتائەنتەری</span>
                     </span>
@@ -97,7 +97,7 @@
                     </span>
 
                     @if(auth()->user()->isAdmin())
-                        <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-2xl text-xs font-bold bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 border border-purple-500/40 transition flex items-center gap-1.5 shadow-sm" title="گەڕانەوە بۆ داشبۆردی سەرەکی ئەدمین">
+                        <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-2xl text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-500/30 border border-purple-500/40 transition flex items-center gap-1.5 shadow-sm" title="گەڕانەوە بۆ داشبۆردی سەرەکی ئەدمین">
                             <i class="fa-solid fa-chart-pie text-xs"></i>
                             <span>داشبۆردی سەرەکی (Admin)</span>
                         </a>
@@ -151,7 +151,7 @@
                     <i class="fa-solid fa-diagram-project text-sky-600"></i>
                     <span>ڕەوتی مامەڵەکانی ئەمڕۆ (هەر قۆناغێک چەندی تێدایە)</span>
                 </h3>
-                <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-800 border border-sky-500/30">
                     تەنها ئەمڕۆ: {{ now()->format('Y-m-d') }}
                 </span>
             </div>
@@ -195,7 +195,7 @@
         <div class="bg-gradient-to-r from-rose-50 via-white to-rose-50 border-2 border-rose-500/60 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg font-black shrink-0 border border-rose-500/40 animate-pulse">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-black shrink-0 border border-rose-500/40 animate-pulse">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
                     <div>
@@ -235,7 +235,7 @@
     <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xl relative">
         <div class="max-w-2xl mx-auto space-y-3">
             <div class="text-center space-y-1">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 border border-sky-500/30">
                     <i class="fa-solid fa-barcode text-sm"></i>
                     <span>گەڕان بەدوای بارکۆد و زانینی شوێنی مامەڵە</span>
                 </span>
@@ -281,7 +281,7 @@
             </form>
 
             <!-- Error Banner (If not found) -->
-            <div x-show="errorMsg" x-cloak class="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold text-center flex items-center justify-center gap-2 animate-shake">
+            <div x-show="errorMsg" x-cloak class="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-800 text-xs font-bold text-center flex items-center justify-center gap-2 animate-shake">
                 <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i>
                 <span x-text="errorMsg"></span>
             </div>
@@ -304,7 +304,7 @@
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-mono text-base font-black text-sky-600" x-text="liveTx.barcode"></span>
-                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" x-text="liveTx.transaction_type"></span>
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-indigo-100 text-indigo-800 border border-indigo-500/30" x-text="liveTx.transaction_type"></span>
                         </div>
                         <div class="text-xs text-slate-600 mt-0.5 flex items-center gap-2">
                             <span>خاوەن مامەڵە: <strong class="text-slate-900 text-sm" x-text="liveTx.visitor_name"></strong></span>
@@ -354,7 +354,7 @@
                 <!-- 5-Stage Visual Stepper -->
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
                     <!-- Step 1: Data Entry -->
-                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 bg-emerald-500/10 border-emerald-500/40 text-emerald-300">
+                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 bg-emerald-500/10 border-emerald-500/40 text-emerald-800">
                         <i class="fa-solid fa-circle-check text-sm block"></i>
                         <strong class="block font-bold">١. داتائەنتەری</strong>
                         <span class="text-[10px] opacity-80 block truncate" x-text="liveTx.user_input || 'تۆمارکراوە'"></span>
@@ -362,7 +362,7 @@
 
                     <!-- Step 2: Inspection -->
                     <div class="p-2.5 rounded-xl border text-center text-xs space-y-1"
-                         :class="liveTx.is_inspected ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : (liveTx.location.step === 2 ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
+                         :class="liveTx.is_inspected ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : (liveTx.location.step === 2 ? 'bg-amber-100 border-amber-400 text-amber-800 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
                         <i class="fa-solid text-sm block" :class="liveTx.is_inspected ? 'fa-circle-check' : (liveTx.location.step === 2 ? 'fa-location-dot' : 'fa-hourglass')"></i>
                         <strong class="block">٢. کەشف و تەخمین</strong>
                         <span class="text-[10px] block truncate" x-text="liveTx.is_inspected ? (liveTx.inspected_by || 'پەسەندکراوە') : (liveTx.location.step === 2 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان')"></span>
@@ -370,7 +370,7 @@
 
                     <!-- Step 3: Audit -->
                     <div class="p-2.5 rounded-xl border text-center text-xs space-y-1"
-                         :class="liveTx.is_audited ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : (liveTx.location.step === 3 ? 'bg-purple-500/20 border-purple-400 text-purple-200 ring-2 ring-purple-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
+                         :class="liveTx.is_audited ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : (liveTx.location.step === 3 ? 'bg-purple-100 border-purple-400 text-purple-800 ring-2 ring-purple-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
                         <i class="fa-solid text-sm block" :class="liveTx.is_audited ? 'fa-circle-check' : (liveTx.location.step === 3 ? 'fa-location-dot' : 'fa-hourglass')"></i>
                         <strong class="block">٣. وردبینی</strong>
                         <span class="text-[10px] block truncate" x-text="liveTx.is_audited ? (liveTx.audited_by || 'پەسەندکراوە') : (liveTx.location.step === 3 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان')"></span>
@@ -378,7 +378,7 @@
 
                     <!-- Step 4: Cashier -->
                     <div class="p-2.5 rounded-xl border text-center text-xs space-y-1"
-                         :class="liveTx.is_paid ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : (liveTx.location.step === 4 ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
+                         :class="liveTx.is_paid ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : (liveTx.location.step === 4 ? 'bg-amber-100 border-amber-400 text-amber-800 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
                         <i class="fa-solid text-sm block" :class="liveTx.is_paid ? 'fa-circle-check' : (liveTx.location.step === 4 ? 'fa-location-dot' : 'fa-hourglass')"></i>
                         <strong class="block">٤. قاسە و پارەدان</strong>
                         <span class="text-[10px] block truncate" x-text="liveTx.is_paid ? ('وەسڵ: ' + (liveTx.receipt_37a_number || 'بڕاوە')) : (liveTx.location.step === 4 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان')"></span>
@@ -386,7 +386,7 @@
 
                     <!-- Step 5: Booklet -->
                     <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 col-span-2 sm:col-span-1"
-                         :class="liveTx.is_booklet_completed ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : (liveTx.location.step === 5 ? 'bg-sky-500/20 border-sky-400 text-sky-200 ring-2 ring-sky-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
+                         :class="liveTx.is_booklet_completed ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : (liveTx.location.step === 5 ? 'bg-sky-100 border-sky-400 text-sky-800 ring-2 ring-sky-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500')">
                         <i class="fa-solid text-sm block" :class="liveTx.is_booklet_completed ? 'fa-circle-check' : (liveTx.location.step === 5 ? 'fa-location-dot' : 'fa-hourglass')"></i>
                         <strong class="block">٥. بەشی دەفتەر</strong>
                         <span class="text-[10px] block truncate" x-text="liveTx.is_booklet_completed ? ('دەفتەر: ' + liveTx.booklet_number) : (liveTx.location.step === 5 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان')"></span>
@@ -429,11 +429,11 @@
             <!-- Secondary Actions -->
             <div class="flex items-center justify-between pt-2 border-t border-slate-200 flex-wrap gap-2 text-xs">
                 <div class="flex items-center gap-2">
-                    <a :href="liveTx.show_url" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 hover:text-white transition flex items-center gap-1.5 font-bold">
+                    <a :href="liveTx.show_url" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-900 hover:text-white transition flex items-center gap-1.5 font-bold">
                         <i class="fa-solid fa-eye"></i>
                         <span>بینینی تەواوی فایل</span>
                     </a>
-                    <a :href="liveTx.edit_url" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-amber-300 hover:text-white transition flex items-center gap-1.5 font-bold">
+                    <a :href="liveTx.edit_url" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-amber-800 hover:text-white transition flex items-center gap-1.5 font-bold">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>دەستکاریکردن</span>
                     </a>
@@ -463,7 +463,7 @@
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-mono text-base font-black text-sky-600">{{ $searchedTransaction->barcode }}</span>
-                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-indigo-100 text-indigo-800 border border-indigo-500/30">
                                 {{ $searchedTransaction->transactionType?->name_kurdish }}
                             </span>
                         </div>
@@ -521,35 +521,35 @@
                 <!-- 5-Stage Visual Stepper -->
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
                     <!-- Step 1: Data Entry -->
-                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 bg-emerald-500/10 border-emerald-500/40 text-emerald-300">
+                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 bg-emerald-500/10 border-emerald-500/40 text-emerald-800">
                         <i class="fa-solid fa-circle-check text-sm block"></i>
                         <strong class="block font-bold">١. داتائەنتەری</strong>
                         <span class="text-[10px] opacity-80 block truncate">{{ $searchedTransaction->user_input ?? 'تۆمارکراوە' }}</span>
                     </div>
 
                     <!-- Step 2: Inspection -->
-                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 {{ $searchedTransaction->is_inspected ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : ($loc['step'] === 2 ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
+                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 {{ $searchedTransaction->is_inspected ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : ($loc['step'] === 2 ? 'bg-amber-100 border-amber-400 text-amber-800 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
                         <i class="fa-solid {{ $searchedTransaction->is_inspected ? 'fa-circle-check' : ($loc['step'] === 2 ? 'fa-location-dot' : 'fa-hourglass') }} text-sm block"></i>
                         <strong class="block">٢. کەشف و تەخمین</strong>
                         <span class="text-[10px] block truncate">{{ $searchedTransaction->is_inspected ? ($searchedTransaction->inspected_by ?? 'پەسەندکراوە') : ($loc['step'] === 2 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان') }}</span>
                     </div>
 
                     <!-- Step 3: Audit -->
-                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 {{ $searchedTransaction->is_audited ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : ($loc['step'] === 3 ? 'bg-purple-500/20 border-purple-400 text-purple-200 ring-2 ring-purple-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
+                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 {{ $searchedTransaction->is_audited ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : ($loc['step'] === 3 ? 'bg-purple-100 border-purple-400 text-purple-800 ring-2 ring-purple-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
                         <i class="fa-solid {{ $searchedTransaction->is_audited ? 'fa-circle-check' : ($loc['step'] === 3 ? 'fa-location-dot' : 'fa-hourglass') }} text-sm block"></i>
                         <strong class="block">٣. وردبینی</strong>
                         <span class="text-[10px] block truncate">{{ $searchedTransaction->is_audited ? ($searchedTransaction->audited_by ?? 'پەسەندکراوە') : ($loc['step'] === 3 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان') }}</span>
                     </div>
 
                     <!-- Step 4: Cashier -->
-                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 {{ $searchedTransaction->is_paid ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : ($loc['step'] === 4 ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
+                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 {{ $searchedTransaction->is_paid ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : ($loc['step'] === 4 ? 'bg-amber-100 border-amber-400 text-amber-800 ring-2 ring-amber-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
                         <i class="fa-solid {{ $searchedTransaction->is_paid ? 'fa-circle-check' : ($loc['step'] === 4 ? 'fa-location-dot' : 'fa-hourglass') }} text-sm block"></i>
                         <strong class="block">٤. قاسە و پارەدان</strong>
                         <span class="text-[10px] block truncate">{{ $searchedTransaction->is_paid ? ('وەسڵ: ' . ($searchedTransaction->receipt_37a_number ?? 'بڕاوە')) : ($loc['step'] === 4 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان') }}</span>
                     </div>
 
                     <!-- Step 5: Booklet -->
-                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 col-span-2 sm:col-span-1 {{ $searchedTransaction->is_booklet_completed ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : ($loc['step'] === 5 ? 'bg-sky-500/20 border-sky-400 text-sky-200 ring-2 ring-sky-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
+                    <div class="p-2.5 rounded-xl border text-center text-xs space-y-1 col-span-2 sm:col-span-1 {{ $searchedTransaction->is_booklet_completed ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800' : ($loc['step'] === 5 ? 'bg-sky-100 border-sky-400 text-sky-800 ring-2 ring-sky-400/30 font-black animate-pulse' : 'bg-slate-50/60 border-slate-200 text-slate-500') }}">
                         <i class="fa-solid {{ $searchedTransaction->is_booklet_completed ? 'fa-circle-check' : ($loc['step'] === 5 ? 'fa-location-dot' : 'fa-hourglass') }} text-sm block"></i>
                         <strong class="block">٥. بەشی دەفتەر</strong>
                         <span class="text-[10px] block truncate">{{ $searchedTransaction->is_booklet_completed ? ('دەفتەر: ' . $searchedTransaction->booklet_number) : ($loc['step'] === 5 ? '📍 ئێستا لێرەیە' : 'چاوەڕوان') }}</span>
@@ -594,7 +594,7 @@
             <!-- Secondary Actions -->
             <div class="flex items-center justify-between pt-2 border-t border-slate-200 flex-wrap gap-2 text-xs">
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('transactions.show', $searchedTransaction->id) }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 hover:text-white transition flex items-center gap-1.5 font-bold">
+                    <a href="{{ route('transactions.show', $searchedTransaction->id) }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-900 hover:text-white transition flex items-center gap-1.5 font-bold">
                         <i class="fa-solid fa-eye"></i>
                         <span>بینینی تەواوی فایل</span>
                     </a>
@@ -621,7 +621,7 @@
     <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-base">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center font-bold text-base">
                     <i class="fa-solid fa-print"></i>
                 </div>
                 <div>

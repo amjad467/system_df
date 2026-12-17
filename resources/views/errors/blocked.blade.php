@@ -46,7 +46,7 @@
             ئەگەر پێت وایە ئەمە بە هەڵە ڕوویداوە، تکایە پەیوەندی بە کارگێڕی گشتی سیستەم لە بەڕێوەبەرایەتی گومرگی سلێمانی بکە.
         </p>
 
-        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 text-xs font-bold transition">
+        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition">
             <i class="fa-solid fa-arrow-rotate-right"></i>
             <span>دووبارە تاقیکردنەوە</span>
         </a>

@@ -110,17 +110,17 @@
             <div class="flex items-center flex-wrap gap-2 justify-between lg:justify-end">
                 <div class="inline-flex rounded-xl bg-slate-50 p-1 border border-slate-200 text-xs font-bold">
                     <button type="button" @click="statusFilter = 'all'"
-                            :class="statusFilter === 'all' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'"
+                            :class="statusFilter === 'all' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:text-sky-700'"
                             class="px-3 py-1.5 rounded-lg transition">
                         هەموو ({{ $users->count() }})
                     </button>
                     <button type="button" @click="statusFilter = 'active'"
-                            :class="statusFilter === 'active' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'"
+                            :class="statusFilter === 'active' ? 'bg-emerald-600 text-white shadow' : 'text-slate-700 hover:text-sky-700'"
                             class="px-3 py-1.5 rounded-lg transition">
                         چالاک ({{ $users->where('is_active', true)->count() }})
                     </button>
                     <button type="button" @click="statusFilter = 'inactive'"
-                            :class="statusFilter === 'inactive' ? 'bg-rose-600 text-white shadow' : 'text-slate-400 hover:text-white'"
+                            :class="statusFilter === 'inactive' ? 'bg-rose-600 text-white shadow' : 'text-slate-700 hover:text-sky-700'"
                             class="px-3 py-1.5 rounded-lg transition">
                         ڕاگیراو ({{ $users->where('is_active', false)->count() }})
                     </button>
@@ -131,7 +131,7 @@
                         <i class="fa-solid fa-angles-down text-sky-600 text-[11px]"></i>
                         <span>کردنەوەی هەمووی</span>
                     </button>
-                    <button type="button" @click="collapseAll()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-300 border border-slate-300 rounded-xl font-bold transition flex items-center gap-1.5">
+                    <button type="button" @click="collapseAll()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-xl font-bold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-angles-up text-slate-600 text-[11px]"></i>
                         <span>داخستنی هەمووی</span>
                     </button>
@@ -193,7 +193,7 @@
 
                     <div class="flex items-center gap-2">
                         <span x-show="searchQuery.trim() !== '' || statusFilter !== 'all'" x-cloak
-                              class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-black">
+                              class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-500/30 text-xs font-black">
                             دۆزراوە: <span x-text="matchCount"></span>
                         </span>
 
@@ -205,7 +205,7 @@
                         </button>
 
                         <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 flex items-center justify-center transition-transform duration-200"
-                              :class="isGroupOpen('{{ $group['role'] }}', matchCount) ? 'rotate-180 bg-indigo-600/30 text-indigo-300 border-indigo-500/40' : ''">
+                              :class="isGroupOpen('{{ $group['role'] }}', matchCount) ? 'rotate-180 bg-indigo-600/30 text-indigo-800 border-indigo-500/40' : ''">
                             <i class="fa-solid fa-chevron-down text-xs"></i>
                         </span>
                     </div>
@@ -249,13 +249,13 @@
                                             <div class="font-bold text-slate-900">{{ $user->name }}</div>
                                             <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
                                                 @if(!empty($user->custom_permissions))
-                                                    <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded">
+                                                    <span class="text-[10px] text-amber-700 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded">
                                                         <i class="fa-solid fa-sliders"></i> پێرمشنی تایبەت
                                                     </span>
                                                 @endif
                                                 @if($transferCount > 0)
                                                     <button type="button" @click="openHistory({{ $user->id }})"
-                                                            class="text-[10px] text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-1.5 py-0.5 rounded font-bold transition">
+                                                            class="text-[10px] text-sky-800 bg-sky-500/10 hover:bg-sky-100 border border-sky-500/30 px-1.5 py-0.5 rounded font-bold transition">
                                                         <i class="fa-solid fa-clock-rotate-left"></i> گواستنەوەی بەش ({{ $transferCount }})
                                                     </button>
                                                 @endif
@@ -266,9 +266,9 @@
                                         <td class="p-3 text-xs text-slate-600">{{ $user->trafficDirectorate->name_kurdish ?? 'گشتی' }}</td>
                                         <td class="p-3 text-center">
                                             @if($user->is_active)
-                                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">چالاکە</span>
+                                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">چالاکە</span>
                                             @else
-                                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">ڕاگیراوە</span>
+                                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 border border-rose-500/20">ڕاگیراوە</span>
                                             @endif
                                         </td>
                                         <td class="p-3 text-center">

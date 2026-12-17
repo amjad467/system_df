@@ -15,7 +15,7 @@
             <p class="text-xs md:text-sm text-slate-600 mt-1">تایبەت بە ئەدمین • زیادکردن و دەستکاریکردنی جۆری مامەڵەکان، بەڕێوەبەرایەتییەکان و بەڕێوەبەرەکان</p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('settings.pricing') }}" class="px-4 py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-xl transition flex items-center gap-2">
+            <a href="{{ route('settings.pricing') }}" class="px-4 py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-800 border border-amber-500/40 text-xs font-bold rounded-xl transition flex items-center gap-2">
                 <i class="fa-solid fa-sliders"></i> ڕێکخستنی نرخەکان
             </a>
             <a href="{{ route('dashboard') }}" class="px-4 py-2 bg-slate-200 hover:bg-slate-600 text-slate-100 text-xs font-bold rounded-xl transition">
@@ -27,49 +27,49 @@
     <!-- Navigation Tabs -->
     <div class="flex items-center gap-2 border-b border-slate-300 pb-2">
         <button type="button" @click="activeTab = 'txTypes'"
-                :class="activeTab === 'txTypes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'txTypes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-list-check"></i>
             <span>جۆرەکانی مامەڵە ({{ $transactionTypes->count() }})</span>
         </button>
 
         <button type="button" @click="activeTab = 'directorates'"
-                :class="activeTab === 'directorates' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'directorates' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-building-flag"></i>
             <span>بەڕێوەبەرایەتییەکان ({{ $directorates->count() }})</span>
         </button>
 
         <button type="button" @click="activeTab = 'plateTypes'"
-                :class="activeTab === 'plateTypes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'plateTypes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-id-card"></i>
             <span>جۆری تابلۆکان ({{ $plateTypes->count() }})</span>
         </button>
 
         <button type="button" @click="activeTab = 'directors'"
-                :class="activeTab === 'directors' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'directors' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-user-tie"></i>
             <span>بەڕێوەبەر و لێپرسراوان ({{ $directors->count() }})</span>
         </button>
 
         <button type="button" @click="activeTab = 'passportPlaces'"
-                :class="activeTab === 'passportPlaces' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'passportPlaces' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-map-location-dot"></i>
             <span>شوێنەکانی دەرچوونی پاسپۆرت ({{ $passportIssuePlaces->count() }})</span>
         </button>
 
         <button type="button" @click="activeTab = 'carMakes'"
-                :class="activeTab === 'carMakes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'carMakes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-car"></i>
             <span>مارکەی ئۆتۆمبێل ({{ $carMakes->count() }})</span>
         </button>
 
         <button type="button" @click="activeTab = 'carColors'"
-                :class="activeTab === 'carColors' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-400 hover:text-white'"
+                :class="activeTab === 'carColors' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'bg-slate-100/80 text-slate-700 hover:text-sky-700'"
                 class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-palette"></i>
             <span>ڕەنگەکانی ئۆتۆمبێل ({{ $carColors->count() }})</span>
@@ -122,9 +122,9 @@
                                 <td class="p-3 font-mono text-slate-600" dir="ltr">{{ $tt->name_english ?? '-' }}</td>
                                 <td class="p-3">
                                     @if($tt->requiresBooklet())
-                                        <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">بەڵێ (دەفتەر)</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">بەڵێ (دەفتەر)</span>
                                     @else
-                                        <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-400 text-[10px]">نەخێر</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px]">نەخێر</span>
                                     @endif
                                 </td>
                             </tr>
@@ -237,7 +237,7 @@
                                     <form action="{{ route('lookup.plate_type.destroy', $pt->id) }}" method="POST" class="inline" onsubmit="return confirm('ئایا دڵنیایت لە سڕینەوەی جۆری تابلۆی [{{ $pt->name_kurdish }}]؟')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl text-xs transition flex items-center gap-1" title="سڕینەوە">
+                                        <button type="submit" class="p-2 text-rose-700 hover:text-rose-800 hover:bg-rose-500/10 rounded-xl text-xs transition flex items-center gap-1" title="سڕینەوە">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
                                     </form>
@@ -265,7 +265,7 @@
         <div class="bg-gradient-to-r from-white via-slate-850 to-indigo-50 p-5 rounded-2xl border-2 border-indigo-500/50 shadow-xl space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-300 pb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-base border border-indigo-500/30">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base border border-indigo-500/30">
                         <i class="fa-solid fa-stamp"></i>
                     </div>
                     <div>
@@ -276,7 +276,7 @@
 
                 @php $activeDir = $directors->firstWhere('is_active', true) ?? $directors->first(); @endphp
                 @if($activeDir)
-                    <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 shadow">
+                    <div class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 shadow">
                         <i class="fa-solid fa-circle-check text-emerald-600"></i>
                         <span>بەڕێوەبەری چالاکی ئێستا:</span>
                         <strong class="text-slate-900 underline">{{ $activeDir->name }}</strong>
@@ -349,7 +349,7 @@
                                 </td>
                                 <td class="p-3 text-center">
                                     @if($d->is_active)
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-black text-xs shadow">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500/40 font-black text-xs shadow">
                                             <i class="fa-solid fa-stamp text-emerald-600"></i> بەڕێوەبەری سەرەکی لەسەر نووسراوەکان
                                         </span>
                                     @else
@@ -368,7 +368,7 @@
                                             <form action="{{ route('lookup.director.destroy', $d->id) }}" method="POST" class="inline" onsubmit="return confirm('ئایا دڵنیایت لە سڕینەوەی ئەم بەڕێوەبەرە؟')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="p-2 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl text-xs transition" title="سڕینەوە">
+                                                <button type="submit" class="p-2 text-rose-700 hover:text-rose-800 hover:bg-rose-500/10 rounded-xl text-xs transition" title="سڕینەوە">
                                                     <i class="fa-solid fa-trash-can"></i>
                                                 </button>
                                             </form>
@@ -436,7 +436,7 @@
                                     <form action="{{ route('lookup.passport_issue_place.destroy', $place->id) }}" method="POST" class="inline" onsubmit="return confirm('ئایا دڵنیایت لە سڕینەوەی [{{ $place->name }}]؟')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl text-xs transition" title="سڕینەوە">
+                                        <button type="submit" class="p-2 text-rose-700 hover:text-rose-800 hover:bg-rose-500/10 rounded-xl text-xs transition" title="سڕینەوە">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
                                     </form>
@@ -511,7 +511,7 @@
                                             <div class="relative flex-1">
                                                 <input type="text" name="name_english" value="{{ $make->name_english }}" placeholder="ناوی ئینگلیزی بنووسە..." dir="ltr" class="w-full bg-white border {{ empty($make->name_english) ? 'border-amber-500/80 bg-amber-50' : 'border-slate-300' }} rounded-xl px-3 py-1.5 text-xs text-sky-600 font-mono uppercase font-bold focus:border-indigo-500 focus:outline-none">
                                                 @if(empty($make->name_english))
-                                                    <span class="absolute left-2.5 top-1.5 text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">بێ ئینگلیزی</span>
+                                                    <span class="absolute left-2.5 top-1.5 text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-700 border border-amber-500/30">بێ ئینگلیزی</span>
                                                 @endif
                                             </div>
                                             <button type="submit" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1.5" title="پاشەکەوتکردن">
@@ -524,7 +524,7 @@
                                         <form action="{{ route('lookup.car_make.destroy', $make->id) }}" method="POST" class="inline" onsubmit="return confirm('ئایا دڵنیایت لە سڕینەوەی مارکەی [{{ $make->name_kurdish }}]؟')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-2 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl text-xs transition flex items-center gap-1" title="سڕینەوە">
+                                            <button type="submit" class="p-2 text-rose-700 hover:text-rose-800 hover:bg-rose-500/10 rounded-xl text-xs transition flex items-center gap-1" title="سڕینەوە">
                                                 <i class="fa-solid fa-trash-can"></i>
                                                 <span class="hidden sm:inline">سڕینەوە</span>
                                             </button>
@@ -601,7 +601,7 @@
                                             <div class="relative flex-1">
                                                 <input type="text" name="name_english" value="{{ $color->name_english }}" placeholder="ناوی ئینگلیزی بنووسە..." dir="ltr" class="w-full bg-white border {{ empty($color->name_english) ? 'border-amber-500/80 bg-amber-50' : 'border-slate-300' }} rounded-xl px-3 py-1.5 text-xs text-amber-600 font-mono uppercase font-bold focus:border-amber-500 focus:outline-none">
                                                 @if(empty($color->name_english))
-                                                    <span class="absolute left-2.5 top-1.5 text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">بێ ئینگلیزی</span>
+                                                    <span class="absolute left-2.5 top-1.5 text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-700 border border-amber-500/30">بێ ئینگلیزی</span>
                                                 @endif
                                             </div>
                                             <button type="submit" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1.5" title="پاشەکەوتکردن">
@@ -614,7 +614,7 @@
                                         <form action="{{ route('lookup.car_color.destroy', $color->id) }}" method="POST" class="inline" onsubmit="return confirm('ئایا دڵنیایت لە سڕینەوەی ڕەنگی [{{ $color->name_kurdish }}]؟')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-2 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl text-xs transition flex items-center gap-1" title="سڕینەوە">
+                                            <button type="submit" class="p-2 text-rose-700 hover:text-rose-800 hover:bg-rose-500/10 rounded-xl text-xs transition flex items-center gap-1" title="سڕینەوە">
                                                 <i class="fa-solid fa-trash-can"></i>
                                                 <span class="hidden sm:inline">سڕینەوە</span>
                                             </button>
