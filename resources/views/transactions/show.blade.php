@@ -503,24 +503,24 @@
                     </button>
 
                     <div x-show="openFollowUp" x-on:click.outside="openFollowUp = false" x-cloak 
-                         class="absolute left-0 top-full mt-2 w-56 bg-white border border-slate-300 rounded-xl shadow-2xl p-1.5 z-[100] space-y-1 text-xs text-right ring-1 ring-white/10">
-                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 2]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-100 hover:bg-sky-600 hover:text-white transition">
+                         class="absolute left-0 top-full mt-2 w-56 bg-white border border-slate-300 rounded-xl shadow-2xl p-1.5 z-[100] space-y-1 text-xs text-right ring-1 ring-slate-200">
+                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 2]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-800 font-bold hover:bg-sky-600 hover:text-white transition">
                             <i class="fa-solid fa-rotate-right text-sky-600"></i>
                             <span>تازەکردنەوەی دەفتەر</span>
                         </a>
-                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 5]) }}" class="flex items-center gap-2 p-2 rounded-lg text-rose-300 hover:bg-rose-600 hover:text-white transition">
+                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 5]) }}" class="flex items-center gap-2 p-2 rounded-lg text-rose-700 font-bold hover:bg-rose-600 hover:text-white transition">
                             <i class="fa-solid fa-ban text-rose-600"></i>
                             <span>پووچەڵکردنەوەی دەفتەر</span>
                         </a>
-                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 3]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-100 hover:bg-indigo-600 hover:text-white transition">
+                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 3]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-800 font-bold hover:bg-indigo-600 hover:text-white transition">
                             <i class="fa-solid fa-user-pen text-indigo-600"></i>
                             <span>ناوگۆڕین</span>
                         </a>
-                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 4]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-100 hover:bg-indigo-600 hover:text-white transition">
+                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 4]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-800 font-bold hover:bg-indigo-600 hover:text-white transition">
                             <i class="fa-solid fa-book text-amber-600"></i>
                             <span>دەفتەرگۆڕین</span>
                         </a>
-                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 7]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-100 hover:bg-indigo-600 hover:text-white transition">
+                        <a href="{{ route('transactions.create', ['from_transaction' => $transaction->id, 'target_type' => 7]) }}" class="flex items-center gap-2 p-2 rounded-lg text-slate-800 font-bold hover:bg-indigo-600 hover:text-white transition">
                             <i class="fa-solid fa-layer-group text-purple-600"></i>
                             <span>ناو و دەفتەرگۆڕین</span>
                         </a>
@@ -543,12 +543,21 @@
                 </button>
             @endif
 
-            <!-- 6. Dedicated Admin Delete Button -->
+            <!-- 6. Dedicated Admin Cancel & Delete Buttons -->
             @if(auth()->check() && auth()->user()->isAdmin())
+                @if(!$transaction->is_cancelled && !$transaction->cancelled_at)
+                    <button type="button" @click="showCancelModal = true" 
+                            class="px-3 py-1.5 bg-amber-50 hover:bg-amber-600 text-amber-900 hover:text-white border border-amber-500/60 text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5 shrink-0" 
+                            title="هەڵوەشانەوەی مامەڵە (پووچەڵکردنەوەی ئیداری)">
+                        <i class="fa-solid fa-ban text-xs"></i>
+                        <span>هەڵوەشانەوەی مامەڵە</span>
+                    </button>
+                @endif
+
                 <button type="button" @click="showDeleteModal = true" 
-                        class="px-2.5 py-1.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5 shrink-0" 
+                        class="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-800 hover:text-white border border-rose-500/60 text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5 shrink-0" 
                         title="{{ $hasCompanion ? 'سڕینەوەی دەرهێنان و بەڵێننامە پێکەوە' : 'سڕینەوەی ئەم مامەڵەیە (تەنها بۆ بەڕێوەبەر)' }}">
-                    <i class="fa-solid fa-trash-can text-xs text-rose-600"></i>
+                    <i class="fa-solid fa-trash-can text-xs"></i>
                     <span>{{ $hasCompanion ? 'سڕینەوەی هەردووکیان' : 'سڕینەوە' }}</span>
                 </button>
 
