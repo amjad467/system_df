@@ -200,17 +200,17 @@
         </div>
 
         <!-- Footer Barcode & KRG Address -->
-        <div class="pt-4 flex items-end justify-between border-t-2 border-black">
-            <div class="text-center space-y-1">
-                <svg id="inspectionBarcodeSvg" class="max-h-14"></svg>
-                <div class="flex items-center justify-between text-[11px] font-mono font-bold px-1">
-                    <span>{{ date('Y-m-d') }}</span>
-                    <span>#{{ $transaction->barcode }}</span>
-                </div>
+        <div class="pt-1.5 flex items-center justify-between gap-3 border-t-2 border-black">
+            <div class="text-[11px] font-mono font-bold text-right shrink-0">
+                {{ date('Y-m-d') }}
             </div>
-            
-            <div class="text-xs font-bold text-left">
-                <p>حکومەتی هەرێمی کوردستان\ ناو نیشان سلیمانی ئەنیشت باخی بەختیاری</p>
+
+            <div class="text-center shrink-0">
+                <svg id="inspectionBarcodeSvg" class="max-h-10 mx-auto"></svg>
+            </div>
+
+            <div class="text-[11px] font-bold text-left">
+                <p>حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری</p>
             </div>
         </div>
 
@@ -221,8 +221,8 @@
             JsBarcode("#inspectionBarcodeSvg", "*{{ $transaction->barcode }}*", {
                 format: "CODE128",
                 lineColor: "#000",
-                width: 1.8,
-                height: 38,
+                width: 1.6,
+                height: 28,
                 displayValue: true,
                 fontSize: 11,
                 fontOptions: "bold",

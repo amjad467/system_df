@@ -199,15 +199,15 @@
         </div>
 
         <!-- Footer Barcode & KRG Address -->
-        <div class="pt-2 flex items-end justify-between border-t-2 border-black">
-            <div class="text-center space-y-0.5">
-                <svg id="restrictionBarcodeSvg" class="max-h-10"></svg>
-                <div class="flex items-center justify-between text-[10px] font-mono font-bold px-1">
-                    <span>{{ date('Y-m-d') }}</span>
-                    <span>#{{ $transaction->barcode }}</span>
-                </div>
+        <div class="pt-1.5 flex items-center justify-between gap-3 border-t-2 border-black">
+            <div class="text-[11px] font-mono font-bold text-right shrink-0">
+                {{ date('Y-m-d') }}
             </div>
-            
+
+            <div class="text-center shrink-0">
+                <svg id="restrictionBarcodeSvg" class="max-h-10 mx-auto"></svg>
+            </div>
+
             <div class="text-[11px] font-bold text-left">
                 <p>حکومەتی هەرێمی کوردستان\ ناونیشان سلێمانی تەنیشت باخی بەختیاری</p>
             </div>
