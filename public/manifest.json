@@ -8,7 +8,7 @@
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "window-controls-overlay", "minimal-ui", "browser"],
-  "background_color": "#0f172a",
+  "background_color": "#f8fafc",
   "theme_color": "#0284c7",
   "orientation": "any",
   "lang": "ckb",
@@ -38,12 +38,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/icons/icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "shortcuts": [

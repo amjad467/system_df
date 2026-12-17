@@ -12,13 +12,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="دەفتەری گومرگ">
     <meta name="theme-color" content="#0f172a">
-    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        window.__pwaInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            window.__pwaInstallPrompt = e;
+        });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -38,28 +45,38 @@
     isInstalled: (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true,
     isIos: /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream,
     initPwa() {
+        if (window.__pwaInstallPrompt) {
+            this.deferredPrompt = window.__pwaInstallPrompt;
+            this.canInstall = true;
+        }
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
+            window.__pwaInstallPrompt = e;
             this.deferredPrompt = e;
             this.canInstall = true;
         });
         window.addEventListener('appinstalled', () => {
             this.isInstalled = true;
             this.canInstall = false;
+            window.__pwaInstallPrompt = null;
         });
     },
     async promptInstall() {
-        if (this.deferredPrompt) {
-            this.deferredPrompt.prompt();
-            const { outcome } = await this.deferredPrompt.userChoice;
+        const prompt = this.deferredPrompt || window.__pwaInstallPrompt;
+        if (prompt) {
+            prompt.prompt();
+            const { outcome } = await prompt.userChoice;
             if (outcome === 'accepted') {
                 this.isInstalled = true;
             }
             this.deferredPrompt = null;
+            window.__pwaInstallPrompt = null;
         } else if (this.isIos) {
             this.showIosModal = true;
+        } else if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            alert('بۆ دابەزاندنی ئەپەکە لەسەر کۆمپیوتەر، پێویستە سایتەکە بە HTTPS بکەیتەوە (https://gumrgsulaimani.com).');
         } else {
-            alert('بۆ دابەزاندنی ئەم ئەپە لەسەر شاشەی مۆبایلەکەت، لە مێنۆی وێبگەڕەکەت (سێ خاڵەکەی سەرەوە) کلیک لە [Install app / Add to Home screen] بکە.');
+            alert('بۆ دابەزاندنی ئەپەکە لەسەر کۆمپیوتەر (Chrome / Edge):\n١. لە بەشی سەرەوەی لای چەپ/ڕاستی ئەدرێس بارەکە کلیک لە ئایکۆنی دابەزاندن (Install) بکە، یان\n٢. لە مێنۆی سێ خاڵەکە (⋮) بچۆرە سەر [Cast, save, and share] -> [Install page as app...].');
         }
     }
 }" x-init="initPwa()" class="bg-gradient-to-br from-slate-50 via-white to-sky-50 min-h-screen flex items-center justify-center p-4 selection:bg-sky-500 selection:text-white">
@@ -68,9 +85,7 @@
         <!-- PWA Install Card for Mobile & Desktop -->
         <div x-show="!isInstalled" x-cloak class="bg-gradient-to-r from-sky-50 via-indigo-50 to-slate-50 border border-sky-500/40 rounded-2xl p-3 shadow-xl flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-lg shadow-sky-500/30">
-                    <i class="fa-solid fa-mobile-screen-button text-lg"></i>
-                </div>
+                <img src="/icons/icon-192x192.png" alt="لۆگۆی ئەپ" class="w-11 h-11 rounded-xl shadow-lg shadow-sky-500/30 shrink-0 object-cover border border-sky-500/30">
                 <div class="min-w-0">
                     <span class="text-xs font-black text-slate-900 block truncate">دابەزاندنی ئەپڵیکەیشن (App)</span>
                     <span class="text-[10px] text-sky-800 block truncate">بۆ کارپێکردنی خێرا لەسەر مۆبایل و کۆمپیوتەر</span>

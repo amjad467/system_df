@@ -17,8 +17,8 @@
     <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
 
     <!-- Icons -->
-    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 
     <!-- Fonts -->
@@ -30,6 +30,11 @@
     <script>
         document.documentElement.classList.remove('dark');
         try { localStorage.removeItem('color-theme'); } catch (e) {}
+        window.__pwaInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            window.__pwaInstallPrompt = e;
+        });
     </script>
 
     <!-- Tailwind CSS CDN -->
@@ -124,8 +129,16 @@
     isIos: /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream,
     showInstallBanner: false,
     initPwa() {
+        if (window.__pwaInstallPrompt) {
+            this.deferredPrompt = window.__pwaInstallPrompt;
+            this.canInstall = true;
+            if (!localStorage.getItem('pwa_banner_dismissed') && !this.isInstalled) {
+                this.showInstallBanner = true;
+            }
+        }
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
+            window.__pwaInstallPrompt = e;
             this.deferredPrompt = e;
             this.canInstall = true;
             if (!localStorage.getItem('pwa_banner_dismissed') && !this.isInstalled) {
