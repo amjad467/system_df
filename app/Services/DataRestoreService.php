@@ -67,8 +67,9 @@ class DataRestoreService
                 }
             }
 
-            // Step 3: Transactions (All 84 records)
-            $txFile = database_path('seeders/transactions_backup.json');
+            // Step 3: Legacy test transactions restore disabled (migrated 17,732 records live in database_seed.sqlite)
+            if (false) {
+                $txFile = database_path('seeders/transactions_backup.json');
             if (file_exists($txFile)) {
                 $txList = json_decode(file_get_contents($txFile), true);
                 if (is_array($txList)) {
@@ -138,6 +139,7 @@ class DataRestoreService
                         // Non-critical
                     }
                 }
+            }
             }
 
             // Step 4: Blocked Receipts (Runs AFTER transactions exist, so FK references are valid)

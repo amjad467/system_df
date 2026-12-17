@@ -113,7 +113,7 @@ class DatabaseSeeder extends Seeder
             User::updateOrCreate(['user_login' => $u['user_login']], $u);
         }
 
-        // 9. Restore Full Baseline Dataset (All 84 Transactions, Car Makes, Sequences)
-        \App\Services\DataRestoreService::restoreAll();
+        // 9. Disabled legacy test dataset restore so old test records are never re-inserted on boot
+        // \App\Services\DataRestoreService::restoreAll();
     }
 }
