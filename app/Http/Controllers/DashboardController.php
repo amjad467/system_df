@@ -177,6 +177,17 @@ class DashboardController extends Controller
                     COUNT(CASE WHEN cancelled_at IS NOT NULL OR transaction_type_id = 5 THEN 1 END) as cancelled_booklets
                 ")->first();
 
+            $nowStart = now()->startOfDay();
+            $expiredBookletsExact = Transaction::whereIn('transaction_type_id', [1, 2, 3, 4, 7])
+                ->whereNotNull('end_date')
+                ->whereNull('cancelled_at')
+                ->where(function ($q) {
+                    $q->whereNull('is_cancelled')->orWhere('is_cancelled', false);
+                })
+                ->whereNoNewerTransaction()
+                ->where('end_date', '<', $nowStart)
+                ->count();
+
             return [
                 'todayDataEntry'     => (int)($stats->today_data_entry ?? 0),
                 'todayInspected'     => (int)($stats->today_inspected ?? 0),
@@ -197,7 +208,7 @@ class DashboardController extends Controller
                 'pendingSubmit'      => (int)($stats->pending_submit ?? 0),
                 'completedBooklets'  => (int)($stats->completed_booklets ?? 0),
                 'totalTransactions'  => (int)($stats->total_transactions ?? 0),
-                'expiredBooklets'    => (int)($stats->expired_booklets ?? 0),
+                'expiredBooklets'    => $expiredBookletsExact,
                 'returnedCount'      => (int)($stats->returned_count ?? 0),
                 'unreturnedMrur'     => (int)($stats->unreturned_mrur ?? 0),
                 'unexpiredBooklets'  => (int)($stats->unexpired_booklets ?? 0),
