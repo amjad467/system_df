@@ -79,9 +79,9 @@
         <div class="absolute -top-12 -left-12 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-12 -right-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <!-- Left Info (Identity & Live Clock) -->
-            <div class="space-y-2">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+            <!-- Right Info (Identity & Live Clock) -->
+            <div class="lg:col-span-5 space-y-2">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span class="px-3.5 py-1.5 rounded-2xl text-xs font-black bg-sky-100 text-sky-800 border border-sky-500/30 flex items-center gap-2 shadow-sm">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
@@ -129,8 +129,43 @@
                 </div>
             </div>
 
-            <!-- Right: Prominent New Transaction Button (Main Clerk Action) -->
-            <div class="shrink-0 flex items-center gap-2 w-full sm:w-auto">
+            <!-- Center: Barcode Search Input (Moved up into header) -->
+            <div class="lg:col-span-4 w-full space-y-2">
+                <form action="{{ route('dashboard') }}" method="GET" @submit.prevent="searchBarcode()" class="relative">
+                    <div class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-sky-500/70 hover:border-sky-500 focus-within:border-sky-600 focus-within:ring-4 focus-within:ring-sky-500/20 transition shadow-md">
+                        <div class="absolute right-3.5 text-sky-600 pointer-events-none">
+                            <i class="fa-solid fa-barcode text-lg" :class="isLoading ? 'animate-pulse text-amber-600' : ''"></i>
+                        </div>
+                        <input type="text"
+                               name="search"
+                               x-model="term"
+                               id="barcodeWorkstationInput"
+                               placeholder="لێدانی بارکۆد یان گەڕان... (F2)"
+                               class="w-full bg-transparent text-slate-900 placeholder-slate-500 text-sm sm:text-base font-mono font-black pr-11 pl-28 py-3 focus:outline-none text-right tracking-wider"
+                               autocomplete="off"
+                               autofocus
+                               @keydown.window.f2.prevent="$el.focus(); $el.select()">
+                        <div class="absolute left-2 flex items-center gap-1.5">
+                            <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-600 bg-white border border-slate-300 rounded-md shadow-xs" title="داگرتنی F2 بۆ فۆکەس">F2</kbd>
+                            <button type="submit"
+                                    :disabled="isLoading"
+                                    class="px-3 py-1.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow transition flex items-center gap-1 disabled:opacity-50">
+                                <i class="fa-solid fa-magnifying-glass text-[11px]" :class="isLoading ? 'fa-spin' : ''"></i>
+                                <span x-text="isLoading ? '...' : 'گەڕان'">گەڕان</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Error Banner (If not found) -->
+                <div x-show="errorMsg" x-cloak class="p-2 rounded-xl bg-rose-50 border border-rose-400 text-rose-800 text-[11px] font-bold text-center flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-circle-exclamation text-rose-600 text-xs"></i>
+                    <span x-text="errorMsg"></span>
+                </div>
+            </div>
+
+            <!-- Left: Prominent New Transaction Button (Main Clerk Action) -->
+            <div class="lg:col-span-3 shrink-0 flex items-center justify-end w-full">
                 <a href="{{ route('transactions.create') }}" 
                    class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-xl shadow-emerald-600/30 hover:shadow-emerald-600/50 flex items-center justify-center gap-2.5 transition active:scale-95 group">
                     <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center group-hover:rotate-90 transition duration-300">
@@ -228,65 +263,6 @@
             </div>
         </div>
     @endif
-
-    <!-- ========================================================================= -->
-    <!-- 3. BARCODE SEARCH STATION (SEARCH BY BARCODE, PLATE, OR CHASSIS) -->
-    <!-- ========================================================================= -->
-    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xl relative">
-        <div class="max-w-2xl mx-auto space-y-3">
-            <div class="text-center space-y-1">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 border border-sky-500/30">
-                    <i class="fa-solid fa-barcode text-sm"></i>
-                    <span>گەڕان بەدوای بارکۆد و زانینی شوێنی مامەڵە</span>
-                </span>
-                <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                    بارکۆدی مامەڵە لێبدە بۆ بینینی زانیاری، شوێن و چاپی فیشە
-                </h2>
-                <p class="text-xs text-slate-600">
-                    دەتوانیت بە ئامێری سکانەر بارکۆدی مامەڵەکانی ئەمڕۆ لێبدەیت (تەنها تۆمارەکانی ئەمڕۆ پیشان دەدرێن)
-                </p>
-            </div>
-
-            <!-- Big Search Input Box -->
-            <form action="{{ route('dashboard') }}" method="GET" @submit.prevent="searchBarcode()" class="relative">
-                <div class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-sky-500/60 hover:border-sky-400 focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-500/30 transition shadow-2xl">
-                    <!-- Scanner Icon -->
-                    <div class="absolute right-4 text-sky-600 pointer-events-none">
-                        <i class="fa-solid fa-barcode text-xl" :class="isLoading ? 'animate-pulse text-amber-600' : ''"></i>
-                    </div>
-
-                    <input type="text" 
-                           name="search" 
-                           x-model="term"
-                           id="barcodeWorkstationInput"
-                           placeholder="بارکۆدی ١٠ ڕەقەمی بنووسە یان سکانی بکە... (F2)" 
-                           class="w-full bg-transparent text-slate-900 placeholder-slate-500 text-base sm:text-lg font-mono font-black pr-14 pl-32 py-3.5 sm:py-4 focus:outline-none text-right tracking-wider"
-                           autocomplete="off"
-                           autofocus
-                           @keydown.window.f2.prevent="$el.focus(); $el.select()">
-
-                    <!-- Left Action Buttons -->
-                    <div class="absolute left-2.5 flex items-center gap-1.5">
-                        <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-[11px] font-mono font-bold text-slate-600 bg-slate-100 border border-slate-300 rounded-lg shadow-sm" title="داگرتنی F2 بۆ فۆکەس">
-                            F2
-                        </kbd>
-                        <button type="submit" 
-                                :disabled="isLoading"
-                                class="px-4 py-2 sm:py-2.5 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-sky-500/30 transition flex items-center gap-1.5 disabled:opacity-50">
-                            <i class="fa-solid fa-magnifying-glass" :class="isLoading ? 'fa-spin' : ''"></i>
-                            <span x-text="isLoading ? 'دەگەڕێت...' : 'گەڕان'">گەڕان</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
-
-            <!-- Error Banner (If not found) -->
-            <div x-show="errorMsg" x-cloak class="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-800 text-xs font-bold text-center flex items-center justify-center gap-2 animate-shake">
-                <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i>
-                <span x-text="errorMsg"></span>
-            </div>
-        </div>
-    </div>
 
     <!-- ========================================================================= -->
     <!-- 4. SEARCHED RECORD & EXACT LOCATION TRACKER (ئێستا لەکوێدایە؟) -->

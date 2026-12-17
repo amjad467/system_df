@@ -174,7 +174,7 @@ class LoginController extends Controller
                 $request->session()->regenerate();
                 AuditLogger::log('چوونەنەژوورەوە بۆ سیستەم', User::class, Auth::id(), 'فەرمانبەر چووە ژوورەوە');
                 \App\Services\SecurityService::handleSuccessfulLogin($user, $request);
-                return redirect()->intended(route('dashboard'))->with('success', 'بەخێربێیت بەڕێز ' . Auth::user()->name);
+                return redirect()->intended(route('dashboard'));
             }
         }
 
@@ -217,7 +217,7 @@ class LoginController extends Controller
             Auth::login($user);
             request()->session()->regenerate();
             AuditLogger::log('چوونەنەژوورەوەی خێرا (Demo Switcher)', User::class, $user->id, "گۆڕینی ڕۆڵ بۆ: {$user->role_name_kurdish}");
-            return redirect()->route('dashboard')->with('success', "بە سەرکەوتوویی وەک [{$user->role_name_kurdish}] چوویەتە ژوورەوە.");
+            return redirect()->route('dashboard');
         }
 
         return redirect()->route('login')->withErrors(['email' => 'هیچ بەکارهێنەرێک نەدۆزرایەوە بۆ ئەم ڕۆڵە.']);
