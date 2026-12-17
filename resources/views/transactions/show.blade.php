@@ -580,37 +580,89 @@
 
     <!-- Alert 1: Booklet Desk Guard (خاڵی ۳: هۆشیارکردنەوە بۆ چاپی دەفتەر) -->
     @if(auth()->check() && auth()->user()->role === 'booklet' && in_array($typeId, [5, 6, 8]))
-        <div class="p-4 rounded-2xl bg-amber-500/15 border-2 border-amber-500/60 flex items-center justify-between text-amber-800 shadow-xl backdrop-blur-md">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-500/40 flex items-center justify-center text-amber-700 text-lg shrink-0">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
+        <div x-data="{ showNoBookletModal: true }">
+            <!-- Prominent Inline Alert Banner -->
+            <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 flex items-center justify-between gap-4 shadow-lg">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-base text-amber-950">لێرە کاری دەفتەری نییە!</h4>
+                        <p class="text-xs sm:text-sm font-bold text-amber-900 mt-0.5">ئەم مامەڵەیە جۆری [{{ $typeName }}]ـە و کاری دەفتەری لەسەر ئەنجام نادرێت.</p>
+                    </div>
                 </div>
-                <div>
-                    <h4 class="font-bold text-base text-amber-100">لێرە کاری دەفتەری نییە!</h4>
-                    <p class="text-xs text-amber-700/90">ئەم مامەڵەیە جۆری [{{ $typeName }}]ـە و کاری دەفتەری لەسەر ئەنجام نادرێت.</p>
+                <a href="{{ route('dashboard') }}" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-black rounded-xl transition shadow shrink-0">
+                    گەڕانەوە بۆ داشبۆرد
+                </a>
+            </div>
+
+            <!-- Center Popup Message Box -->
+            <div x-show="showNoBookletModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                <div class="bg-white border-2 border-amber-500 rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="text-xl font-black text-slate-900">لێرە کاری دەفتەری نییە!</h3>
+                        <p class="text-sm font-bold text-slate-700 leading-relaxed">
+                            ئەم مامەڵەیە جۆری <span class="text-amber-700 font-black">[{{ $typeName }}]</span>ـە و کاری دەفتەری لەسەر ئەنجام نادرێت.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 pt-2">
+                        <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-right"></i>
+                            <span>گەڕانەوە بۆ داشبۆرد</span>
+                        </a>
+                        <button type="button" @click="showNoBookletModal = false" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl transition">
+                            داخستن
+                        </button>
+                    </div>
                 </div>
             </div>
-            <a href="{{ route('dashboard') }}" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl transition shadow">
-                گەڕانەوە بۆ داشبۆرد
-            </a>
         </div>
     @endif
 
     <!-- Alert 2: Legal Desk Guard (خاڵی ٦: هۆشیارکردنەوە بۆ بەشی یاسا) -->
     @if(auth()->check() && auth()->user()->isLegal() && $typeId !== 1)
-        <div class="p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/60 flex items-center justify-between text-rose-800 shadow-xl backdrop-blur-md">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rose-100 border border-rose-500/40 flex items-center justify-center text-rose-700 text-lg shrink-0">
-                    <i class="fa-solid fa-ban"></i>
+        <div x-data="{ showNoLegalModal: true }">
+            <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 flex items-center justify-between gap-4 shadow-lg">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0 shadow">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-base text-rose-950">کاری تۆ لێرە ئەنجام نادرێت!</h4>
+                        <p class="text-xs sm:text-sm font-bold text-rose-900 mt-0.5">بەشی یاسایی تەنها تایبەتە بە مامەڵەی دەرهێنانی دەفتەر (بەڵێننامەی یاسایی). جۆری ئەم مامەڵەیە: [{{ $typeName }}]ـە.</p>
+                    </div>
                 </div>
-                <div>
-                    <h4 class="font-bold text-base text-rose-100">کاری تۆ لێرە ئەنجام نادرێت!</h4>
-                    <p class="text-xs text-rose-700/90">بەشی یاسایی تەنها تایبەتە بە مامەڵەی دەرهێنانی دەفتەر (بەڵێننامەی یاسایی). جۆری ئەم مامەڵەیە: [{{ $typeName }}]ـە.</p>
+                <a href="{{ route('dashboard') }}" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl transition shadow shrink-0">
+                    گەڕانەوە بۆ داشبۆرد
+                </a>
+            </div>
+
+            <div x-show="showNoLegalModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                <div class="bg-white border-2 border-rose-500 rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="text-xl font-black text-slate-900">کاری تۆ لێرە ئەنجام نادرێت!</h3>
+                        <p class="text-sm font-bold text-slate-700 leading-relaxed">
+                            بەشی یاسایی تەنها تایبەتە بە مامەڵەی دەرهێنانی دەفتەر (بەڵێننامەی یاسایی). جۆری ئەم مامەڵەیە: <span class="text-rose-700 font-black">[{{ $typeName }}]</span>ـە.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 pt-2">
+                        <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-right"></i>
+                            <span>گەڕانەوە بۆ داشبۆرد</span>
+                        </a>
+                        <button type="button" @click="showNoLegalModal = false" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl transition">
+                            داخستن
+                        </button>
+                    </div>
                 </div>
             </div>
-            <a href="{{ route('dashboard') }}" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow">
-                گەڕانەوە بۆ داشبۆرد
-            </a>
         </div>
     @endif
 
