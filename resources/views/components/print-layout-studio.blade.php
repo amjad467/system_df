@@ -10,7 +10,7 @@
 <!-- ========================================================================= -->
 <!-- FLOATING PRINT STUDIO & LAYOUT ADJUSTER (وەک ئیدیتەری دەفتەر) -->
 <!-- ========================================================================= -->
-<div id="printStudioBar_{{ $docId }}" class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700/80 shadow-2xl px-4 py-2 text-xs font-sans select-none" dir="rtl">
+<div id="printStudioBar_{{ $docId }}" class="no-print sticky top-0 z-50 bg-white backdrop-blur-md text-slate-900 border-b border-slate-300 shadow-2xl px-4 py-2 text-xs font-sans select-none" dir="rtl">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         
         <!-- Document Title & Identity -->
@@ -20,73 +20,73 @@
             </div>
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="font-black text-slate-100 text-xs">{{ $title }}</span>
+                    <span class="font-black text-slate-900 text-xs">{{ $title }}</span>
                     <span id="savedIndicator_{{ $docId }}" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                         پاشەکەوتکراوە ✓
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-400">ڕێکخستنی شوێن (ڕاست، چەپ، سەرەوە، خوارەوە) و قەبارە (گەورە/بچووک)</p>
+                <p class="text-[10px] text-slate-600">ڕێکخستنی شوێن (ڕاست، چەپ، سەرەوە، خوارەوە) و قەبارە (گەورە/بچووک)</p>
             </div>
         </div>
 
         <!-- Position & Movement D-Pad Controls -->
-        <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
-            <span class="text-[11px] font-bold text-slate-400 ml-1">شوێن (ملم):</span>
+        <div class="flex items-center gap-2 bg-slate-50/80 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-bold text-slate-600 ml-1">شوێن (ملم):</span>
             
             <!-- Step Size -->
-            <div class="flex items-center gap-0.5 bg-slate-900 p-0.5 rounded border border-slate-700/80 text-[10px] font-bold">
+            <div class="flex items-center gap-0.5 bg-white p-0.5 rounded border border-slate-300 text-[10px] font-bold">
                 <button type="button" onclick="setStudioStep_{{ $docId }}(1)" id="stepBtn1_{{ $docId }}" class="px-1.5 py-0.5 rounded bg-indigo-600 text-white">١</button>
-                <button type="button" onclick="setStudioStep_{{ $docId }}(2)" id="stepBtn2_{{ $docId }}" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white">٢</button>
-                <button type="button" onclick="setStudioStep_{{ $docId }}(5)" id="stepBtn5_{{ $docId }}" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white">٥</button>
+                <button type="button" onclick="setStudioStep_{{ $docId }}(2)" id="stepBtn2_{{ $docId }}" class="px-1.5 py-0.5 rounded text-slate-600 hover:text-slate-900">٢</button>
+                <button type="button" onclick="setStudioStep_{{ $docId }}(5)" id="stepBtn5_{{ $docId }}" class="px-1.5 py-0.5 rounded text-slate-600 hover:text-slate-900">٥</button>
             </div>
 
             <!-- Directional Buttons -->
             <div class="flex items-center gap-1">
-                <button type="button" onclick="nudgeStudio_{{ $docId }}(0, -1)" class="w-7 h-7 bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="سەرەوە (Up)">
+                <button type="button" onclick="nudgeStudio_{{ $docId }}(0, -1)" class="w-7 h-7 bg-slate-100 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="سەرەوە (Up)">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
                 </button>
-                <button type="button" onclick="nudgeStudio_{{ $docId }}(0, 1)" class="w-7 h-7 bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="خوارەوە (Down)">
+                <button type="button" onclick="nudgeStudio_{{ $docId }}(0, 1)" class="w-7 h-7 bg-slate-100 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="خوارەوە (Down)">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
                 </button>
-                <button type="button" onclick="nudgeStudio_{{ $docId }}(1, 0)" class="w-7 h-7 bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="ڕاست (Right)">
+                <button type="button" onclick="nudgeStudio_{{ $docId }}(1, 0)" class="w-7 h-7 bg-slate-100 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="ڕاست (Right)">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </button>
-                <button type="button" onclick="nudgeStudio_{{ $docId }}(-1, 0)" class="w-7 h-7 bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="چەپ (Left)">
+                <button type="button" onclick="nudgeStudio_{{ $docId }}(-1, 0)" class="w-7 h-7 bg-slate-100 hover:bg-indigo-600 active:scale-95 text-white rounded-lg font-black transition flex items-center justify-center shadow" title="چەپ (Left)">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </button>
             </div>
 
             <!-- Coordinate inputs -->
             <div class="flex items-center gap-1.5 text-[11px] font-mono mr-1">
-                <label class="flex items-center gap-1 text-slate-400">
+                <label class="flex items-center gap-1 text-slate-600">
                     <span>Y:</span>
                     <input type="number" id="inputTop_{{ $docId }}" value="{{ $initialTop }}" step="0.5" onchange="onInputStudioChange_{{ $docId }}()" 
-                           class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-center text-indigo-300 font-bold focus:outline-none focus:border-indigo-500">
+                           class="w-12 bg-white border border-slate-300 rounded px-1 py-0.5 text-center text-indigo-700 font-bold focus:outline-none focus:border-indigo-500">
                 </label>
-                <label class="flex items-center gap-1 text-slate-400">
+                <label class="flex items-center gap-1 text-slate-600">
                     <span>X:</span>
                     <input type="number" id="inputRight_{{ $docId }}" value="{{ $initialRight }}" step="0.5" onchange="onInputStudioChange_{{ $docId }}()" 
-                           class="w-12 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-center text-indigo-300 font-bold focus:outline-none focus:border-indigo-500">
+                           class="w-12 bg-white border border-slate-300 rounded px-1 py-0.5 text-center text-indigo-700 font-bold focus:outline-none focus:border-indigo-500">
                 </label>
             </div>
         </div>
 
         <!-- Zoom / Size Controls (گەورە و بچوک) -->
-        <div class="flex items-center gap-1.5 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
-            <span class="text-[11px] font-bold text-slate-400 ml-1">قەبارە:</span>
-            <button type="button" onclick="adjustZoom_{{ $docId }}(-2)" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-black text-sm flex items-center justify-center shadow active:scale-95" title="بچووککردنەوە">
+        <div class="flex items-center gap-1.5 bg-slate-50/80 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-bold text-slate-600 ml-1">قەبارە:</span>
+            <button type="button" onclick="adjustZoom_{{ $docId }}(-2)" class="w-7 h-7 bg-slate-100 hover:bg-slate-200 text-white rounded-lg font-black text-sm flex items-center justify-center shadow active:scale-95" title="بچووککردنەوە">
                 -
             </button>
-            <span id="zoomDisplay_{{ $docId }}" class="w-12 text-center font-mono font-black text-amber-300 text-xs">
+            <span id="zoomDisplay_{{ $docId }}" class="w-12 text-center font-mono font-black text-amber-700 text-xs">
                 {{ $initialZoom }}%
             </span>
-            <button type="button" onclick="adjustZoom_{{ $docId }}(2)" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-black text-sm flex items-center justify-center shadow active:scale-95" title="گەورەکردنەوە">
+            <button type="button" onclick="adjustZoom_{{ $docId }}(2)" class="w-7 h-7 bg-slate-100 hover:bg-slate-200 text-white rounded-lg font-black text-sm flex items-center justify-center shadow active:scale-95" title="گەورەکردنەوە">
                 +
             </button>
             <div class="flex items-center gap-1 mr-1 text-[10px] font-mono">
-                <button type="button" onclick="setStudioZoom_{{ $docId }}(100)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition">100%</button>
-                <button type="button" onclick="setStudioZoom_{{ $docId }}(95)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition">95%</button>
-                <button type="button" onclick="setStudioZoom_{{ $docId }}(90)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition">90%</button>
+                <button type="button" onclick="setStudioZoom_{{ $docId }}(100)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-600 text-slate-300 hover:text-white transition">100%</button>
+                <button type="button" onclick="setStudioZoom_{{ $docId }}(95)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-600 text-slate-300 hover:text-white transition">95%</button>
+                <button type="button" onclick="setStudioZoom_{{ $docId }}(90)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-600 text-slate-300 hover:text-white transition">90%</button>
             </div>
         </div>
 
@@ -101,7 +101,7 @@
             </button>
 
             <!-- Reset button -->
-            <button type="button" onclick="resetStudioConfig_{{ $docId }}()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition text-[11px] font-bold" title="گێڕانەوە بۆ باری بنەڕەتی">
+            <button type="button" onclick="resetStudioConfig_{{ $docId }}()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-300 hover:text-white rounded-xl border border-slate-300 transition text-[11px] font-bold" title="گێڕانەوە بۆ باری بنەڕەتی">
                 <svg class="w-3.5 h-3.5 ml-1 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 <span>ڕێسێت</span>
             </button>
@@ -113,7 +113,7 @@
             </button>
 
             <!-- Close button -->
-            <button type="button" onclick="window.close()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-xl border border-slate-700 transition" title="داخستن">
+            <button type="button" onclick="window.close()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-white rounded-xl border border-slate-300 transition" title="داخستن">
                 <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>

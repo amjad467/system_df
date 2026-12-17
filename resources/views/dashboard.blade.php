@@ -6,7 +6,7 @@
     <!-- ========================================================================= -->
     <!-- 1. WORKSTATION HEADER, FAST SCANNER & OPERATIONAL SUMMARY -->
     <!-- ========================================================================= -->
-    <div class="relative overflow-hidden bg-slate-900/90 p-4 sm:p-4.5 rounded-3xl border border-slate-800 shadow-xl backdrop-blur-md space-y-3">
+    <div class="relative overflow-hidden bg-white p-4 sm:p-4.5 rounded-3xl border border-slate-200 shadow-xl backdrop-blur-md space-y-3">
         <!-- Subtle Ambient Glow -->
         <div class="absolute -top-12 -left-12 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-12 -right-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -15,14 +15,14 @@
             <!-- Right Side (RTL): Dignified Greeting & View Switcher -->
             <div class="space-y-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <h1 class="text-base sm:text-xl font-black text-white leading-tight">
-                        بەخێربێیت، <span class="text-sky-300">{{ auth()->user()->clean_name }}</span>
+                    <h1 class="text-base sm:text-xl font-black text-slate-900 leading-tight">
+                        بەخێربێیت، <span class="text-sky-700">{{ auth()->user()->clean_name }}</span>
                     </h1>
                     <span class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">
                         {{ auth()->user()->clean_role_name }}
                     </span>
                 </div>
-                <p class="text-[11px] sm:text-xs text-slate-400">
+                <p class="text-[11px] sm:text-xs text-slate-600">
                     @if(auth()->user()->isAdmin())
                         داشبۆردی سەرپەرشتیاری و چاودێری گشتی مامەڵەکانی دەفتەری ئۆتۆمبێل
                     @else
@@ -32,7 +32,7 @@
 
                 <!-- Admin Segmented View Switcher -->
                 @if(auth()->user()->isAdmin())
-                    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-950 border border-slate-800 text-xs shadow-inner mt-0.5">
+                    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-50 border border-slate-200 text-xs shadow-inner mt-0.5">
                         <a href="{{ route('dashboard') }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ !request()->has('view') ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
                             <i class="fa-solid fa-gauge-high text-xs"></i>
                             <span>دیمەنی گشتی</span>
@@ -45,7 +45,7 @@
                             <i class="fa-solid fa-box-archive text-xs"></i>
                             <span>ئەرشیف</span>
                         </a>
-                        <a href="{{ route('dashboard', ['view' => 'data_entry']) }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+                        <a href="{{ route('dashboard', ['view' => 'data_entry']) }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
                             <i class="fa-solid fa-keyboard text-xs"></i>
                             <span>داتائەنتەری</span>
                         </a>
@@ -57,10 +57,10 @@
             <div class="flex items-center gap-2.5 shrink-0">
                 <!-- Non-Admin Today Summary Pill -->
                 @if(!auth()->user()->isAdmin())
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs shadow-inner flex-wrap">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-xs shadow-inner flex-wrap">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span class="text-slate-400">چالاکیی ئەمڕۆت:</span>
-                        <span class="font-mono font-black text-emerald-400 text-sm">
+                        <span class="text-slate-600">چالاکیی ئەمڕۆت:</span>
+                        <span class="font-mono font-black text-emerald-600 text-sm">
                             @if($activeRole === 'inspector')
                                 {{ $todayInspectedCount }} کەشفکراو
                             @elseif($activeRole === 'auditor')
@@ -94,12 +94,12 @@
         </div>
 
         <!-- Integrated Barcode Search & Fast Scanner (Prominent, High, & Sleek) -->
-        <div class="relative z-10 pt-2 border-t border-slate-800/80">
+        <div class="relative z-10 pt-2 border-t border-slate-200">
             <form action="{{ route('transactions.scan') }}" method="POST" class="max-w-3xl mx-auto relative group">
                 @csrf
-                <div class="relative flex items-center bg-slate-950 rounded-2xl border-2 border-sky-500/60 hover:border-sky-400 focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-500/25 transition shadow-2xl">
+                <div class="relative flex items-center bg-slate-50 rounded-2xl border-2 border-sky-500/60 hover:border-sky-400 focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-500/25 transition shadow-2xl">
                     <!-- Scanner Icon -->
-                    <div class="absolute right-4 text-sky-400 pointer-events-none">
+                    <div class="absolute right-4 text-sky-600 pointer-events-none">
                         <i class="fa-solid fa-barcode text-xl"></i>
                     </div>
 
@@ -107,14 +107,14 @@
                            name="barcode" 
                            id="dashBarcodeInput" 
                            placeholder="بارکۆدی ١٠ ڕەقەمی بنووسە یان سکانی بکە... (F2)" 
-                           class="w-full bg-transparent text-white placeholder-slate-500 text-base sm:text-lg font-mono font-black pr-14 pl-32 py-3.5 sm:py-4 focus:outline-none text-right tracking-wider"
+                           class="w-full bg-transparent text-slate-900 placeholder-slate-500 text-base sm:text-lg font-mono font-black pr-14 pl-32 py-3.5 sm:py-4 focus:outline-none text-right tracking-wider"
                            autocomplete="off"
                            autofocus
                            title="لێرە بارکۆد لێبدە یان بە ئامێری سکانەر لێیبدە (F2)">
 
                     <!-- Left Action Buttons -->
                     <div class="absolute left-2.5 flex items-center gap-2">
-                        <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-mono font-bold text-slate-400 bg-slate-800/90 border border-slate-700 rounded-lg shadow-sm" title="داگرتنی F2 بۆ فۆکەس">
+                        <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-mono font-bold text-slate-600 bg-slate-100/90 border border-slate-300 rounded-lg shadow-sm" title="داگرتنی F2 بۆ فۆکەس">
                             F2
                         </kbd>
                         <button type="submit" 
@@ -132,26 +132,26 @@
     <!-- 2. HIGH PRIORITY ALERT: RETURNED TRANSACTIONS (IF ANY) -->
     <!-- ========================================================================= -->
     @if($returnedCount > 0)
-        <div class="bg-gradient-to-r from-rose-950/80 via-slate-900 to-rose-950/80 border-2 border-rose-500/50 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 animate-fadeIn">
+        <div class="bg-gradient-to-r from-rose-50 via-white to-rose-50 border-2 border-rose-500/50 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 animate-fadeIn">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg font-black shrink-0 border border-rose-500/40 animate-pulse">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
                     <div>
-                        <h3 class="font-black text-rose-300 text-sm sm:text-base flex items-center gap-2">
+                        <h3 class="font-black text-rose-700 text-sm sm:text-base flex items-center gap-2">
                             <span>ئاگاداری بەپەلە: {{ $returnedCount }} مامەڵە بەهۆی هەڵەوە گەڕێنراونەتەوە!</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-mono font-black">
                                 پێویستی بە چاککردنە
                             </span>
                         </h3>
-                        <p class="text-xs text-slate-300">
+                        <p class="text-xs text-slate-700">
                             تکایە بەشی پەیوەندیدار پێداچوونەوە بە هۆکاری گەڕانەوەکە بکەن و دووبارە ڕەوانەی بکەنەوە.
                         </p>
                     </div>
                 </div>
                 @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                    <a href="{{ route('transactions.index', ['stage' => 'returned']) }}" class="text-xs font-bold text-rose-300 hover:text-white underline">
+                    <a href="{{ route('transactions.index', ['stage' => 'returned']) }}" class="text-xs font-bold text-rose-700 hover:text-slate-900 underline">
                         بینینی سەرجەم گەڕێنراوەکان &larr;
                     </a>
                 @endif
@@ -159,11 +159,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2 border-t border-rose-500/20">
                 @foreach($returnedTransactions->take(6) as $rt)
-                    <div class="bg-slate-900/90 border border-rose-500/30 p-3 rounded-xl flex items-center justify-between text-xs gap-3 shadow hover:border-rose-500/60 transition">
+                    <div class="bg-white border border-rose-500/30 p-3 rounded-xl flex items-center justify-between text-xs gap-3 shadow hover:border-rose-500/60 transition">
                         <div class="space-y-0.5 min-w-0 pr-1">
-                            <span class="font-mono text-sky-400 font-black block">{{ $rt->barcode }}</span>
-                            <span class="font-bold text-white block truncate">{{ $rt->visitor_name }}</span>
-                            <span class="text-[11px] text-rose-400 block truncate">
+                            <span class="font-mono text-sky-600 font-black block">{{ $rt->barcode }}</span>
+                            <span class="font-bold text-slate-900 block truncate">{{ $rt->visitor_name }}</span>
+                            <span class="text-[11px] text-rose-600 block truncate">
                                 <i class="fa-solid fa-circle-exclamation ml-1"></i>{{ Str::limit($rt->return_reason ?? 'هۆکار دیاری نەکراوە', 30) }}
                             </span>
                         </div>
@@ -187,15 +187,15 @@
             <!-- ========================================================================= -->
 
             <!-- Card 1: Total Transactions -->
-            <div class="bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-sky-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-sky-500/40 transition group">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">کۆی دەفتەر و مامەڵەکان</span>
+                    <span class="text-xs font-bold text-slate-600">کۆی دەفتەر و مامەڵەکان</span>
                     <div class="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/20 transition shadow-sm">
                         <i class="fa-solid fa-folder-tree text-base"></i>
                     </div>
                 </div>
                 <div class="mt-2.5 flex items-baseline justify-between">
-                    <div class="text-xl sm:text-2xl font-black text-white font-mono tracking-tight">
+                    <div class="text-xl sm:text-2xl font-black text-slate-900 font-mono tracking-tight">
                         {{ number_format($totalTransactions) }}
                     </div>
                     @if($todayDataEntryCount > 0)
@@ -206,111 +206,111 @@
                         <span class="text-[10px] text-slate-500 font-bold">سەرجەم تۆمارەکان</span>
                     @endif
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>دەرکراو:</span>
-                    <span class="text-sky-300 font-mono font-bold">{{ number_format($completedBooklets) }}</span>
+                    <span class="text-sky-700 font-mono font-bold">{{ number_format($completedBooklets) }}</span>
                 </div>
             </div>
 
             <!-- Card 2: Active / Unexpired Booklets -->
-            <div class="bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">دەفتەری بەسەرنەچوو</span>
+                    <span class="text-xs font-bold text-slate-600">دەفتەری بەسەرنەچوو</span>
                     <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition shadow-sm">
                         <i class="fa-solid fa-circle-check text-base"></i>
                     </div>
                 </div>
                 <div class="mt-2.5 flex items-baseline justify-between">
-                    <div class="text-xl sm:text-2xl font-black text-emerald-400 font-mono tracking-tight">
+                    <div class="text-xl sm:text-2xl font-black text-emerald-600 font-mono tracking-tight">
                         {{ number_format($unexpiredBookletsCount) }}
                     </div>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         کارا
                     </span>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>دۆخ:</span>
-                    <span class="text-emerald-300 font-bold">مۆڵەتپێدراو</span>
+                    <span class="text-emerald-700 font-bold">مۆڵەتپێدراو</span>
                 </div>
             </div>
 
             <!-- Card 3: Expired Booklets -->
-            <div class="bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-rose-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-rose-500/40 transition group">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">دەفتەری بەسەرچوو</span>
+                    <span class="text-xs font-bold text-slate-600">دەفتەری بەسەرچوو</span>
                     <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-rose-500/20 transition shadow-sm">
                         <i class="fa-solid fa-clock-rotate-left text-base"></i>
                     </div>
                 </div>
                 <div class="mt-2.5 flex items-baseline justify-between">
-                    <div class="text-xl sm:text-2xl font-black text-rose-400 font-mono tracking-tight">
+                    <div class="text-xl sm:text-2xl font-black text-rose-600 font-mono tracking-tight">
                         {{ number_format($expiredBookletsCount) }}
                     </div>
-                    <a href="{{ route('transactions.expired_booklets') }}" class="text-[10px] font-extrabold text-sky-400 hover:underline">
+                    <a href="{{ route('transactions.expired_booklets') }}" class="text-[10px] font-extrabold text-sky-600 hover:underline">
                         بینین &larr;
                     </a>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>پێویست بە:</span>
-                    <span class="text-rose-400 font-bold">تازەکردنەوە</span>
+                    <span class="text-rose-600 font-bold">تازەکردنەوە</span>
                 </div>
             </div>
 
             <!-- Card 4: Unreturned Traffic Letters (نووسراوی بێ مرور) -->
-            <div class="bg-slate-900/90 border border-amber-500/30 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-amber-500/60 transition group relative overflow-hidden">
+            <div class="bg-white border border-amber-500/30 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-amber-500/60 transition group relative overflow-hidden">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-amber-400">نوسراوی بێ مرور</span>
+                    <span class="text-xs font-bold text-amber-600">نوسراوی بێ مرور</span>
                     <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
                         <i class="fa-solid fa-file-circle-question text-base"></i>
                     </div>
                 </div>
                 <div class="mt-2.5 flex items-baseline justify-between">
-                    <div class="text-xl sm:text-2xl font-black text-amber-400 font-mono tracking-tight">
+                    <div class="text-xl sm:text-2xl font-black text-amber-600 font-mono tracking-tight">
                         {{ number_format($unreturnedMrurCount) }}
                     </div>
-                    <a href="{{ route('reports.unreturned_mrur') }}" class="text-[10px] font-extrabold text-amber-300 hover:text-white underline flex items-center gap-1">
+                    <a href="{{ route('reports.unreturned_mrur') }}" class="text-[10px] font-extrabold text-amber-700 hover:text-slate-900 underline flex items-center gap-1">
                         <span>لیست &larr;</span>
                     </a>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>هاتوچۆ:</span>
-                    <span class="text-amber-300 font-bold">مرور سفر (نەگەڕاوە)</span>
+                    <span class="text-amber-700 font-bold">مرور سفر (نەگەڕاوە)</span>
                 </div>
             </div>
 
             <!-- Card 5: Cancelled Booklets (پووچەڵکراوەکان) -->
-            <div class="bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-purple-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-purple-500/40 transition group">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">پووچەڵکراوەکان</span>
+                    <span class="text-xs font-bold text-slate-600">پووچەڵکراوەکان</span>
                     <div class="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition shadow-sm">
                         <i class="fa-solid fa-ban text-base"></i>
                     </div>
                 </div>
                 <div class="mt-2.5 flex items-baseline justify-between">
-                    <div class="text-xl sm:text-2xl font-black text-purple-400 font-mono tracking-tight">
+                    <div class="text-xl sm:text-2xl font-black text-purple-600 font-mono tracking-tight">
                         {{ number_format($cancelledBookletsCount) }}
                     </div>
                     <span class="text-[10px] text-slate-500 font-bold">دەفتەری پووچەڵ</span>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>دۆخ:</span>
-                    <span class="text-purple-300 font-bold">پووچەڵکراو</span>
+                    <span class="text-purple-700 font-bold">پووچەڵکراو</span>
                 </div>
             </div>
 
             <!-- Card 6: Financial Revenue (Admin) or Total Archived (Archiver) -->
             @if(auth()->user()->isAdmin())
-                <div class="bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
+                <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-400">کۆی داهاتی دارایی</span>
+                        <span class="text-xs font-bold text-slate-600">کۆی داهاتی دارایی</span>
                         <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition shadow-sm">
                             <i class="fa-solid fa-coins text-base"></i>
                         </div>
                     </div>
                     <div class="mt-2.5 flex items-baseline justify-between">
-                        <div class="text-xl sm:text-2xl font-black text-emerald-400 font-mono tracking-tight">
+                        <div class="text-xl sm:text-2xl font-black text-emerald-600 font-mono tracking-tight">
                             {{ number_format($totalIncome) }}
-                            <span class="text-xs font-normal text-emerald-300/80">د.ع</span>
+                            <span class="text-xs font-normal text-emerald-700/80">د.ع</span>
                         </div>
                         @if($todayIncome > 0)
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono">
@@ -318,31 +318,31 @@
                             </span>
                         @endif
                     </div>
-                    <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                    <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                         <span>وەسڵی ۳۷/أ:</span>
-                        <span class="text-emerald-300 font-bold">{{ $todayPaidCount }} ئەمڕۆ</span>
+                        <span class="text-emerald-700 font-bold">{{ $todayPaidCount }} ئەمڕۆ</span>
                     </div>
                 </div>
             @else
                 <!-- Archiver Card 6 (NO MONEY) -->
-                <div class="bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-teal-500/40 transition group">
+                <div class="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xl hover:border-teal-500/40 transition group">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-400">کۆی ئەرشیفکراوەکان</span>
+                        <span class="text-xs font-bold text-slate-600">کۆی ئەرشیفکراوەکان</span>
                         <div class="w-10 h-10 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-500/20 transition shadow-sm">
                             <i class="fa-solid fa-box-archive text-base"></i>
                         </div>
                     </div>
                     <div class="mt-2.5 flex items-baseline justify-between">
-                        <div class="text-xl sm:text-2xl font-black text-teal-400 font-mono tracking-tight">
+                        <div class="text-xl sm:text-2xl font-black text-teal-600 font-mono tracking-tight">
                             {{ number_format($archiverTotalCount) }}
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/20 text-teal-300 border border-teal-500/30">
                             +{{ $todayArchivedCount }} ئەمڕۆ
                         </span>
                     </div>
-                    <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                    <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                         <span>سەپمیتکراو:</span>
-                        <span class="text-teal-300 font-bold">بۆکس فایل</span>
+                        <span class="text-teal-700 font-bold">بۆکس فایل</span>
                     </div>
                 </div>
             @endif
@@ -354,15 +354,15 @@
             <!-- ========================================================================= -->
 
             <!-- Today Card 1: Today's Registered Transactions -->
-            <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl hover:border-sky-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl hover:border-sky-500/40 transition group">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">مامەڵەی تۆمارکراوی ئەمڕۆ</span>
+                    <span class="text-xs font-bold text-slate-600">مامەڵەی تۆمارکراوی ئەمڕۆ</span>
                     <div class="w-11 h-11 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/20 transition shadow-sm">
                         <i class="fa-solid fa-file-circle-plus text-lg"></i>
                     </div>
                 </div>
                 <div class="mt-3 flex items-baseline justify-between">
-                    <div class="text-2xl sm:text-3xl font-black text-sky-400 font-mono tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-black text-sky-600 font-mono tracking-tight">
                         {{ number_format($todayDataEntryCount) }}
                     </div>
                     <div class="flex items-center gap-1">
@@ -376,44 +376,44 @@
                         </span>
                     </div>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>بەشی تۆمارکردن:</span>
-                    <span class="text-slate-300 font-bold">مامەڵەی نوێی ئەمڕۆ</span>
+                    <span class="text-slate-700 font-bold">مامەڵەی نوێی ئەمڕۆ</span>
                 </div>
             </div>
 
             <!-- Today Card 2: Today's Completed in Your Step -->
-            <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl hover:border-emerald-500/40 transition group">
                 <div class="flex items-center justify-between">
                     @if($activeRole === 'inspector')
-                        <span class="text-xs font-bold text-slate-400">تەخمینی تەواوکراوی ئەمڕۆ</span>
+                        <span class="text-xs font-bold text-slate-600">تەخمینی تەواوکراوی ئەمڕۆ</span>
                         <div class="w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-500/20 transition shadow-sm">
                             <i class="fa-solid fa-magnifying-glass text-lg"></i>
                         </div>
                     @elseif($activeRole === 'auditor')
-                        <span class="text-xs font-bold text-slate-400">وردبینی تەواوکراوی ئەمڕۆ</span>
+                        <span class="text-xs font-bold text-slate-600">وردبینی تەواوکراوی ئەمڕۆ</span>
                         <div class="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition shadow-sm">
                             <i class="fa-solid fa-clipboard-check text-lg"></i>
                         </div>
                     @elseif($activeRole === 'cashier')
-                        <span class="text-xs font-bold text-slate-400">مامەڵەی پارەدراوی ئەمڕۆ</span>
+                        <span class="text-xs font-bold text-slate-600">مامەڵەی پارەدراوی ئەمڕۆ</span>
                         <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
                             <i class="fa-solid fa-receipt text-lg"></i>
                         </div>
                     @elseif($activeRole === 'booklet')
-                        <span class="text-xs font-bold text-slate-400">دەفتەری چاپکراوی ئەمڕۆ</span>
+                        <span class="text-xs font-bold text-slate-600">دەفتەری چاپکراوی ئەمڕۆ</span>
                         <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-500/20 transition shadow-sm">
                             <i class="fa-solid fa-passport text-lg"></i>
                         </div>
                     @else
-                        <span class="text-xs font-bold text-slate-400">تەواوکراوی ئەمڕۆی بەشەکەت</span>
+                        <span class="text-xs font-bold text-slate-600">تەواوکراوی ئەمڕۆی بەشەکەت</span>
                         <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/20 transition shadow-sm">
                             <i class="fa-solid fa-circle-check text-lg"></i>
                         </div>
                     @endif
                 </div>
                 <div class="mt-3 flex items-baseline justify-between">
-                    <div class="text-2xl sm:text-3xl font-black font-mono tracking-tight {{ $activeRole === 'cashier' ? 'text-amber-400' : 'text-emerald-400' }}">
+                    <div class="text-2xl sm:text-3xl font-black font-mono tracking-tight {{ $activeRole === 'cashier' ? 'text-amber-600' : 'text-emerald-600' }}">
                         @if($activeRole === 'inspector')
                             {{ number_format($todayInspectedCount) }}
                         @elseif($activeRole === 'auditor')
@@ -430,49 +430,49 @@
                         ئەمڕۆ
                     </span>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     @if($activeRole === 'cashier')
                         <span>داهاتی وەرگیراوی ئەمڕۆ:</span>
-                        <span class="text-emerald-300 font-bold font-mono">{{ number_format($todayIncome) }} د.ع</span>
+                        <span class="text-emerald-700 font-bold font-mono">{{ number_format($todayIncome) }} د.ع</span>
                     @else
                         <span>دۆخی جێبەجێکردن:</span>
-                        <span class="text-emerald-300 font-bold">پەسەندکراوی ئەمڕۆ</span>
+                        <span class="text-emerald-700 font-bold">پەسەندکراوی ئەمڕۆ</span>
                     @endif
                 </div>
             </div>
 
             <!-- Today Card 3: Pending Queue for Your Desk Today -->
-            <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl hover:border-amber-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl hover:border-amber-500/40 transition group">
                 <div class="flex items-center justify-between">
                     @if($activeRole === 'inspector')
-                        <span class="text-xs font-bold text-slate-400">چاوەڕوانی کەشف و تەخمین</span>
+                        <span class="text-xs font-bold text-slate-600">چاوەڕوانی کەشف و تەخمین</span>
                         <div class="w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-500/20 transition shadow-sm">
                             <i class="fa-solid fa-car-side text-lg"></i>
                         </div>
                     @elseif($activeRole === 'auditor')
-                        <span class="text-xs font-bold text-slate-400">چاوەڕوانی وردبینی ژمێریاری</span>
+                        <span class="text-xs font-bold text-slate-600">چاوەڕوانی وردبینی ژمێریاری</span>
                         <div class="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-500/20 transition shadow-sm">
                             <i class="fa-solid fa-file-signature text-lg"></i>
                         </div>
                     @elseif($activeRole === 'cashier')
-                        <span class="text-xs font-bold text-slate-400">چاوەڕوانی وەرگرتنی پارە</span>
+                        <span class="text-xs font-bold text-slate-600">چاوەڕوانی وەرگرتنی پارە</span>
                         <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
                             <i class="fa-solid fa-cash-register text-lg"></i>
                         </div>
                     @elseif($activeRole === 'booklet')
-                        <span class="text-xs font-bold text-slate-400">چاوەڕوانی چاپی دەفتەر</span>
+                        <span class="text-xs font-bold text-slate-600">چاوەڕوانی چاپی دەفتەر</span>
                         <div class="w-11 h-11 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/20 transition shadow-sm">
                             <i class="fa-solid fa-print text-lg"></i>
                         </div>
                     @else
-                        <span class="text-xs font-bold text-slate-400">چاوەڕوانی لە نۆرەدا</span>
+                        <span class="text-xs font-bold text-slate-600">چاوەڕوانی لە نۆرەدا</span>
                         <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/20 transition shadow-sm">
                             <i class="fa-solid fa-hourglass-half text-lg"></i>
                         </div>
                     @endif
                 </div>
                 <div class="mt-3 flex items-baseline justify-between">
-                    <div class="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-black text-amber-600 font-mono tracking-tight">
                         @if($activeRole === 'inspector')
                             {{ number_format($todayPendingInspection) }}
                         @elseif($activeRole === 'auditor')
@@ -489,34 +489,34 @@
                         لە نۆرەدا
                     </span>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>قۆناغی ئێستا:</span>
-                    <span class="text-amber-300 font-bold">ئامادەیە بۆ ڕاییبوون</span>
+                    <span class="text-amber-700 font-bold">ئامادەیە بۆ ڕاییبوون</span>
                 </div>
             </div>
 
             <!-- Today Card 4: Today's Completed Booklets Across Customs -->
-            <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl hover:border-indigo-500/40 transition group">
+            <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl hover:border-indigo-500/40 transition group">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">دەفتەری چاپکراوی ئەمڕۆ</span>
+                    <span class="text-xs font-bold text-slate-600">دەفتەری چاپکراوی ئەمڕۆ</span>
                     <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-500/20 transition shadow-sm">
                         <i class="fa-solid fa-book-bookmark text-lg"></i>
                     </div>
                 </div>
                 <div class="mt-3 flex items-baseline justify-between">
-                    <div class="text-2xl sm:text-3xl font-black text-indigo-300 font-mono tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-black text-indigo-700 font-mono tracking-tight">
                         {{ number_format($todayBookletsCount) }}
                     </div>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                         ئەمڕۆ
                     </span>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
                     <span>مامەڵەی گەڕێنراوە:</span>
                     @if($returnedCount > 0)
-                        <span class="text-rose-400 font-bold">{{ $returnedCount }} مامەڵە</span>
+                        <span class="text-rose-600 font-bold">{{ $returnedCount }} مامەڵە</span>
                     @else
-                        <span class="text-emerald-400 font-bold">هیچ نییە</span>
+                        <span class="text-emerald-600 font-bold">هیچ نییە</span>
                     @endif
                 </div>
             </div>
@@ -526,10 +526,10 @@
     <!-- ========================================================================= -->
     <!-- 3B. TODAY-ONLY LIVE PIPELINE OVERVIEW (VISIBLE TO ALL ROLES)              -->
     <!-- ========================================================================= -->
-    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-            <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-diagram-project text-sky-400"></i>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project text-sky-600"></i>
                 <span>ڕەوتی مامەڵەکانی ئەمڕۆ (هەر قۆناغێک چەندی تێدایە)</span>
             </h3>
             <div class="flex items-center gap-2 flex-wrap">
@@ -544,33 +544,33 @@
             </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-                <span class="block text-[10px] font-bold text-slate-400">١. داتائەنتەری ئەمڕۆ</span>
-                <span class="block text-lg font-black text-sky-400 font-mono mt-0.5">{{ number_format($todayDataEntryCount) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200">
+                <span class="block text-[10px] font-bold text-slate-600">١. داتائەنتەری ئەمڕۆ</span>
+                <span class="block text-lg font-black text-sky-600 font-mono mt-0.5">{{ number_format($todayDataEntryCount) }}</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-orange-500/30">
-                <span class="block text-[10px] font-bold text-orange-300">٢. چاوەڕێی تەخمین</span>
-                <span class="block text-lg font-black text-orange-400 font-mono mt-0.5">{{ number_format($todayPendingInspection) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-orange-500/30">
+                <span class="block text-[10px] font-bold text-orange-700">٢. چاوەڕێی تەخمین</span>
+                <span class="block text-lg font-black text-orange-600 font-mono mt-0.5">{{ number_format($todayPendingInspection) }}</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-purple-500/30">
-                <span class="block text-[10px] font-bold text-purple-300">٣. چاوەڕێی وردبینی</span>
-                <span class="block text-lg font-black text-purple-400 font-mono mt-0.5">{{ number_format($todayPendingAudit) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-purple-500/30">
+                <span class="block text-[10px] font-bold text-purple-700">٣. چاوەڕێی وردبینی</span>
+                <span class="block text-lg font-black text-purple-600 font-mono mt-0.5">{{ number_format($todayPendingAudit) }}</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-amber-500/30">
-                <span class="block text-[10px] font-bold text-amber-300">٤. چاوەڕێی پارەدان</span>
-                <span class="block text-lg font-black text-amber-400 font-mono mt-0.5">{{ number_format($todayPendingPayment) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-amber-500/30">
+                <span class="block text-[10px] font-bold text-amber-700">٤. چاوەڕێی پارەدان</span>
+                <span class="block text-lg font-black text-amber-600 font-mono mt-0.5">{{ number_format($todayPendingPayment) }}</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-indigo-500/30">
-                <span class="block text-[10px] font-bold text-indigo-300">٥. چاوەڕێی دەفتەر</span>
-                <span class="block text-lg font-black text-indigo-400 font-mono mt-0.5">{{ number_format($todayPendingBooklet) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-indigo-500/30">
+                <span class="block text-[10px] font-bold text-indigo-700">٥. چاوەڕێی دەفتەر</span>
+                <span class="block text-lg font-black text-indigo-600 font-mono mt-0.5">{{ number_format($todayPendingBooklet) }}</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-teal-500/30">
-                <span class="block text-[10px] font-bold text-teal-300">٦. چاوەڕێی ئەرشیف</span>
-                <span class="block text-lg font-black text-teal-400 font-mono mt-0.5">{{ number_format($todayPendingSubmit) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-teal-500/30">
+                <span class="block text-[10px] font-bold text-teal-700">٦. چاوەڕێی ئەرشیف</span>
+                <span class="block text-lg font-black text-teal-600 font-mono mt-0.5">{{ number_format($todayPendingSubmit) }}</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30">
-                <span class="block text-[10px] font-bold text-emerald-300">٧. ئەرشیفکراوی ئەمڕۆ</span>
-                <span class="block text-lg font-black text-emerald-400 font-mono mt-0.5">{{ number_format($todayArchivedCount) }}</span>
+            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-emerald-500/30">
+                <span class="block text-[10px] font-bold text-emerald-700">٧. ئەرشیفکراوی ئەمڕۆ</span>
+                <span class="block text-lg font-black text-emerald-600 font-mono mt-0.5">{{ number_format($todayArchivedCount) }}</span>
             </div>
         </div>
     </div>
@@ -579,60 +579,60 @@
     <!-- 4. CASHIER WORKSTATION & ACCOUNTING 66 SEARCH/PRINT STATION -->
     <!-- ========================================================================= -->
     @if($activeRole === 'cashier')
-        <div class="bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border-2 border-amber-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="bg-gradient-to-r from-amber-50 via-white to-slate-50 border-2 border-amber-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-3 border-b border-amber-500/20 pb-3">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-black border border-amber-500/30 shadow-sm">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
                     </div>
                     <div>
-                        <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
                             <span>وێستگەی ژمێریار و چاپی محاسبة ٦٦ بۆ هەموو کاتەکان</span>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">ژمێریاری و پارەدان</span>
                         </h2>
-                        <p class="text-xs text-slate-400">
+                        <p class="text-xs text-slate-600">
                             گەڕانی خێرا لە نێوان پسوولە و مامەڵەکان و چاپی دەستبەجێی فۆڕمی فەرمی محاسبة ٦٦ بۆ هەر بەروارێک.
                         </p>
                     </div>
                 </div>
 
                 <!-- Daily Revenue Snapshot Pill -->
-                <div class="flex items-center gap-3 bg-slate-950/90 px-4 py-2 rounded-2xl border border-amber-500/30 shadow-inner">
+                <div class="flex items-center gap-3 bg-slate-50/90 px-4 py-2 rounded-2xl border border-amber-500/30 shadow-inner">
                     <div class="text-right">
-                        <span class="text-[10px] text-amber-300 font-bold block">وەرگرتنی پارەی ئەمڕۆ</span>
-                        <span class="text-base sm:text-lg font-black font-mono text-emerald-400 leading-tight">
-                            {{ number_format($todayIncome) }} <span class="text-xs text-slate-400 font-normal">د.ع</span>
+                        <span class="text-[10px] text-amber-700 font-bold block">وەرگرتنی پارەی ئەمڕۆ</span>
+                        <span class="text-base sm:text-lg font-black font-mono text-emerald-600 leading-tight">
+                            {{ number_format($todayIncome) }} <span class="text-xs text-slate-600 font-normal">د.ع</span>
                         </span>
                     </div>
-                    <div class="h-8 w-px bg-slate-800"></div>
+                    <div class="h-8 w-px bg-slate-100"></div>
                     <div class="text-right">
-                        <span class="text-[10px] text-slate-400 font-medium block">وەسڵی ۳۷/أ بڕاو</span>
-                        <span class="text-base font-black font-mono text-white leading-tight">{{ $todayPaidCount }}</span>
+                        <span class="text-[10px] text-slate-600 font-medium block">وەسڵی ۳۷/أ بڕاو</span>
+                        <span class="text-base font-black font-mono text-slate-900 leading-tight">{{ $todayPaidCount }}</span>
                     </div>
                 </div>
             </div>
 
             <!-- Accounting 66 Direct Filter and Search Bar -->
-            <form action="{{ route('reports.accounting_66') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-950/70 p-4 rounded-2xl border border-slate-800">
+            <form action="{{ route('reports.accounting_66') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-50/70 p-4 rounded-2xl border border-slate-200">
                 <div class="md:col-span-4 space-y-1">
-                    <label class="block text-xs font-bold text-slate-300">
-                        <i class="fa-solid fa-magnifying-glass text-amber-400 ml-1"></i>
+                    <label class="block text-xs font-bold text-slate-700">
+                        <i class="fa-solid fa-magnifying-glass text-amber-600 ml-1"></i>
                         گەڕان بەپێی ژمارەی پسوولەی ۳۷/أ، بارکۆد، تابلۆ، یان ناو:
                     </label>
                     <input type="text" name="search" placeholder="وەک: 1040 یان 2611030001..." 
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
+                           class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
                 </div>
 
                 <div class="md:col-span-3 space-y-1">
-                    <label class="block text-xs font-bold text-slate-300">لە بەرواری:</label>
+                    <label class="block text-xs font-bold text-slate-700">لە بەرواری:</label>
                     <input type="date" name="date_from" value="{{ today()->format('Y-m-d') }}" 
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                           class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-400">
                 </div>
 
                 <div class="md:col-span-3 space-y-1">
-                    <label class="block text-xs font-bold text-slate-300">بۆ بەرواری:</label>
+                    <label class="block text-xs font-bold text-slate-700">بۆ بەرواری:</label>
                     <input type="date" name="date_to" value="{{ today()->format('Y-m-d') }}" 
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                           class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-400">
                 </div>
 
                 <div class="md:col-span-2 flex items-center gap-2">
@@ -646,17 +646,17 @@
             <!-- Quick Action Preset Buttons for Accounting 66 -->
             <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-slate-400 font-bold">فلتەری خێرا:</span>
-                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-bold">
+                    <span class="text-slate-600 font-bold">فلتەری خێرا:</span>
+                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
                         محاسبة ٦٦ ی ئەمڕۆ
                     </a>
-                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->subDay()->format('Y-m-d'), 'date_to' => today()->subDay()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-bold">
+                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->subDay()->format('Y-m-d'), 'date_to' => today()->subDay()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
                         دوێنێ
                     </a>
-                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->startOfMonth()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-bold">
+                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->startOfMonth()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
                         ئەم مانگە
                     </a>
-                    <a href="{{ route('reports.accounting_66') }}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-bold">
+                    <a href="{{ route('reports.accounting_66') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
                         سەرجەم کاتەکان
                     </a>
                 </div>
@@ -672,12 +672,12 @@
             @if(isset($pendingPaymentList) && $pendingPaymentList->count() > 0)
                 <div class="pt-2 border-t border-amber-500/20 space-y-2">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-extrabold text-amber-300 flex items-center gap-1.5">
+                        <span class="font-extrabold text-amber-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-clock-rotate-left"></i>
                             <span>مامەڵەکانی چاوەڕوانی وەرگرتنی پارە ({{ $pendingPayment }} مامەڵە لە نۆرەدا):</span>
                         </span>
                         @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                            <a href="{{ route('transactions.index', ['stage' => 'payment']) }}" class="text-amber-400 hover:underline font-bold">
+                            <a href="{{ route('transactions.index', ['stage' => 'payment']) }}" class="text-amber-600 hover:underline font-bold">
                                 بینینی تەواوی نۆرەکە &larr;
                             </a>
                         @endif
@@ -689,14 +689,14 @@
                                 $pHasLinked = $pLinked && !$pLinked->is_paid;
                                 $pTotal = $pTx->total_pay + ($pHasLinked ? $pLinked->total_pay : 0);
                             @endphp
-                            <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/30 flex items-center justify-between text-xs gap-2 shadow-sm">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-amber-500/30 flex items-center justify-between text-xs gap-2 shadow-sm">
                                 <div class="min-w-0">
-                                    <span class="font-mono text-sky-400 font-bold block">{{ $pTx->barcode }}</span>
-                                    <span class="font-bold text-white block truncate">{{ $pTx->visitor_name }}</span>
-                                    <span class="font-mono text-emerald-400 font-black block mt-0.5">
+                                    <span class="font-mono text-sky-600 font-bold block">{{ $pTx->barcode }}</span>
+                                    <span class="font-bold text-slate-900 block truncate">{{ $pTx->visitor_name }}</span>
+                                    <span class="font-mono text-emerald-600 font-black block mt-0.5">
                                         {{ number_format($pTotal) }} د.ع
                                         @if($pHasLinked)
-                                            <span class="text-[9px] text-amber-400 font-sans font-bold">(کۆی ۲ مامەڵە)</span>
+                                            <span class="text-[9px] text-amber-600 font-sans font-bold">(کۆی ۲ مامەڵە)</span>
                                         @endif
                                     </span>
                                 </div>
@@ -716,7 +716,7 @@
     <!-- 5. ARCHIVER & SUBMIT WORKSTATION: FULL BOOKLET STATISTICS (NO MONEY!) -->
     <!-- ========================================================================= -->
     @if($activeRole === 'archiver')
-        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
             <!-- Universal Search, Transaction Type & Date Range Filter Console -->
             @php
                 $hasCustomDate   = !empty($archiverFrom) || !empty($archiverTo);
@@ -728,7 +728,7 @@
                     'archiver_type'   => $archiverType ?? '',
                 ], fn($v) => $v !== '' && $v !== null);
             @endphp
-            <form action="{{ route('dashboard') }}" method="GET" class="relative overflow-hidden rounded-2xl border-2 border-teal-400/70 bg-gradient-to-br from-slate-900 via-teal-950/55 to-slate-950 p-4 sm:p-5 shadow-[0_0_35px_-10px_rgba(20,184,166,0.45)] space-y-4">
+            <form action="{{ route('dashboard') }}" method="GET" class="relative overflow-hidden rounded-2xl border-2 border-teal-400/70 bg-gradient-to-br from-white via-teal-50 to-slate-100 p-4 sm:p-5 shadow-[0_0_35px_-10px_rgba(20,184,166,0.45)] space-y-4">
                 <input type="hidden" name="view" value="{{ $activeRole }}">
                 <input type="hidden" name="archiver_filter" value="{{ $archiverFilter ?? 'today' }}">
 
@@ -739,8 +739,8 @@
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </span>
                         <div>
-                            <h3 class="text-base sm:text-lg font-black text-white">ناوەندی گەڕانی گشتگیر و فلتەرکردن</h3>
-                            <p class="text-[11px] text-teal-300 font-semibold">گەڕان لەناو سەرجەم مامەڵە ئەرشیفکراوەکاندا (بەبێ داتای دارایی)</p>
+                            <h3 class="text-base sm:text-lg font-black text-slate-900">ناوەندی گەڕانی گشتگیر و فلتەرکردن</h3>
+                            <p class="text-[11px] text-teal-700 font-semibold">گەڕان لەناو سەرجەم مامەڵە ئەرشیفکراوەکاندا (بەبێ داتای دارایی)</p>
                         </div>
                     </div>
 
@@ -752,8 +752,8 @@
                             <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">ناو و مۆبایل</span>
                             <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">بۆکس و بارکۆد</span>
                         </div>
-                        <span class="px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-500/35 text-[11px] font-bold text-amber-300">
-                            چاوەڕوانی سەپمیت: <strong class="font-mono text-amber-400">{{ $pendingSubmit }}</strong>
+                        <span class="px-2.5 py-1 rounded-xl bg-slate-50/90 border border-amber-500/35 text-[11px] font-bold text-amber-700">
+                            چاوەڕوانی سەپمیت: <strong class="font-mono text-amber-600">{{ $pendingSubmit }}</strong>
                         </span>
                     </div>
                 </div>
@@ -761,28 +761,28 @@
                 <!-- Row 1: Labeled Universal Search + Transaction Type + Action Buttons -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
                     <div class="lg:col-span-6 space-y-1.5">
-                        <label class="text-[11px] font-black text-teal-300 flex items-center gap-1.5">
+                        <label class="text-[11px] font-black text-teal-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-keyboard text-[10px]"></i>
                             <span>وشە یان ژمارەی گەڕان</span>
                         </label>
                         <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-300 text-sm"></i>
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-teal-700 text-sm"></i>
                             <input type="text"
                                    name="archiver_search"
                                    value="{{ $archiverSearch ?? '' }}"
                                    placeholder="ژمارەی دەفتەر، تابلۆ، ئۆتۆمبێل، شاسی، ناو، مۆبایل، بۆکس..."
-                                   class="w-full bg-slate-950 border-2 border-teal-400/60 focus:border-cyan-300 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-400/30 shadow-inner">
+                                   class="w-full bg-slate-50 border-2 border-teal-400/60 focus:border-cyan-300 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-400/30 shadow-inner">
                         </div>
                     </div>
 
                     <div class="lg:col-span-4 space-y-1.5">
-                        <label class="text-[11px] font-black text-sky-300 flex items-center gap-1.5">
+                        <label class="text-[11px] font-black text-sky-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-layer-group text-[10px]"></i>
                             <span>فلتەر بەگوێرەی جۆری مامەڵە</span>
                         </label>
                         <div class="relative">
-                            <i class="fa-solid fa-folder-tree absolute right-3.5 top-1/2 -translate-y-1/2 text-sky-400 text-xs pointer-events-none"></i>
-                            <select name="archiver_type" class="w-full bg-slate-950/90 border-2 border-slate-700 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-white focus:outline-none">
+                            <i class="fa-solid fa-folder-tree absolute right-3.5 top-1/2 -translate-y-1/2 text-sky-600 text-xs pointer-events-none"></i>
+                            <select name="archiver_type" class="w-full bg-slate-50/90 border-2 border-slate-300 focus:border-teal-400 rounded-xl pr-10 pl-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none">
                                 <option value="">هەموو جۆرەکانی مامەڵە</option>
                                 @foreach($allTxTypes as $t)
                                     @php
@@ -804,7 +804,7 @@
 
                         @if($hasAnyArchiverFilter)
                             <a href="{{ route('dashboard', ['view' => $activeRole, 'archiver_filter' => 'today']) }}"
-                               class="py-2.5 px-3 bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 rounded-xl text-xs font-black transition flex items-center justify-center shrink-0"
+                               class="py-2.5 px-3 bg-rose-50 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 rounded-xl text-xs font-black transition flex items-center justify-center shrink-0"
                                title="سڕینەوەی هەموو فلتەرەکان">
                                 <i class="fa-solid fa-rotate-left"></i>
                             </a>
@@ -813,47 +813,47 @@
                 </div>
 
                 <!-- Row 2: Quick Time Presets + Custom Date Range -->
-                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 pt-3 border-t border-slate-800/90">
+                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 pt-3 border-t border-slate-200">
                     <div class="flex items-center gap-2 flex-wrap text-xs">
-                        <span class="text-slate-300 font-bold flex items-center gap-1.5">
-                            <i class="fa-regular fa-clock text-teal-400"></i>
+                        <span class="text-slate-700 font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-clock text-teal-600"></i>
                             <span>ماوەی کات:</span>
                         </span>
-                        <div class="inline-flex flex-wrap items-center gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+                        <div class="inline-flex flex-wrap items-center gap-1 bg-slate-50/90 p-1 rounded-xl border border-slate-200">
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'today'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? 'today') === 'today' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
                                 ئەمڕۆ
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'week'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'week' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
                                 ئەم هەفتەیە
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'month'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'month' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
                                 ئەم مانگە
                             </a>
                             <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => 'all'], $preserveParams)) }}"
-                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
+                               class="px-3 py-1.5 rounded-lg font-bold transition {{ ($archiverFilter ?? '') === 'all' && !$hasCustomDate ? 'bg-teal-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-100' }}">
                                 سەرجەم کاتەکان
                             </a>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap text-xs">
-                        <span class="text-slate-300 font-bold">یان دیاریکردنی بەروار:</span>
-                        <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
-                            <span class="text-teal-400 font-bold">لە:</span>
+                        <span class="text-slate-700 font-bold">یان دیاریکردنی بەروار:</span>
+                        <div class="flex items-center gap-1.5 bg-slate-50/90 border border-slate-300 rounded-xl px-3 py-1.5">
+                            <span class="text-teal-600 font-bold">لە:</span>
                             <input type="date" name="from_date" value="{{ $archiverFrom ?? '' }}" style="color-scheme: dark;"
-                                   class="bg-transparent text-xs text-white font-mono focus:outline-none">
+                                   class="bg-transparent text-xs text-slate-900 font-mono focus:outline-none">
                         </div>
 
-                        <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
-                            <span class="text-teal-400 font-bold">بۆ:</span>
+                        <div class="flex items-center gap-1.5 bg-slate-50/90 border border-slate-300 rounded-xl px-3 py-1.5">
+                            <span class="text-teal-600 font-bold">بۆ:</span>
                             <input type="date" name="to_date" value="{{ $archiverTo ?? '' }}" style="color-scheme: dark;"
-                                   class="bg-transparent text-xs text-white font-mono focus:outline-none">
+                                   class="bg-transparent text-xs text-slate-900 font-mono focus:outline-none">
                         </div>
 
-                        <button type="submit" class="px-3.5 py-1.5 bg-slate-800 hover:bg-teal-600 text-teal-300 hover:text-white border border-teal-500/40 font-bold rounded-xl transition">
+                        <button type="submit" class="px-3.5 py-1.5 bg-slate-100 hover:bg-teal-600 text-teal-300 hover:text-white border border-teal-500/40 font-bold rounded-xl transition">
                             جێبەجێکردن
                         </button>
                     </div>
@@ -868,12 +868,12 @@
                         $countForType = $archiverCountsRaw[$type->id] ?? 0;
                     @endphp
                     <a href="{{ route('dashboard', array_merge(['view' => $activeRole, 'archiver_filter' => $archiverFilter ?? 'today', 'from_date' => $archiverFrom, 'to_date' => $archiverTo, 'archiver_search' => $archiverSearch, 'archiver_type' => $type->id])) }}"
-                       class="bg-slate-950 p-3.5 rounded-2xl border {{ (string)($archiverType ?? '') === (string)$type->id ? 'border-teal-400 ring-2 ring-teal-500/30' : 'border-slate-800 hover:border-teal-500/50' }} transition text-right space-y-1 shadow-sm block">
-                        <span class="text-[11px] font-bold text-slate-300 block truncate" title="{{ $type->name_kurdish }}">
+                       class="bg-slate-50 p-3.5 rounded-2xl border {{ (string)($archiverType ?? '') === (string)$type->id ? 'border-teal-400 ring-2 ring-teal-500/30' : 'border-slate-200 hover:border-teal-500/50' }} transition text-right space-y-1 shadow-sm block">
+                        <span class="text-[11px] font-bold text-slate-700 block truncate" title="{{ $type->name_kurdish }}">
                             {{ $cleanTypeName }}
                         </span>
                         <div class="flex items-baseline justify-between pt-1">
-                            <span class="text-xl sm:text-2xl font-black font-mono text-teal-400">{{ number_format($countForType) }}</span>
+                            <span class="text-xl sm:text-2xl font-black font-mono text-teal-600">{{ number_format($countForType) }}</span>
                             <span class="text-[10px] text-slate-500 font-sans">مامەڵە</span>
                         </div>
                     </a>
@@ -882,17 +882,17 @@
 
             <!-- Matching Archived Transactions Results Table (Strictly NO MONEY, shown when searching/filtering) -->
             @if(isset($archiverResults) && ($hasAnyArchiverFilter))
-                <div class="bg-slate-950/90 border border-teal-500/30 rounded-2xl overflow-hidden shadow-lg">
-                    <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-xs">
-                        <span class="font-black text-teal-300 flex items-center gap-2">
+                <div class="bg-slate-50/90 border border-teal-500/30 rounded-2xl overflow-hidden shadow-lg">
+                    <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between text-xs">
+                        <span class="font-black text-teal-700 flex items-center gap-2">
                             <i class="fa-solid fa-table-list"></i>
                             <span>ئەنجامی گەڕان و فلتەر ({{ $archiverResults->count() }} لە {{ number_format($archiverTotalCount) }} مامەڵە)</span>
                         </span>
-                        <span class="text-[11px] text-slate-400">بێ داتای دارایی</span>
+                        <span class="text-[11px] text-slate-600">بێ داتای دارایی</span>
                     </div>
 
                     @if($archiverResults->isEmpty())
-                        <div class="p-6 text-center text-xs text-slate-400">
+                        <div class="p-6 text-center text-xs text-slate-600">
                             هیچ مامەڵەیەکی ئەرشیفکراو نەدۆزرایەوە بۆ ئەم گەڕانە.
                         </div>
                     @else
@@ -912,12 +912,12 @@
                                 $ar = str_replace(['ک', 'ی'], ['ك', 'ي'], $norm);
                                 $variants = array_values(array_unique(array_filter([trim((string)$query), $norm, $ku, $ar])));
                                 $pattern = '/(' . implode('|', array_map(fn($v) => preg_quote(e($v), '/'), $variants)) . ')/iu';
-                                return preg_replace($pattern, '<mark class="bg-amber-400/35 text-amber-200 px-1 rounded font-black ring-1 ring-amber-400/60">$1</mark>', e($text));
+                                return preg_replace($pattern, '<mark class="bg-amber-400/35 text-amber-800 px-1 rounded font-black ring-1 ring-amber-400/60">$1</mark>', e($text));
                             };
                         @endphp
                         <div class="overflow-x-auto">
-                            <table class="w-full text-right text-xs text-slate-200">
-                                <thead class="bg-slate-900/80 text-slate-400 text-[11px] border-b border-slate-800">
+                            <table class="w-full text-right text-xs text-slate-800">
+                                <thead class="bg-white text-slate-600 text-[11px] border-b border-slate-200">
                                     <tr>
                                         <th class="p-2.5">بارکۆد</th>
                                         <th class="p-2.5">جۆری مامەڵە</th>
@@ -930,7 +930,7 @@
                                         <th class="p-2.5 text-center">کردار</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-800/70">
+                                <tbody class="divide-y divide-slate-200">
                                     @foreach($archiverResults as $arTx)
                                         @php
                                             $boxText = trim(
@@ -938,18 +938,18 @@
                                                 ($arTx->NO_boxfile_puchal ? ' (پ: ' . $arTx->NO_boxfile_puchal . ')' : '')
                                             ) ?: '-';
                                         @endphp
-                                        <tr class="hover:bg-slate-800/40 transition">
-                                            <td class="p-2.5 font-mono font-bold text-sky-400">{!! $archiverHighlight($arTx->barcode, $archiverSearch ?? '') !!}</td>
-                                            <td class="p-2.5 font-bold text-slate-200">{{ trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $arTx->transactionType->name_kurdish ?? '-')) }}</td>
-                                            <td class="p-2.5 font-bold text-white">{!! $archiverHighlight($arTx->visitor_name, $archiverSearch ?? '') !!}</td>
-                                            <td class="p-2.5 font-mono text-emerald-400" dir="ltr">{!! $archiverHighlight($arTx->phone_number ?: '-', $archiverSearch ?? '') !!}</td>
+                                        <tr class="hover:bg-slate-100/40 transition">
+                                            <td class="p-2.5 font-mono font-bold text-sky-600">{!! $archiverHighlight($arTx->barcode, $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-bold text-slate-800">{{ trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $arTx->transactionType->name_kurdish ?? '-')) }}</td>
+                                            <td class="p-2.5 font-bold text-slate-900">{!! $archiverHighlight($arTx->visitor_name, $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono text-emerald-600" dir="ltr">{!! $archiverHighlight($arTx->phone_number ?: '-', $archiverSearch ?? '') !!}</td>
                                             <td class="p-2.5">
-                                                <span class="font-bold text-slate-200">{!! $archiverHighlight($arTx->carMake->name_kurdish ?? '-', $archiverSearch ?? '') !!}</span>
-                                                <span class="font-mono text-[11px] text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-700 mr-1" dir="ltr">{!! $archiverHighlight($arTx->plate_number, $archiverSearch ?? '') !!}</span>
+                                                <span class="font-bold text-slate-800">{!! $archiverHighlight($arTx->carMake->name_kurdish ?? '-', $archiverSearch ?? '') !!}</span>
+                                                <span class="font-mono text-[11px] text-sky-700 bg-white px-1.5 py-0.5 rounded border border-slate-300 mr-1" dir="ltr">{!! $archiverHighlight($arTx->plate_number, $archiverSearch ?? '') !!}</span>
                                             </td>
-                                            <td class="p-2.5 font-mono text-[11px] text-amber-300 uppercase">{!! $archiverHighlight($arTx->chassis_number ?: '-', $archiverSearch ?? '') !!}</td>
-                                            <td class="p-2.5 font-mono font-bold text-indigo-300">{!! $archiverHighlight($arTx->booklet_number ?: '-', $archiverSearch ?? '') !!}</td>
-                                            <td class="p-2.5 font-mono text-teal-300">{!! $archiverHighlight($boxText, $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono text-[11px] text-amber-700 uppercase">{!! $archiverHighlight($arTx->chassis_number ?: '-', $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono font-bold text-indigo-700">{!! $archiverHighlight($arTx->booklet_number ?: '-', $archiverSearch ?? '') !!}</td>
+                                            <td class="p-2.5 font-mono text-teal-700">{!! $archiverHighlight($boxText, $archiverSearch ?? '') !!}</td>
                                             <td class="p-2.5 text-center">
                                                 <a href="{{ route('transactions.show', $arTx->id) }}" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold transition inline-flex items-center gap-1">
                                                     <i class="fa-solid fa-eye text-[10px]"></i> بینین
@@ -965,33 +965,33 @@
             @endif
 
             <!-- Grand Total Count for Archiver -->
-            <div class="flex items-center justify-between bg-slate-950 px-4 py-2.5 rounded-2xl border border-slate-800 text-xs">
-                <span class="font-bold text-slate-300 flex items-center gap-2">
-                    <i class="fa-solid fa-chart-column text-teal-400"></i>
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200 text-xs">
+                <span class="font-bold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-teal-600"></i>
                     <span>کۆی گشتی سەرجەم دەفتەرە ئەرشیفکراوەکان لەم ماوەیەدا:</span>
                 </span>
-                <span class="font-mono font-black text-sm text-teal-300">{{ number_format($archiverTotalCount) }} مامەڵەی فەرمی</span>
+                <span class="font-mono font-black text-sm text-teal-700">{{ number_format($archiverTotalCount) }} مامەڵەی فەرمی</span>
             </div>
 
             <!-- Pending Archive List Ready for Boxfile Submission -->
             @if(isset($pendingSubmitList) && $pendingSubmitList->count() > 0)
                 <div class="pt-2 border-t border-teal-500/20 space-y-2">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-extrabold text-teal-300 flex items-center gap-1.5">
+                        <span class="font-extrabold text-teal-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-clock-rotate-left"></i>
                             <span>چاوەڕوانی سەپمیت و ئەرشیف ({{ $pendingSubmit }} مامەڵە ئامادەن بۆ بۆکس فایل):</span>
                         </span>
-                        <a href="{{ route('transactions.index', ['stage' => 'archive']) }}" class="text-teal-400 hover:underline font-bold">
+                        <a href="{{ route('transactions.index', ['stage' => 'archive']) }}" class="text-teal-600 hover:underline font-bold">
                             بینینی تەواوی ئەرشیف &larr;
                         </a>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                         @foreach($pendingSubmitList->take(4) as $sTx)
-                            <div class="bg-slate-950 p-3 rounded-xl border border-teal-500/30 flex items-center justify-between text-xs gap-2 shadow-sm">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-teal-500/30 flex items-center justify-between text-xs gap-2 shadow-sm">
                                 <div class="min-w-0">
-                                    <span class="font-mono text-sky-400 font-bold block">{{ $sTx->barcode }}</span>
-                                    <span class="font-bold text-white block truncate">{{ $sTx->visitor_name }}</span>
-                                    <span class="text-[10px] text-slate-400 block truncate">{{ $sTx->carMake->name_kurdish ?? '' }}</span>
+                                    <span class="font-mono text-sky-600 font-bold block">{{ $sTx->barcode }}</span>
+                                    <span class="font-bold text-slate-900 block truncate">{{ $sTx->visitor_name }}</span>
+                                    <span class="text-[10px] text-slate-600 block truncate">{{ $sTx->carMake->name_kurdish ?? '' }}</span>
                                 </div>
                                 <a href="{{ route('transactions.show', $sTx->id) }}" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-black text-xs rounded-lg shadow shrink-0 transition flex items-center gap-1">
                                     <i class="fa-solid fa-check text-[10px]"></i>
@@ -1009,19 +1009,19 @@
     <!-- 6. VISUAL WORKFLOW PIPELINE (ADMIN & ARCHIVER ONLY) -->
     <!-- ========================================================================= -->
     @if($showAllTimeCards)
-    <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl space-y-3">
+    <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-xl space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-sm">
                     <i class="fa-solid fa-bars-progress"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-extrabold text-white">هێڵی قۆناغەکانی ڕاییبوونی مامەڵە (Workflow Pipeline)</h3>
-                    <p class="text-[11px] text-slate-400">ژمارەی ئەو مامەڵانەی ئێستا لە هەر قۆناغێکدا لە گومرگ چاوەڕێی جێبەجێکردنن</p>
+                    <h3 class="text-sm font-extrabold text-slate-900">هێڵی قۆناغەکانی ڕاییبوونی مامەڵە (Workflow Pipeline)</h3>
+                    <p class="text-[11px] text-slate-600">ژمارەی ئەو مامەڵانەی ئێستا لە هەر قۆناغێکدا لە گومرگ چاوەڕێی جێبەجێکردنن</p>
                 </div>
             </div>
             @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                <a href="{{ route('transactions.index') }}" class="text-xs font-bold text-sky-400 hover:text-sky-300">
+                <a href="{{ route('transactions.index') }}" class="text-xs font-bold text-sky-600 hover:text-sky-700">
                     خشتەی تەواوی مامەڵەکان &larr;
                 </a>
             @endif
@@ -1035,31 +1035,31 @@
             <!-- Step 1: Inspection -->
             @if($canViewAllTx)
                 <a href="{{ route('transactions.index', ['stage' => 'inspection']) }}" 
-                   class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-orange-500/60 hover:bg-slate-800/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
+                   class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-orange-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-orange-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-orange-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[10px] font-black">١</span>
                             <span>کەشف و تەخمین</span>
                         </span>
-                        <i class="fa-solid fa-magnifying-glass text-slate-500 group-hover:text-orange-400 transition text-sm"></i>
+                        <i class="fa-solid fa-magnifying-glass text-slate-500 group-hover:text-orange-600 transition text-sm"></i>
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingInspection }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">پشکنین • ئەمڕۆ: <strong class="text-orange-400 font-mono">{{ $todayInspectedCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingInspection }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">پشکنین • ئەمڕۆ: <strong class="text-orange-600 font-mono">{{ $todayInspectedCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-orange-500/10 text-orange-300 border border-orange-500/30 group-hover:bg-orange-500 group-hover:text-white transition">
                             چاوپێخشاندن
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-orange-500 h-full rounded-full" style="width: {{ $pendingInspection > 0 ? min(100, $pendingInspection * 10) : 0 }}%"></div>
                     </div>
                 </a>
             @else
-                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between space-y-3 relative overflow-hidden">
+                <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-orange-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-orange-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[10px] font-black">١</span>
                             <span>کەشف و تەخمین</span>
                         </span>
@@ -1067,14 +1067,14 @@
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingInspection }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">پشکنین • ئەمڕۆ: <strong class="text-orange-400 font-mono">{{ $todayInspectedCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingInspection }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">پشکنین • ئەمڕۆ: <strong class="text-orange-600 font-mono">{{ $todayInspectedCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-orange-500/10 text-orange-300 border border-orange-500/30">
                             چاوەڕوان
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-orange-500 h-full rounded-full" style="width: {{ $pendingInspection > 0 ? min(100, $pendingInspection * 10) : 0 }}%"></div>
                     </div>
                 </div>
@@ -1083,31 +1083,31 @@
             <!-- Step 2: Audit -->
             @if($canViewAllTx)
                 <a href="{{ route('transactions.index', ['stage' => 'audit']) }}" 
-                   class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-purple-500/60 hover:bg-slate-800/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
+                   class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-purple-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-purple-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-purple-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-[10px] font-black">٢</span>
                             <span>وردبینی ژمێریاری</span>
                         </span>
-                        <i class="fa-solid fa-clipboard-check text-slate-500 group-hover:text-purple-400 transition text-sm"></i>
+                        <i class="fa-solid fa-clipboard-check text-slate-500 group-hover:text-purple-600 transition text-sm"></i>
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingAudit }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">وردبینی • ئەمڕۆ: <strong class="text-purple-400 font-mono">{{ $todayAuditedCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingAudit }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">وردبینی • ئەمڕۆ: <strong class="text-purple-600 font-mono">{{ $todayAuditedCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30 group-hover:bg-purple-500 group-hover:text-white transition">
                             چاوپێخشاندن
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-purple-500 h-full rounded-full" style="width: {{ $pendingAudit > 0 ? min(100, $pendingAudit * 10) : 0 }}%"></div>
                     </div>
                 </a>
             @else
-                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between space-y-3 relative overflow-hidden">
+                <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-purple-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-purple-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-[10px] font-black">٢</span>
                             <span>وردبینی ژمێریاری</span>
                         </span>
@@ -1115,14 +1115,14 @@
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingAudit }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">وردبینی • ئەمڕۆ: <strong class="text-purple-400 font-mono">{{ $todayAuditedCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingAudit }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">وردبینی • ئەمڕۆ: <strong class="text-purple-600 font-mono">{{ $todayAuditedCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
                             چاوەڕوان
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-purple-500 h-full rounded-full" style="width: {{ $pendingAudit > 0 ? min(100, $pendingAudit * 10) : 0 }}%"></div>
                     </div>
                 </div>
@@ -1131,31 +1131,31 @@
             <!-- Step 3: Cashier / Payment -->
             @if($canViewAllTx)
                 <a href="{{ route('transactions.index', ['stage' => 'payment']) }}" 
-                   class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/60 hover:bg-slate-800/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
+                   class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-amber-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-amber-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-amber-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-black">٣</span>
                             <span>قاسە و پارەدان</span>
                         </span>
-                        <i class="fa-solid fa-cash-register text-slate-500 group-hover:text-amber-400 transition text-sm"></i>
+                        <i class="fa-solid fa-cash-register text-slate-500 group-hover:text-amber-600 transition text-sm"></i>
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingPayment }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">وەسڵی ۳۷/أ • ئەمڕۆ: <strong class="text-amber-400 font-mono">{{ $todayPaidCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingPayment }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">وەسڵی ۳۷/أ • ئەمڕۆ: <strong class="text-amber-600 font-mono">{{ $todayPaidCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 group-hover:bg-amber-500 group-hover:text-white transition">
                             چاوپێخشاندن
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-amber-500 h-full rounded-full" style="width: {{ $pendingPayment > 0 ? min(100, $pendingPayment * 10) : 0 }}%"></div>
                     </div>
                 </a>
             @else
-                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between space-y-3 relative overflow-hidden">
+                <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-amber-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-amber-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-black">٣</span>
                             <span>قاسە و پارەدان</span>
                         </span>
@@ -1163,14 +1163,14 @@
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingPayment }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">وەسڵی ۳۷/أ • ئەمڕۆ: <strong class="text-amber-400 font-mono">{{ $todayPaidCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingPayment }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">وەسڵی ۳۷/أ • ئەمڕۆ: <strong class="text-amber-600 font-mono">{{ $todayPaidCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">
                             چاوەڕوان
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-amber-500 h-full rounded-full" style="width: {{ $pendingPayment > 0 ? min(100, $pendingPayment * 10) : 0 }}%"></div>
                     </div>
                 </div>
@@ -1179,31 +1179,31 @@
             <!-- Step 4: Booklet Printing -->
             @if($canViewAllTx)
                 <a href="{{ route('transactions.index', ['stage' => 'booklet']) }}" 
-                   class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-sky-500/60 hover:bg-slate-800/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
+                   class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-sky-500/60 hover:bg-slate-100/50 transition group flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-sky-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-sky-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-black">٤</span>
                             <span>چاپی دەفتەر</span>
                         </span>
-                        <i class="fa-solid fa-print text-slate-500 group-hover:text-sky-400 transition text-sm"></i>
+                        <i class="fa-solid fa-print text-slate-500 group-hover:text-sky-600 transition text-sm"></i>
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingBooklet }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">دەفتەر • ئەمڕۆ: <strong class="text-sky-400 font-mono">{{ $todayBookletsCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingBooklet }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">دەفتەر • ئەمڕۆ: <strong class="text-sky-600 font-mono">{{ $todayBookletsCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30 group-hover:bg-sky-500 group-hover:text-white transition">
                             چاوپێخشاندن
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-sky-500 h-full rounded-full" style="width: {{ $pendingBooklet > 0 ? min(100, $pendingBooklet * 10) : 0 }}%"></div>
                     </div>
                 </a>
             @else
-                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between space-y-3 relative overflow-hidden">
+                <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col justify-between space-y-3 relative overflow-hidden">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-sky-400 flex items-center gap-1.5">
+                        <span class="text-[11px] font-black text-sky-600 flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-black">٤</span>
                             <span>چاپی دەفتەر</span>
                         </span>
@@ -1211,14 +1211,14 @@
                     </div>
                     <div class="flex items-end justify-between">
                         <div>
-                            <div class="text-2xl font-black text-white font-mono">{{ $pendingBooklet }}</div>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">دەفتەر • ئەمڕۆ: <strong class="text-sky-400 font-mono">{{ $todayBookletsCount }}</strong></span>
+                            <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingBooklet }}</div>
+                            <span class="text-[10px] text-slate-600 block mt-0.5">دەفتەر • ئەمڕۆ: <strong class="text-sky-600 font-mono">{{ $todayBookletsCount }}</strong></span>
                         </div>
                         <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30">
                             چاوەڕوان
                         </span>
                     </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                         <div class="bg-sky-500 h-full rounded-full" style="width: {{ $pendingBooklet > 0 ? min(100, $pendingBooklet * 10) : 0 }}%"></div>
                     </div>
                 </div>
@@ -1234,7 +1234,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         <!-- Top Full-Width: Recent Transactions Table (12 Cols) -->
-        <div class="lg:col-span-12 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+        <div class="lg:col-span-12 bg-white border border-slate-200 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
             <div>
                 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                     <div class="flex items-center gap-2">
@@ -1242,12 +1242,12 @@
                             <i class="fa-solid fa-clock-rotate-left"></i>
                         </div>
                         <div>
-                            <h3 class="text-base font-black text-white">دوایین مامەڵە تۆمارکراوەکان</h3>
-                            <p class="text-[11px] text-slate-400">نوێترین جموجۆڵەکانی دەروازەی دەفتەری ئۆتۆمبێل</p>
+                            <h3 class="text-base font-black text-slate-900">دوایین مامەڵە تۆمارکراوەکان</h3>
+                            <p class="text-[11px] text-slate-600">نوێترین جموجۆڵەکانی دەروازەی دەفتەری ئۆتۆمبێل</p>
                         </div>
                     </div>
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                        <a href="{{ route('transactions.index') }}" class="text-xs text-sky-400 hover:text-sky-300 hover:underline font-bold flex items-center gap-1">
+                        <a href="{{ route('transactions.index') }}" class="text-xs text-sky-600 hover:text-sky-700 hover:underline font-bold flex items-center gap-1">
                             <span>بینینی هەموو مامەڵەکان</span>
                             <i class="fa-solid fa-arrow-left text-[10px]"></i>
                         </a>
@@ -1255,9 +1255,9 @@
                 </div>
 
                 <!-- Desktop Table View -->
-                <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-800">
+                <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-200">
                     <table class="w-full text-right text-xs">
-                        <thead class="bg-slate-950/80 text-slate-400 font-bold border-b border-slate-800">
+                        <thead class="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
                             <tr>
                                 <th class="p-3">بارکۆد</th>
                                 <th class="p-3">خاوەن مامەڵە / شۆفێر</th>
@@ -1272,40 +1272,40 @@
                                 <th class="p-3 text-center">کردار</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-800/60">
+                        <tbody class="divide-y divide-slate-200">
                             @forelse($recentTransactions as $tx)
                                 @php
                                     $cleanTypeName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $tx->transactionType->name_kurdish ?? '-'));
                                 @endphp
-                                <tr class="hover:bg-slate-800/40 transition">
-                                    <td class="p-3 font-mono font-bold text-sky-400 whitespace-nowrap">
+                                <tr class="hover:bg-slate-100/40 transition">
+                                    <td class="p-3 font-mono font-bold text-sky-600 whitespace-nowrap">
                                         <div class="flex items-center gap-1.5">
                                             <i class="fa-solid fa-barcode text-slate-500 text-xs"></i>
                                             <span>{{ $tx->barcode }}</span>
                                         </div>
                                     </td>
-                                    <td class="p-3 font-bold text-white whitespace-nowrap">
-                                        <a href="{{ route('transactions.show', $tx->id) }}" class="hover:text-sky-400 transition">
+                                    <td class="p-3 font-bold text-slate-900 whitespace-nowrap">
+                                        <a href="{{ route('transactions.show', $tx->id) }}" class="hover:text-sky-600 transition">
                                             {{ $tx->visitor_name }}
                                         </a>
                                         @if($tx->carMake)
-                                            <span class="block text-[10px] text-slate-400 font-normal">{{ $tx->carMake->name_kurdish }}</span>
+                                            <span class="block text-[10px] text-slate-600 font-normal">{{ $tx->carMake->name_kurdish }}</span>
                                         @endif
                                     </td>
                                     <td class="p-3 whitespace-nowrap">
                                         <x-vehicle-plate :plate="$tx->plate_number" :type="$tx->plateType" size="sm" />
                                     </td>
-                                    <td class="p-3 text-slate-300 whitespace-nowrap">
-                                        <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-800 text-[11px]">
+                                    <td class="p-3 text-slate-700 whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 text-[11px]">
                                             {{ $cleanTypeName }}
                                         </span>
                                     </td>
                                     @if($canSeeMoney)
-                                        <td class="p-3 text-center font-mono font-bold text-emerald-400 whitespace-nowrap">
-                                            {{ number_format($tx->total_pay) }} <span class="text-[10px] text-emerald-300/70 font-normal">د.ع</span>
+                                        <td class="p-3 text-center font-mono font-bold text-emerald-600 whitespace-nowrap">
+                                            {{ number_format($tx->total_pay) }} <span class="text-[10px] text-emerald-700/70 font-normal">د.ع</span>
                                         </td>
                                     @else
-                                        <td class="p-3 text-center font-mono text-slate-300 whitespace-nowrap">
+                                        <td class="p-3 text-center font-mono text-slate-700 whitespace-nowrap">
                                             {{ $tx->created_at ? $tx->created_at->format('Y-m-d') : '-' }}
                                         </td>
                                     @endif
@@ -1323,19 +1323,19 @@
                                         @elseif($tx->is_inspected)
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30">چاوەڕێی وردبینی</span>
                                         @else
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">چاوەڕێی کەشف</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">چاوەڕێی کەشف</span>
                                         @endif
                                     </td>
                                     <td class="p-3 text-center whitespace-nowrap">
                                         <a href="{{ route('transactions.show', $tx->id) }}" 
-                                           class="px-2.5 py-1 bg-slate-800 hover:bg-sky-600 hover:text-white text-slate-300 rounded-lg text-xs font-bold transition border border-slate-700">
+                                           class="px-2.5 py-1 bg-slate-100 hover:bg-sky-600 hover:text-white text-slate-300 rounded-lg text-xs font-bold transition border border-slate-300">
                                             بینین
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="p-6 text-center text-slate-400 text-xs">هیچ مامەڵەیەک نەدۆزرایەوە.</td>
+                                    <td colspan="7" class="p-6 text-center text-slate-600 text-xs">هیچ مامەڵەیەک نەدۆزرایەوە.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -1345,20 +1345,20 @@
                 <!-- Mobile Card View -->
                 <div class="sm:hidden space-y-2.5">
                     @forelse($recentTransactions as $tx)
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
                             <div class="flex items-center justify-between">
-                                <span class="font-mono text-xs font-bold text-sky-400">{{ $tx->barcode }}</span>
-                                <span class="text-[10px] text-slate-400 font-mono">{{ $tx->created_at ? $tx->created_at->format('H:i') : '' }}</span>
+                                <span class="font-mono text-xs font-bold text-sky-600">{{ $tx->barcode }}</span>
+                                <span class="text-[10px] text-slate-600 font-mono">{{ $tx->created_at ? $tx->created_at->format('H:i') : '' }}</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-white text-xs">{{ $tx->visitor_name }}</span>
+                                <span class="font-bold text-slate-900 text-xs">{{ $tx->visitor_name }}</span>
                                 @if($canSeeMoney)
-                                    <span class="font-mono text-emerald-400 font-bold text-xs">{{ number_format($tx->total_pay) }} د.ع</span>
+                                    <span class="font-mono text-emerald-600 font-bold text-xs">{{ number_format($tx->total_pay) }} د.ع</span>
                                 @else
-                                    <span class="font-mono text-slate-400 text-xs">{{ $tx->created_at ? $tx->created_at->format('Y-m-d') : '' }}</span>
+                                    <span class="font-mono text-slate-600 text-xs">{{ $tx->created_at ? $tx->created_at->format('Y-m-d') : '' }}</span>
                                 @endif
                             </div>
-                            <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+                            <div class="flex items-center justify-between pt-1 border-t border-slate-200">
                                 <x-vehicle-plate :plate="$tx->plate_number" :type="$tx->plateType" size="sm" />
                                 <a href="{{ route('transactions.show', $tx->id) }}" class="px-2.5 py-1 bg-sky-600 text-white rounded-lg text-xs font-bold">
                                     بینین
@@ -1366,16 +1366,16 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-xs text-slate-400 text-center py-4">هیچ مامەڵەیەک نییە.</p>
+                        <p class="text-xs text-slate-600 text-center py-4">هیچ مامەڵەیەک نییە.</p>
                     @endforelse
                 </div>
             </div>
 
             <!-- Table Footer Indicator -->
-            <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
                 <span>پیشاندانی دوایین {{ $recentTransactions->count() }} مامەڵە</span>
                 @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                    <a href="{{ route('transactions.index') }}" class="text-sky-400 font-bold hover:underline">
+                    <a href="{{ route('transactions.index') }}" class="text-sky-600 font-bold hover:underline">
                         گەڕان لە تەواوی مامەڵەکان &larr;
                     </a>
                 @endif
@@ -1386,13 +1386,13 @@
         <div class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-5">
             
             <!-- Widget 1: Transaction Types Distribution -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3.5">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-3.5">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-sky-400"></i>
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-sky-600"></i>
                         <span>دابەشبوونی جۆرەکانی مامەڵە</span>
                     </h3>
-                    <span class="text-[10px] text-slate-400 font-mono">{{ $showAllTimeCards ? $totalTransactions . ' کۆی گشتی' : $todayDataEntryCount . ' تۆمارکراوی ئەمڕۆ' }}</span>
+                    <span class="text-[10px] text-slate-600 font-mono">{{ $showAllTimeCards ? $totalTransactions . ' کۆی گشتی' : $todayDataEntryCount . ' تۆمارکراوی ئەمڕۆ' }}</span>
                 </div>
 
                 <div class="space-y-2.5">
@@ -1403,13 +1403,13 @@
                         @endphp
                         <div class="space-y-1">
                             <div class="flex items-center justify-between text-xs">
-                                <span class="font-bold text-slate-200">{{ $cleanName }}</span>
+                                <span class="font-bold text-slate-800">{{ $cleanName }}</span>
                                 <div class="flex items-center gap-1.5 font-mono">
-                                    <span class="font-black text-sky-400">{{ $td->transactions_count }}</span>
+                                    <span class="font-black text-sky-600">{{ $td->transactions_count }}</span>
                                     <span class="text-slate-500 text-[10px]">({{ $pct }}%)</span>
                                 </div>
                             </div>
-                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800/80">
+                            <div class="w-full bg-slate-50 h-2 rounded-full overflow-hidden border border-slate-200">
                                 <div class="bg-gradient-to-r from-sky-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: {{ $pct }}%"></div>
                             </div>
                         </div>
@@ -1418,56 +1418,56 @@
             </div>
 
             <!-- Widget 2: Audit Logs (Admin) or User Role Shortcuts (Non-Admin) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3.5">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-3.5">
                 @if(auth()->user()->isAdmin())
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-emerald-600"></i>
                             <span>دوایین جموجۆڵەکانی سیستم (Audit)</span>
                         </h3>
-                        <a href="{{ route('logs.index') }}" class="text-[10px] font-bold text-sky-400 hover:underline">
+                        <a href="{{ route('logs.index') }}" class="text-[10px] font-bold text-sky-600 hover:underline">
                             سەرجەمی &larr;
                         </a>
                     </div>
 
                     <div class="space-y-2.5">
                         @forelse($recentLogs as $log)
-                            <div class="p-2.5 bg-slate-950/70 border border-slate-800/80 rounded-xl space-y-1 text-xs">
+                            <div class="p-2.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-1 text-xs">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-extrabold text-white">{{ $log->user_name }}</span>
+                                    <span class="font-extrabold text-slate-900">{{ $log->user_name }}</span>
                                     <span class="text-[10px] text-slate-500 font-mono">{{ $log->created_at->diffForHumans() }}</span>
                                 </div>
-                                <p class="text-sky-400 font-semibold text-[11px]">{{ $log->action }}</p>
+                                <p class="text-sky-600 font-semibold text-[11px]">{{ $log->action }}</p>
                                 @if($log->details)
-                                    <p class="text-[10px] text-slate-400 truncate">{{ $log->details }}</p>
+                                    <p class="text-[10px] text-slate-600 truncate">{{ $log->details }}</p>
                                 @endif
                             </div>
                         @empty
-                            <p class="text-xs text-slate-400 text-center py-4">هیچ لۆگێک تۆمار نەکراوە.</p>
+                            <p class="text-xs text-slate-600 text-center py-4">هیچ لۆگێک تۆمار نەکراوە.</p>
                         @endforelse
                     </div>
                 @else
                     <!-- Non-admin quick role summary -->
                     <div class="space-y-3">
-                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-user-check text-sky-400"></i>
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-user-check text-sky-600"></i>
                             <span>بەشی کارکردنی تۆ</span>
                         </h3>
-                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5 text-xs">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5 text-xs">
                             <div class="flex items-center justify-between">
-                                <span class="text-slate-400">بەکارهێنەر:</span>
-                                <span class="font-bold text-white">{{ auth()->user()->clean_name }}</span>
+                                <span class="text-slate-600">بەکارهێنەر:</span>
+                                <span class="font-bold text-slate-900">{{ auth()->user()->clean_name }}</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-slate-400">پلە و دەسەڵات:</span>
-                                <span class="font-black text-sky-400">{{ auth()->user()->clean_role_name }}</span>
+                                <span class="text-slate-600">پلە و دەسەڵات:</span>
+                                <span class="font-black text-sky-600">{{ auth()->user()->clean_role_name }}</span>
                             </div>
                         </div>
                         <div class="space-y-1.5 pt-1">
                             @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                                <a href="{{ route('transactions.index') }}" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-between transition">
-                                    <span><i class="fa-solid fa-list-check ml-1.5 text-sky-400"></i> لیستی گشتی مامەڵەکان</span>
-                                    <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
+                                <a href="{{ route('transactions.index') }}" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-white text-xs font-bold flex items-center justify-between transition">
+                                    <span><i class="fa-solid fa-list-check ml-1.5 text-sky-600"></i> لیستی گشتی مامەڵەکان</span>
+                                    <i class="fa-solid fa-chevron-left text-[10px] text-slate-600"></i>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('transactions.create') && auth()->user()->role !== 'inspector' && ($activeRole ?? null) !== 'inspector')

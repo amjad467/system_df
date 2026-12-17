@@ -213,7 +213,7 @@
         {{ \Illuminate\Support\Js::from($passportPlacesList) }}
      )" 
      @keydown.window.alt.s.prevent="submitForm()"
-     class="w-full space-y-2.5 pb-4 text-slate-800 dark:text-slate-100">
+     class="w-full space-y-2.5 pb-4 text-slate-800 dark:text-slate-900">
 
     <!-- Validation Error Alert Banner -->
     <div x-show="validationError" 
@@ -224,20 +224,20 @@
             <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base animate-bounce"></i>
             <span x-text="validationError"></span>
         </div>
-        <button type="button" @click="validationError = ''" class="text-rose-400 hover:text-rose-200">
+        <button type="button" @click="validationError = ''" class="text-rose-600 hover:text-rose-800">
             <i class="fa-solid fa-xmark"></i>
         </button>
     </div>
 
     <!-- Top Compact Header & Type Switcher -->
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-sm space-y-2">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-2">
+    <div class="bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-sm space-y-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-200 pb-2">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-md text-white text-sm shrink-0">
                     <i class="fa-solid fa-file-signature"></i>
                 </div>
                 <div>
-                    <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-slate-900 flex items-center gap-2">
                         <span>تۆمارکردنی مامەڵەی نوێ</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30" x-text="getTypeName()"></span>
                     </h2>
@@ -245,11 +245,11 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 font-mono">
-                    <kbd class="text-sky-600 dark:text-sky-400 font-bold">Alt + S</kbd> پاشەکەوت
+                <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-600 bg-slate-100 dark:bg-slate-100 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-300 font-mono">
+                    <kbd class="text-sky-600 dark:text-sky-600 font-bold">Alt + S</kbd> پاشەکەوت
                 </span>
                 <a href="{{ auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver') ? route('transactions.index') : route('dashboard') }}" 
-                   class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5">
+                   class="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-300 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     <span>گەڕانەوە</span>
                 </a>
@@ -279,12 +279,12 @@
                         class="p-1.5 sm:p-2 rounded-xl border text-center transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer min-h-[54px] relative group overflow-hidden shadow-xs">
                     
                     <div class="flex items-center justify-center w-6 h-6 rounded-lg transition shadow-xs"
-                         :class="typeId == {{ $tt->id }} ? 'bg-white/20 text-white' : '{{ $style['badge'] }}'">
-                        <i class="fa-solid {{ $style['icon'] }} text-[11px]" :class="typeId == {{ $tt->id }} ? 'text-white' : '{{ $style['icon_color'] }}'"></i>
+                         :class="typeId == {{ $tt->id }} ? 'bg-white/20 text-slate-900' : '{{ $style['badge'] }}'">
+                        <i class="fa-solid {{ $style['icon'] }} text-[11px]" :class="typeId == {{ $tt->id }} ? 'text-slate-900' : '{{ $style['icon_color'] }}'"></i>
                     </div>
 
                     <div class="w-full">
-                        <span class="text-[11px] leading-tight block truncate w-full font-extrabold" :class="typeId == {{ $tt->id }} ? 'text-white' : ''">
+                        <span class="text-[11px] leading-tight block truncate w-full font-extrabold" :class="typeId == {{ $tt->id }} ? 'text-slate-900' : ''">
                             {{ $style['label'] }}
                         </span>
                     </div>
@@ -313,24 +313,24 @@
         <!-- ==========================================
              COLUMN 1: VEHICLE & CHASSIS (Lg: 4 Cols)
              ========================================== -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm space-y-2.5 flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5 flex flex-col justify-between">
             <div class="space-y-2">
-                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                    <h3 class="text-xs font-black text-sky-600 dark:text-sky-400 flex items-center gap-1.5 uppercase">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-200 pb-2">
+                    <h3 class="text-xs font-black text-sky-600 dark:text-sky-600 flex items-center gap-1.5 uppercase">
                         <i class="fa-solid fa-car"></i>
                         <span>١. زانیاری ئۆتۆمبێل و تابلۆ</span>
                     </h3>
-                    <span class="text-[10px] text-slate-400 font-mono">VIN & Plate</span>
+                    <span class="text-[10px] text-slate-600 font-mono">VIN & Plate</span>
                 </div>
 
                 <!-- QUICK LEGACY DATA SEARCH (CHASSIS, PLATE, BOOKLET, PHONE) -->
-                <div class="p-2.5 bg-gradient-to-r from-sky-50 dark:from-sky-950/40 via-indigo-50 dark:via-indigo-950/40 to-slate-50 dark:to-slate-900 border border-sky-400/40 dark:border-sky-500/30 rounded-xl space-y-1.5 shadow-xs">
+                <div class="p-2.5 bg-gradient-to-r from-sky-50 dark:from-sky-50 via-indigo-50 dark:via-indigo-50 to-slate-50 dark:to-slate-50 border border-sky-400/40 dark:border-sky-500/30 rounded-xl space-y-1.5 shadow-xs">
                     <div class="flex items-center justify-between">
-                        <label class="text-[11px] font-black text-sky-800 dark:text-sky-300 flex items-center gap-1">
+                        <label class="text-[11px] font-black text-sky-800 dark:text-sky-700 flex items-center gap-1">
                             <i class="fa-solid fa-bolt text-amber-500"></i>
                             <span>سێرچی خێرای داتای کۆن و پێشوو:</span>
                         </label>
-                        <span class="text-[9px] text-slate-500 dark:text-slate-400 font-mono">شاسی • تابلۆ • دەفتەر • مۆبایل</span>
+                        <span class="text-[9px] text-slate-500 dark:text-slate-600 font-mono">شاسی • تابلۆ • دەفتەر • مۆبایل</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <div class="relative flex-1">
@@ -338,8 +338,8 @@
                                    x-model="legacySearchQuery" 
                                    @keydown.enter.prevent="searchLegacyData(legacySearchQuery)"
                                    placeholder="شاسی، تابلۆ (21A...)، دەفتەر یان مۆبایل..."
-                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg pr-7 pl-2 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold focus:border-sky-500 focus:outline-none">
-                            <i class="fa-solid fa-magnifying-glass absolute right-2 top-2 text-slate-400 text-xs"></i>
+                                   class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg pr-7 pl-2 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold focus:border-sky-500 focus:outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute right-2 top-2 text-slate-600 text-xs"></i>
                         </div>
                         <button type="button" 
                                 @click="searchLegacyData(legacySearchQuery)" 
@@ -348,14 +348,14 @@
                             <span>هێنانەوە</span>
                         </button>
                     </div>
-                    <div x-show="legacySearchMsg" x-cloak class="text-[10px] font-bold transition" :class="chassisFound ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'" x-text="legacySearchMsg"></div>
+                    <div x-show="legacySearchMsg" x-cloak class="text-[10px] font-bold transition" :class="chassisFound ? 'text-emerald-600 dark:text-emerald-600' : 'text-amber-600 dark:text-amber-600'" x-text="legacySearchMsg"></div>
                 </div>
 
                 <!-- CHASSIS NUMBER (SPOTLIGHT WITH INSTANT LOOKUP) -->
-                <div class="p-2.5 bg-slate-50 dark:bg-slate-950/80 border-2 rounded-xl space-y-1.5 transition"
+                <div class="p-2.5 bg-slate-50 dark:bg-slate-50/80 border-2 rounded-xl space-y-1.5 transition"
                      :class="missingField === 'chassisNumber' ? 'border-rose-500 ring-2 ring-rose-500/30' : (chassisFound ? 'border-emerald-500/60' : 'border-sky-500/40')">
                     <div class="flex items-center justify-between">
-                        <label class="block text-xs font-black text-slate-800 dark:text-sky-300 flex items-center gap-1">
+                        <label class="block text-xs font-black text-slate-800 dark:text-sky-700 flex items-center gap-1">
                             <i class="fa-solid fa-barcode text-sky-500"></i>
                             <span>ژمارەی شاسی (Chassis VIN) *</span>
                         </label>
@@ -383,7 +383,7 @@
                            lang="en"
                            style="text-transform: uppercase;"
                            placeholder="17-DIGIT CHASSIS VIN NUMBER" 
-                           class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold tracking-widest uppercase transition">
+                           class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold tracking-widest uppercase transition">
 
                     <!-- Active Booklet Warning Alert (Only blocks when SAME vehicle: same chassis OR same plate) -->
                     <div x-show="isSameVehicleBlocked() && typeId == 1" x-cloak class="p-3.5 bg-rose-500/15 border-2 border-rose-500 rounded-xl text-rose-800 dark:text-rose-200 space-y-2.5 shadow-md">
@@ -395,15 +395,15 @@
                             <span class="text-[11px] bg-rose-600 text-white px-2.5 py-0.5 rounded-md font-mono" x-text="activeBooklet ? activeBooklet.barcode : ''"></span>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono bg-white/70 dark:bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-rose-300/60 dark:border-rose-700/60">
-                            <span>شاسی: <strong class="text-slate-900 dark:text-white" x-text="activeBooklet ? (activeBooklet.chassis_number || '-') : ''"></strong></span>
-                            <span class="text-slate-400">|</span>
-                            <span>تابلۆ: <strong class="text-amber-600 dark:text-amber-400" x-text="activeBooklet ? ((activeBooklet.plate_number || '-') + (activeBooklet.plate_type_name ? ' (' + activeBooklet.plate_type_name + ')' : '')) : ''"></strong></span>
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono bg-white/70 dark:bg-white px-2.5 py-1.5 rounded-lg border border-rose-300/60 dark:border-rose-700/60">
+                            <span>شاسی: <strong class="text-slate-900 dark:text-slate-900" x-text="activeBooklet ? (activeBooklet.chassis_number || '-') : ''"></strong></span>
+                            <span class="text-slate-600">|</span>
+                            <span>تابلۆ: <strong class="text-amber-600 dark:text-amber-600" x-text="activeBooklet ? ((activeBooklet.plate_number || '-') + (activeBooklet.plate_type_name ? ' (' + activeBooklet.plate_type_name + ')' : '')) : ''"></strong></span>
                         </div>
 
                         <!-- تێبینی گەورە کاتێک بە ناو یان مۆبایل گەڕان کراوە -->
                         <div x-show="searchBy === 'person'" class="p-2.5 bg-amber-500/15 border-2 border-amber-500/70 rounded-xl text-amber-950 dark:text-amber-100 text-xs font-bold leading-relaxed">
-                            <div class="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-black mb-1">
+                            <div class="flex items-center gap-1.5 text-amber-700 dark:text-amber-700 font-black mb-1">
                                 <i class="fa-solid fa-circle-exclamation text-sm"></i>
                                 <span>ئاگاداری فەرمانبەری پڕکردنەوەی زانیاری:</span>
                             </div>
@@ -412,7 +412,7 @@
 
                         <!-- تێبینی کاتێک بە شاسی یان تابلۆ گەڕان کراوە -->
                         <p x-show="searchBy !== 'person'" class="text-xs font-bold leading-relaxed">
-                            ئەم ئۆتۆمبێلە (شاسی / تابلۆ) خاوەنی دەفتەری چالاکە؛ <strong class="underline">نابێت دەرهێنانی نوێی بۆ بکرێت</strong>، تەنها دەتوانیت مامەڵەی <strong class="text-rose-600 dark:text-rose-400">پووچەڵکردنەوە</strong> یان <strong class="text-emerald-600 dark:text-emerald-400">تازەکردنەوە</strong> ئەنجام بدەیت:
+                            ئەم ئۆتۆمبێلە (شاسی / تابلۆ) خاوەنی دەفتەری چالاکە؛ <strong class="underline">نابێت دەرهێنانی نوێی بۆ بکرێت</strong>، تەنها دەتوانیت مامەڵەی <strong class="text-rose-600 dark:text-rose-600">پووچەڵکردنەوە</strong> یان <strong class="text-emerald-600 dark:text-emerald-600">تازەکردنەوە</strong> ئەنجام بدەیت:
                         </p>
 
                         <!-- Fast Action Shortcuts -->
@@ -429,7 +429,7 @@
                                 <i class="fa-solid fa-car-side"></i>
                                 <span>ئۆتۆمبێلێکی ترە (تۆماری نوێ)</span>
                             </button>
-                            <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
+                            <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                                 <span>بینینی دەفتەری پێشوو</span>
                             </a>
@@ -467,7 +467,7 @@
                             <i class="fa-solid fa-circle-check text-emerald-500"></i>
                             <span>شاسی دۆزرایەوە؛ زانیارییەکان هێنرانەوە.</span>
                         </span>
-                        <button type="button" @click="clearChassisAutoFill()" class="text-rose-500 hover:text-rose-400 font-bold underline text-[10px] cursor-pointer">
+                        <button type="button" @click="clearChassisAutoFill()" class="text-rose-500 hover:text-rose-600 font-bold underline text-[10px] cursor-pointer">
                             سڕینەوە
                         </button>
                     </div>
@@ -477,8 +477,8 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-bold text-slate-700 dark:text-slate-300">ژمارەی تابلۆ *</label>
-                            <span x-show="detectedDirectorateName" x-cloak class="text-[10px] text-sky-600 dark:text-sky-400 font-bold flex items-center gap-1">
+                            <label class="text-[11px] font-bold text-slate-700 dark:text-slate-700">ژمارەی تابلۆ *</label>
+                            <span x-show="detectedDirectorateName" x-cloak class="text-[10px] text-sky-600 dark:text-sky-600 font-bold flex items-center gap-1">
                                 <i class="fa-solid fa-location-dot text-[9px]"></i>
                                 <span x-text="detectedDirectorateName"></span>
                             </span>
@@ -495,16 +495,16 @@
                                dir="ltr"
                                lang="en"
                                style="text-transform: uppercase;"
-                               :class="missingField === 'plateNumber' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
-                               class="w-full bg-white dark:bg-slate-950 border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold tracking-wider transition">
+                               :class="missingField === 'plateNumber' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
+                               class="w-full bg-white dark:bg-slate-50 border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold tracking-wider transition">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">جۆری تابلۆ *</label>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">جۆری تابلۆ *</label>
                         <select name="plate_type_id" 
                                 x-model="plateTypeId" 
                                 @change="onPlateTypeChange()" 
-                                class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 focus:border-sky-500 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-900 focus:outline-none">
                             @foreach($plateTypes->unique('clean_kurdish_name') as $pt)
                                 <option value="{{ $pt->id }}">{{ $pt->clean_kurdish_name }}</option>
                             @endforeach
@@ -515,8 +515,8 @@
                 <!-- CAR MAKE: SEARCHABLE COMBOBOX (Item 5) -->
                 <div class="relative" x-data="{ openMakeDropdown: false, makeSearch: '' }">
                     <div class="flex items-center justify-between mb-1">
-                        <label class="text-[11px] font-bold text-slate-700 dark:text-slate-300">جۆری ئۆتۆمبێل (مارکە) *</label>
-                        <button type="button" @click="showCarMakeModal = true" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">
+                        <label class="text-[11px] font-bold text-slate-700 dark:text-slate-700">جۆری ئۆتۆمبێل (مارکە) *</label>
+                        <button type="button" @click="showCarMakeModal = true" class="text-[10px] text-sky-600 dark:text-sky-600 hover:underline">
                             <i class="fa-solid fa-plus-circle"></i> نوێ
                         </button>
                     </div>
@@ -529,12 +529,12 @@
                                @focus="openMakeDropdown = true" 
                                @input="openMakeDropdown = true; filterMakes($event.target.value)" 
                                placeholder="بگەڕێ یان دیاریبکە (تۆیوتا، کیا...)" 
-                               :class="missingField === 'carMakeId' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
-                               class="w-full bg-white dark:bg-slate-950 border focus:border-sky-500 rounded-lg pr-2.5 pl-8 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold transition">
+                               :class="missingField === 'carMakeId' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
+                               class="w-full bg-white dark:bg-slate-50 border focus:border-sky-500 rounded-lg pr-2.5 pl-8 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold transition">
                         
                         <button type="button" 
                                 @click="openMakeDropdown = !openMakeDropdown" 
-                                class="absolute left-2.5 top-2 text-slate-400 hover:text-sky-500 text-xs">
+                                class="absolute left-2.5 top-2 text-slate-600 hover:text-sky-500 text-xs">
                             <i class="fa-solid fa-chevron-down text-[10px]"></i>
                         </button>
                     </div>
@@ -543,15 +543,15 @@
                     <div x-show="openMakeDropdown" 
                          @click.away="openMakeDropdown = false" 
                          x-cloak 
-                         class="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                         class="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-200">
                         <template x-for="make in filteredMakes" :key="make.id">
                             <div @click="selectCarMake(make); openMakeDropdown = false;" 
-                                 class="px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between text-xs transition">
-                                <span class="font-bold text-slate-900 dark:text-white" x-text="make.name_kurdish"></span>
-                                <span class="text-[10px] font-mono text-slate-400" x-text="make.name_english"></span>
+                                 class="px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-100 cursor-pointer flex items-center justify-between text-xs transition">
+                                <span class="font-bold text-slate-900 dark:text-slate-900" x-text="make.name_kurdish"></span>
+                                <span class="text-[10px] font-mono text-slate-600" x-text="make.name_english"></span>
                             </div>
                         </template>
-                        <div x-show="filteredMakes.length === 0" class="p-3 text-center text-xs text-slate-400">
+                        <div x-show="filteredMakes.length === 0" class="p-3 text-center text-xs text-slate-600">
                             هیچ مارکەیەک نەدۆزرایەوە.
                         </div>
                     </div>
@@ -560,11 +560,11 @@
                 <!-- Car Make English - Editable (Req 2B) -->
                 <div x-show="isFullBookletForm()">
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400">مارکە بە ئینگلیزی (با کارمەند خۆی بینوسێت)</label>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-600">مارکە بە ئینگلیزی (با کارمەند خۆی بینوسێت)</label>
                         <button type="button" 
                                 x-show="canSaveMakeEnglishPermanently()" 
                                 @click="saveCurrentMakeEnglishPermanently()" 
-                                class="text-[10px] text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 font-bold flex items-center gap-1 transition"
+                                class="text-[10px] text-emerald-600 dark:text-emerald-600 hover:text-emerald-500 font-bold flex items-center gap-1 transition"
                                 title="ئەم ناوە ئینگلیزییە بۆ هەمیشە بۆ ئەم مارکەیە تۆمار بکە تا لە داهاتوودا خۆی بیهێنێت">
                             <i class="fa-solid fa-floppy-disk"></i>
                             <span>پاشەکەوتکردن بۆ هەمیشە</span>
@@ -574,13 +574,13 @@
                            x-model="carMakeEng" 
                            dir="ltr"
                            placeholder="ناوی ئینگلیزی مارکە بنووسە..."
-                           class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-sky-600 dark:text-sky-400 font-mono font-bold tracking-wider">
+                           class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-sky-600 dark:text-sky-600 font-mono font-bold tracking-wider">
                 </div>
 
                 <!-- Model Year & Color Grid -->
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">مۆدێل (ساڵ) *</label>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">مۆدێل (ساڵ) *</label>
                         <input type="text" 
                                id="input_modelYear"
                                name="model_year" 
@@ -589,15 +589,15 @@
                                maxlength="4" 
                                placeholder="2024" 
                                dir="ltr"
-                               :class="missingField === 'modelYear' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
-                               class="w-full bg-white dark:bg-slate-950 border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold transition">
+                               :class="missingField === 'modelYear' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
+                               class="w-full bg-white dark:bg-slate-50 border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold transition">
                     </div>
 
                     <!-- CAR COLOR: SEARCHABLE COMBOBOX -->
                     <div class="relative" x-data="{ openColorDropdown: false }">
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-bold text-slate-700 dark:text-slate-300">ڕەنگ *</label>
-                            <button type="button" @click="showCarColorModal = true" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 font-bold">
+                            <label class="text-[11px] font-bold text-slate-700 dark:text-slate-700">ڕەنگ *</label>
+                            <button type="button" @click="showCarColorModal = true" class="text-[10px] text-sky-600 dark:text-sky-600 hover:underline flex items-center gap-1 font-bold">
                                 <i class="fa-solid fa-plus-circle"></i> نوێ
                             </button>
                         </div>
@@ -613,12 +613,12 @@
                                    @focus="openColorDropdown = true; filterColors(selectedColorKurdish)" 
                                    @input="openColorDropdown = true; filterColors($event.target.value)" 
                                    placeholder="بگەڕێ یان بنووسە (سپی، ڕەش...)" 
-                                   :class="missingField === 'carColorId' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
-                                   class="w-full bg-white dark:bg-slate-950 border focus:border-sky-500 rounded-lg pr-2.5 pl-8 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold transition">
+                                   :class="missingField === 'carColorId' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
+                                   class="w-full bg-white dark:bg-slate-50 border focus:border-sky-500 rounded-lg pr-2.5 pl-8 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold transition">
                             
                             <button type="button" 
                                     @click="openColorDropdown = !openColorDropdown; if(openColorDropdown) filterColors(selectedColorKurdish)" 
-                                    class="absolute left-2.5 top-2 text-slate-400 hover:text-sky-500 text-xs">
+                                    class="absolute left-2.5 top-2 text-slate-600 hover:text-sky-500 text-xs">
                                 <i class="fa-solid fa-chevron-down text-[10px]"></i>
                             </button>
                         </div>
@@ -627,16 +627,16 @@
                         <div x-show="openColorDropdown" 
                              @click.away="openColorDropdown = false" 
                              x-cloak 
-                             class="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                             class="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-200">
                             <template x-for="c in filteredColors" :key="c.id">
                                 <div @click="selectCarColor(c); openColorDropdown = false;" 
-                                     class="px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between text-xs transition"
-                                     :class="carColorId == c.id ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 font-bold' : ''">
-                                    <span class="font-bold text-slate-900 dark:text-white" x-text="c.name_kurdish"></span>
-                                    <span class="text-[10px] font-mono text-slate-400" x-text="c.name_english"></span>
+                                     class="px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-100 cursor-pointer flex items-center justify-between text-xs transition"
+                                     :class="carColorId == c.id ? 'bg-sky-50 dark:bg-sky-50 text-sky-700 dark:text-sky-700 font-bold' : ''">
+                                    <span class="font-bold text-slate-900 dark:text-slate-900" x-text="c.name_kurdish"></span>
+                                    <span class="text-[10px] font-mono text-slate-600" x-text="c.name_english"></span>
                                 </div>
                             </template>
-                            <div x-show="filteredColors.length === 0" class="p-3 text-center text-xs text-slate-400">
+                            <div x-show="filteredColors.length === 0" class="p-3 text-center text-xs text-slate-600">
                                 هیچ ڕەنگێک نەدۆزرایەوە.
                             </div>
                         </div>
@@ -646,38 +646,38 @@
                 <!-- Pistons & Salana Number -->
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ژمارەی پستۆن</label>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">ژمارەی پستۆن</label>
                         <input type="number" 
                                name="piston_count" 
                                x-model="pistonCount" 
                                min="1" 
                                max="16" 
-                               class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono">
+                               class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ژمارەی ساڵانە</label>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">ژمارەی ساڵانە</label>
                         <input type="text" 
                                name="salana_number" 
                                x-model="salanaNumber" 
                                placeholder="ئارەزوومەندانە" 
                                dir="ltr"
-                               class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono">
+                               class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono">
                     </div>
                 </div>
 
                 <!-- BUS / TRUCK / HEAVY VEHICLE TOGGLE (ئۆتۆمبێلی گەورە: پاس یان بارهەڵگر) -->
                 <div class="pt-1">
                     <label class="flex items-center justify-between p-2 rounded-xl border transition cursor-pointer select-none"
-                           :class="isBus ? 'bg-amber-500/15 border-amber-500/70 text-amber-900 dark:text-amber-200 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50'">
+                           :class="isBus ? 'bg-amber-500/15 border-amber-500/70 text-amber-900 dark:text-amber-200 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-100/50'">
                         <div class="flex items-center gap-2">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
-                                 :class="isBus ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'">
+                                 :class="isBus ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-100 text-slate-500'">
                                 <i class="fa-solid fa-truck-moving text-xs"></i>
                             </div>
                             <div>
                                 <span class="text-xs font-black block">ئۆتۆمبێلی گەورەیە (پاس یان بارهەڵگر)</span>
-                                <span class="text-[10px] text-slate-500 dark:text-slate-400">کەشفی ئەم ئۆتۆمبێلە ٣٠,٠٠٠ دینار هەژمار دەکرێت</span>
+                                <span class="text-[10px] text-slate-500 dark:text-slate-600">کەشفی ئەم ئۆتۆمبێلە ٣٠,٠٠٠ دینار هەژمار دەکرێت</span>
                             </div>
                         </div>
                         <input type="checkbox" 
@@ -685,18 +685,18 @@
                                value="1" 
                                x-model="isBus" 
                                @change="calculateFees()" 
-                               class="w-4 h-4 rounded border-slate-400 dark:border-slate-700 text-amber-500 focus:ring-amber-500 cursor-pointer">
+                               class="w-4 h-4 rounded border-slate-400 dark:border-slate-300 text-amber-500 focus:ring-amber-500 cursor-pointer">
                     </label>
                 </div>
 
                 <!-- LOST BOOKLET OPTION (شاردراوەیە لە دەرهێنانی دەفتەری نوێ) -->
                 <div x-show="typeId != 1" x-cloak class="pt-1">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
+                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-300'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
-                                     :class="isBookletLost ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'">
+                                     :class="isBookletLost ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-100 text-slate-500'">
                                     <i class="fa-solid fa-file-circle-question text-xs"></i>
                                 </div>
                                 <div>
@@ -704,7 +704,7 @@
                                         <span>دەفتەرەکەی ونبووە؟ (زانیاری ونبوونەکان)</span>
                                         <span x-show="typeId == 5" class="text-[9px] px-1.5 py-0.2 bg-rose-600 text-white rounded font-bold">تایبەت بە پووچەڵکردنەوە</span>
                                     </span>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">بۆ تۆمارکردنی نووسراوی بەڕێوەبەرایەتی ونبووەکان لەسەر فیشەکە</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-600">بۆ تۆمارکردنی نووسراوی بەڕێوەبەرایەتی ونبووەکان لەسەر فیشەکە</span>
                                 </div>
                             </div>
                             <input type="checkbox" 
@@ -712,34 +712,34 @@
                                    value="1" 
                                    x-model="isBookletLost" 
                                    @change="if(isBookletLost && !lostLetterDate) lostLetterDate = '{{ date('Y-m-d') }}'"
-                                   class="w-4 h-4 rounded border-slate-400 dark:border-slate-700 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                                   class="w-4 h-4 rounded border-slate-400 dark:border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer">
                         </label>
 
                         <!-- Lost Letter Input Fields -->
                         <div x-show="isBookletLost" x-cloak class="mt-2.5 pt-2 border-t border-amber-500/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ژمارەی نووسراوی ونبووەکان <span x-show="isBookletLost" class="text-amber-500">*</span></label>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ژمارەی نووسراوی ونبووەکان <span x-show="isBookletLost" class="text-amber-500">*</span></label>
                                 <input type="text" 
                                        name="lost_letter_number" 
                                        x-model="lostLetterNumber" 
                                        placeholder="بۆ نموونە: 1452/و" 
                                        dir="ltr"
-                                       class="w-full bg-white dark:bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold focus:border-amber-500">
+                                       class="w-full bg-white dark:bg-slate-50 border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold focus:border-amber-500">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">بەرواری نووسراوی ونبووەکان <span x-show="typeId == 5" class="text-amber-500">*</span></label>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">بەرواری نووسراوی ونبووەکان <span x-show="typeId == 5" class="text-amber-500">*</span></label>
                                 <input type="date" 
                                        name="lost_letter_date" 
                                        x-model="lostLetterDate" 
-                                       class="w-full bg-white dark:bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-mono font-bold focus:border-amber-500">
+                                       class="w-full bg-white dark:bg-slate-50 border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900 font-mono font-bold focus:border-amber-500">
                             </div>
                             <div class="sm:col-span-2">
-                                <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">بەڕێوەبەرایەتی دەرهێنەری نووسراو</label>
+                                <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-600 mb-0.5">بەڕێوەبەرایەتی دەرهێنەری نووسراو</label>
                                 <input type="text" 
                                        name="lost_directorate_name" 
                                        x-model="lostDirectorateName" 
                                        placeholder="بەڕێوەبەرایەتی ونبووەکان" 
-                                       class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-bold focus:border-amber-500">
+                                       class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900 font-bold focus:border-amber-500">
                             </div>
                         </div>
                     </div>
@@ -750,19 +750,19 @@
         <!-- ==========================================
              COLUMN 2: CITIZEN & DRIVERS (Lg: 4 Cols)
              ========================================== -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3 flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3 flex flex-col justify-between">
             <div class="space-y-2.5">
-                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                    <h3 class="text-xs font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 uppercase">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-200 pb-2">
+                    <h3 class="text-xs font-black text-emerald-600 dark:text-emerald-600 flex items-center gap-1.5 uppercase">
                         <i class="fa-solid fa-user-check"></i>
                         <span>٢. هاووڵاتی و شۆفێر</span>
                     </h3>
-                    <span class="text-[10px] text-slate-400 font-mono">Citizen / Driver</span>
+                    <span class="text-[10px] text-slate-600 font-mono">Citizen / Driver</span>
                 </div>
 
                 <!-- 1. Phone Number -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">
                         <i class="fa-solid fa-phone text-emerald-500 ml-1"></i>
                         <span>ژمارەی مۆبایل *</span>
                     </label>
@@ -773,17 +773,17 @@
                            required 
                            placeholder="0770 123 4567" 
                            dir="ltr" 
-                           :class="missingField === 'phoneNumber' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
-                           class="w-full bg-white dark:bg-slate-950 border focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono tracking-wider transition">
+                           :class="missingField === 'phoneNumber' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
+                           class="w-full bg-white dark:bg-slate-50 border focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono tracking-wider transition">
                 </div>
 
                 <!-- 1.5 Residency / ID Type Selector (پێش ناوی کەسەکە: هەرێم یان دەرەوەی هەرێم) -->
                 <div x-show="parseInt(typeId) === 1" x-cloak
                      id="input_residencyType"
-                     :class="missingField === 'residencyType' ? 'border-rose-500 ring-2 ring-rose-500/40' : 'border-slate-200 dark:border-slate-800/80'"
-                     class="p-2 bg-slate-50 dark:bg-slate-950/70 border rounded-xl space-y-1.5 transition">
+                     :class="missingField === 'residencyType' ? 'border-rose-500 ring-2 ring-rose-500/40' : 'border-slate-200 dark:border-slate-200'"
+                     class="p-2 bg-slate-50 dark:bg-slate-50/70 border rounded-xl space-y-1.5 transition">
                     <div class="flex items-center justify-between">
-                        <label class="text-[11px] font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        <label class="text-[11px] font-black text-slate-700 dark:text-slate-800 flex items-center gap-1.5">
                             <i class="fa-solid fa-passport text-sky-500"></i>
                             <span>جۆری ناسنامە / دانیشتووی *</span>
                         </label>
@@ -792,7 +792,7 @@
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button"
                                 @click="residencyType = 'kurdistan'; hasGuarantor = false; if (missingField === 'residencyType') missingField = ''; calculateFees()"
-                                :class="residencyType === 'kurdistan' ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/40 ring-2 ring-emerald-400/70 scale-[1.02]' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 hover:border-emerald-500'"
+                                :class="residencyType === 'kurdistan' ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-300 shadow-lg shadow-emerald-500/40 ring-2 ring-emerald-400/70 scale-[1.02]' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-800 dark:text-emerald-300 border-emerald-400/60 dark:border-emerald-600/50 hover:bg-emerald-100 dark:hover:bg-emerald-100 hover:border-emerald-500'"
                                 class="px-2.5 py-2.5 rounded-xl border-2 text-[11px] font-black transition-all duration-150 flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-house-user text-xs"></i>
@@ -802,7 +802,7 @@
                         </button>
                         <button type="button"
                                 @click="residencyType = 'outside'; hasGuarantor = true; if (missingField === 'residencyType') missingField = ''; calculateFees()"
-                                :class="residencyType === 'outside' ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/40 ring-2 ring-amber-400/70 scale-[1.02]' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 hover:border-amber-500'"
+                                :class="residencyType === 'outside' ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-300 shadow-lg shadow-amber-500/40 ring-2 ring-amber-400/70 scale-[1.02]' : 'bg-amber-50 dark:bg-amber-50 text-amber-900 dark:text-amber-300 border-amber-400/60 dark:border-amber-600/50 hover:bg-amber-100 dark:hover:bg-amber-100 hover:border-amber-500'"
                                 class="px-2.5 py-2.5 rounded-xl border-2 text-[11px] font-black transition-all duration-150 flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer">
                             <span class="flex items-center gap-1.5">
                                 <i class="fa-solid fa-user-shield text-xs"></i>
@@ -814,9 +814,9 @@
                 </div>
 
                 <!-- 2. First Driver Name (Kurdish & English) -->
-                <div class="space-y-1.5 p-2 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-xl">
+                <div class="space-y-1.5 p-2 bg-slate-50 dark:bg-slate-50/60 border border-slate-200 dark:border-slate-200 rounded-xl">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ناوی شۆفێری یەکەم (کوردی) *</label>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">ناوی شۆفێری یەکەم (کوردی) *</label>
                         <input type="text" 
                                id="input_visitorName"
                                name="visitor_name" 
@@ -827,13 +827,13 @@
                                placeholder="ناوی سیانی بە کوردی" 
                                dir="rtl" 
                                lang="ckb" 
-                               :class="missingField === 'visitorName' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-700'"
-                               class="w-full bg-white dark:bg-slate-900 border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold transition">
+                               :class="missingField === 'visitorName' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
+                               class="w-full bg-white dark:bg-white border focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold transition">
                     </div>
 
                     <div x-show="isFullBookletForm()">
                         <div class="flex items-center justify-between mb-1">
-                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400">ناوی ئینگلیزی (شۆفێری یەکەم - خۆکار)</label>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-600">ناوی ئینگلیزی (شۆفێری یەکەم - خۆکار)</label>
                             <button type="button" @click="autoFillEnglishName('visitorName', 'visitorNameEng')" class="text-[10px] text-amber-500 hover:underline">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> وەرگێڕان
                             </button>
@@ -847,14 +847,14 @@
                                dir="ltr" 
                                lang="en" 
                                style="text-transform: uppercase;" 
-                               class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 uppercase font-mono tracking-wider transition">
+                               class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 uppercase font-mono tracking-wider transition">
                     </div>
                 </div>
 
                 <!-- 3. Second Driver Name (Kurdish & English) -->
-                <div x-show="isFullBookletForm()" class="space-y-1.5 p-2 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-xl">
+                <div x-show="isFullBookletForm()" class="space-y-1.5 p-2 bg-slate-50 dark:bg-slate-50/60 border border-slate-200 dark:border-slate-200 rounded-xl">
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">ناوی شۆفێری دووەم (کوردی - ئارەزوومەندانە)</label>
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-600 mb-1">ناوی شۆفێری دووەم (کوردی - ئارەزوومەندانە)</label>
                         <input type="text" 
                                name="second_driver_name" 
                                x-model="secondDriverName" 
@@ -862,12 +862,12 @@
                                @blur="if ((!secondDriverNameEng || secondDriverNameEng.trim() === '') && secondDriverName) { autoFillEnglishName('secondDriverName', 'secondDriverNameEng'); }"
                                placeholder="ناوی شۆفێری دووەم بە کوردی" 
                                dir="rtl" 
-                               class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold">
+                               class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold">
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">ناوی ئینگلیزی شۆفێری دووەم</label>
+                            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-600">ناوی ئینگلیزی شۆفێری دووەم</label>
                             <button type="button" @click="autoFillEnglishName('secondDriverName', 'secondDriverNameEng')" class="text-[10px] text-amber-500 hover:underline">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i> وەرگێڕان
                             </button>
@@ -880,44 +880,44 @@
                                placeholder="SECOND DRIVER ENGLISH (CAPITAL)" 
                                dir="ltr" 
                                style="text-transform: uppercase;" 
-                               class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 uppercase font-mono tracking-wider">
+                               class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 uppercase font-mono tracking-wider">
                     </div>
                 </div>
 
                 <!-- Informational Banner and Customs Letter for Cancellation (پووچەڵکردنەوە) -->
                 <div x-show="typeId == 5" x-cloak class="space-y-2.5">
-                    <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-slate-800/80 border border-sky-200 dark:border-slate-700 text-xs text-sky-800 dark:text-sky-300 font-bold flex items-center gap-2">
+                    <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-slate-100/80 border border-sky-200 dark:border-slate-300 text-xs text-sky-800 dark:text-sky-700 font-bold flex items-center gap-2">
                         <i class="fa-solid fa-circle-info text-sky-500"></i>
                         <span>لە مامەڵەی پووچەڵکردنەوەدا پێویست بە پاسپۆرت، بەروار، شوێن و ناونیشان ناکات.</span>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-500/40 space-y-2.5">
+                    <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-50 border border-rose-300 dark:border-rose-500/40 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-black text-rose-800 dark:text-rose-300 flex items-center gap-2">
+                            <span class="text-xs font-black text-rose-800 dark:text-rose-700 flex items-center gap-2">
                                 <i class="fa-solid fa-file-contract text-rose-500"></i>
                                 <span>زانیاری نووسراوی گومرگ (کاتی دەرهێنانی دەفتەر)</span>
                             </span>
-                            <span class="text-[10px] text-rose-600 dark:text-rose-400 font-bold">ئەگەر هەبێت خۆی پڕدەبێتەوە، ئەگەریش نەبوو لێرە دەتوانیت تۆماری بکەیت</span>
+                            <span class="text-[10px] text-rose-600 dark:text-rose-600 font-bold">ئەگەر هەبێت خۆی پڕدەبێتەوە، ئەگەریش نەبوو لێرە دەتوانیت تۆماری بکەیت</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ژمارەی نووسراوی گومرگ</label>
+                                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">ژمارەی نووسراوی گومرگ</label>
                                 <input type="text" 
                                        name="no_nusraw_puchal" 
                                        x-model="noNusrawPuchal" 
                                        :disabled="typeId != 5"
                                        placeholder="نموونە: 29357" 
                                        dir="ltr" 
-                                       class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-slate-800">
+                                       class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-slate-100">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">بەرواری نووسراوی گومرگ</label>
+                                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">بەرواری نووسراوی گومرگ</label>
                                 <input type="date" 
                                        name="date_nusraw_puchal" 
                                        x-model="dateNusrawPuchal" 
                                        :disabled="typeId != 5"
                                        dir="ltr" 
-                                       class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-slate-800">
+                                       class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-slate-100">
                             </div>
                         </div>
                     </div>
@@ -928,7 +928,7 @@
                     <!-- 4. Passport / Document Number & 5. Issue Date Grid -->
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">ژمارەی بەڵگەنامە / پاسپۆرت</label>
+                            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">ژمارەی بەڵگەنامە / پاسپۆرت</label>
                             <input type="text" 
                                    name="passport_number" 
                                    x-model="passportNumber" 
@@ -937,33 +937,33 @@
                                    dir="ltr" 
                                    lang="en"
                                    style="text-transform: uppercase;"
-                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono uppercase">
+                                   class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono uppercase">
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">بەرواری بەڵگەنامە</label>
+                            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">بەرواری بەڵگەنامە</label>
                             <input type="date" 
                                    name="passport_issue_date" 
                                    x-model="passportIssueDate" 
                                    dir="ltr" 
-                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono">
+                                   class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-mono">
                         </div>
                     </div>
 
                     <!-- 6. Issue Place -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300">شوێنی دەرچوونی بەڵگەنامە</label>
+                            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700">شوێنی دەرچوونی بەڵگەنامە</label>
                             <button type="button" 
                                     @click="passportPlaceTarget = 'driver'; showPassportPlaceModal = true" 
-                                    class="text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold flex items-center gap-1 transition cursor-pointer">
+                                    class="text-[10px] text-sky-600 dark:text-sky-600 hover:text-sky-700 dark:hover:text-sky-700 font-bold flex items-center gap-1 transition cursor-pointer">
                                 <i class="fa-solid fa-plus-circle"></i>
                                 <span>زیادکردن</span>
                             </button>
                         </div>
                         <select name="passport_issue_place" 
                                 x-model="passportIssuePlace" 
-                                class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-sky-500 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold transition focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 focus:border-sky-500 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold transition focus:outline-none">
                             <option value="">-- هەڵبژاردنی شوێن --</option>
                             <template x-for="p in passportPlaces" :key="p.id">
                                 <option :value="p.name" :selected="passportIssuePlace == p.name" x-text="p.name"></option>
@@ -973,31 +973,31 @@
 
                     <!-- 7. Driver Address / Residence -->
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            <i class="fa-solid fa-house-chimney text-slate-400 ml-1"></i>
+                        <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700 mb-1">
+                            <i class="fa-solid fa-house-chimney text-slate-600 ml-1"></i>
                             <span>شوێنی دانیشتووی شۆفێر (ناونیشان)</span>
                         </label>
                         <input type="text" 
                                name="address" 
                                x-model="address" 
                                placeholder="مثلاً: سلێمانی - بەختیاری" 
-                               class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+                               class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900">
                     </div>
                 </div>
 
                 <!-- 8. Guarantor Section (بەڵێننامەی کەفیل - تەنها بۆ دەرهێنانی دەفتەر) -->
                 <div x-show="typeId == 1" x-cloak class="pt-1.5">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
+                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-300'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
-                                     :class="hasGuarantor ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'">
+                                     :class="hasGuarantor ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-100 text-slate-500'">
                                     <i class="fa-solid fa-user-shield text-xs"></i>
                                 </div>
                                 <div>
                                     <span class="text-xs font-black block">بەڵێننامەی کەفیل (دانیشتووی دەرەوەی هەرێم)</span>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">دوو بەڵێننامەی جیا دەردەچێت (هاووڵاتی + کەفیل) بە هەمان نرخ</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-600">دوو بەڵێننامەی جیا دەردەچێت (هاووڵاتی + کەفیل) بە هەمان نرخ</span>
                                 </div>
                             </div>
                             <input type="checkbox" 
@@ -1005,15 +1005,15 @@
                                    value="1" 
                                    x-model="hasGuarantor" 
                                    @change="residencyType = hasGuarantor ? 'outside' : 'kurdistan'; calculateFees()"
-                                   class="w-4 h-4 rounded border-slate-400 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                                   class="w-4 h-4 rounded border-slate-400 dark:border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                         </label>
 
                         <div x-show="hasGuarantor" x-cloak class="mt-3 pt-2.5 border-t border-indigo-500/30 space-y-2 text-xs">
                             <!-- وڵاتی کەفیل -->
                             <div>
-                                <label class="block text-[10px] font-black text-indigo-800 dark:text-indigo-300 mb-1">وڵاتی کەفیل (دانیشتووی) *</label>
+                                <label class="block text-[10px] font-black text-indigo-800 dark:text-indigo-700 mb-1">وڵاتی کەفیل (دانیشتووی) *</label>
                                 <select name="citizen_country" x-model="citizenCountry" :required="typeId == 1 && hasGuarantor"
-                                        class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+                                        class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 dark:text-slate-900">
                                     <option value="عێراق">عێراق</option>
                                     <option value="ئێران">ئێران</option>
                                     <option value="تورکیا">تورکیا</option>
@@ -1026,50 +1026,50 @@
 
                             <!-- ناوی سیانی کەفیل -->
                             <div>
-                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ناوی سیانی کەفیل *</label>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ناوی سیانی کەفیل *</label>
                                 <input type="text" name="guarantor_name" x-model="guarantorName" :required="typeId == 1 && hasGuarantor"
                                        @input="onKurdishInput($event, 'guarantorName')"
                                        placeholder="ناوی سیانی کەفیل بە کوردی"
-                                       class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-100">
+                                       class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-900">
                             </div>
 
                             <!-- ژمارەی ناسنامە و مۆبایل -->
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ژمارەی ناسنامە / پاسپۆرتی کەفیل *</label>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ژمارەی ناسنامە / پاسپۆرتی کەفیل *</label>
                                     <input type="text" name="guarantor_passport_number" x-model="guarantorPassportNumber" :required="typeId == 1 && hasGuarantor"
                                            @input="onEnglishInput($event, 'guarantorPassportNumber')" dir="ltr" lang="en" style="text-transform: uppercase;"
                                            placeholder="A12345678"
-                                           class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 uppercase">
+                                           class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-900 uppercase">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">مۆبایلی کەفیل *</label>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">مۆبایلی کەفیل *</label>
                                     <input type="text" name="guarantor_phone" x-model="guarantorPhone" :required="typeId == 1 && hasGuarantor" dir="ltr"
                                            placeholder="0770..."
-                                           class="w-full bg-white dark:bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-100">
+                                           class="w-full bg-white dark:bg-slate-50 border border-indigo-500/60 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-slate-900">
                                 </div>
                             </div>
 
                             <!-- ڕێکەوت و شوێنی دەرچوون -->
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ڕێکەوتی دەرچوون</label>
+                                    <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ڕێکەوتی دەرچوون</label>
                                     <input type="date" name="guarantor_passport_issue_date" x-model="guarantorPassportIssueDate"
-                                           class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-900 dark:text-slate-100">
+                                           class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2 py-1 text-xs font-mono text-slate-900 dark:text-slate-900">
                                 </div>
                                 <div>
                                     <div class="flex items-center justify-between mb-0.5">
-                                        <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300">دەرچووە لە</label>
+                                        <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700">دەرچووە لە</label>
                                         <button type="button"
                                                 @click="passportPlaceTarget = 'guarantor'; showPassportPlaceModal = true"
-                                                class="text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-bold flex items-center gap-1 transition cursor-pointer">
+                                                class="text-[10px] text-sky-600 dark:text-sky-600 hover:text-sky-700 dark:hover:text-sky-700 font-bold flex items-center gap-1 transition cursor-pointer">
                                             <i class="fa-solid fa-plus-circle"></i>
                                             <span>زیادکردن</span>
                                         </button>
                                     </div>
                                     <select name="guarantor_passport_issue_place"
                                             x-model="guarantorPassportIssuePlace"
-                                            class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-bold transition focus:outline-none">
+                                            class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 focus:border-indigo-500 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900 font-bold transition focus:outline-none">
                                         <option value="">-- هەڵبژاردنی شوێن --</option>
                                         <template x-for="p in passportPlaces" :key="p.id">
                                             <option :value="p.name" :selected="guarantorPassportIssuePlace == p.name" x-text="p.name"></option>
@@ -1080,10 +1080,10 @@
 
                             <!-- ناونیشانی کەفیل -->
                             <div>
-                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-300 mb-0.5">ناونیشانی کەفیل</label>
+                                <label class="block text-[10px] font-black text-slate-700 dark:text-slate-700 mb-0.5">ناونیشانی کەفیل</label>
                                 <input type="text" name="guarantor_address" x-model="guarantorAddress"
                                        placeholder="سلێمانی - ..."
-                                       class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+                                       class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900">
                             </div>
                         </div>
                     </div>
@@ -1094,26 +1094,26 @@
         <!-- ==========================================
              COLUMN 3: OFFICIAL & FEES (Lg: 4 Cols)
              ========================================== -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm space-y-2.5 flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5 flex flex-col justify-between">
             <div class="space-y-2">
-                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                    <h3 class="text-xs font-black text-amber-600 dark:text-amber-400 flex items-center gap-1.5 uppercase">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-200 pb-2">
+                    <h3 class="text-xs font-black text-amber-600 dark:text-amber-600 flex items-center gap-1.5 uppercase">
                         <i class="fa-solid fa-receipt"></i>
                         <span>٣. ڕێکخستنی فەرمی و ڕسوومات</span>
                     </h3>
-                    <span class="text-[10px] text-slate-400 font-mono">Rates & Officers</span>
+                    <span class="text-[10px] text-slate-600 font-mono">Rates & Officers</span>
                 </div>
 
                 <!-- Traffic Directorate (Auto-selected from plate code: 21, 22, 23, 24) -->
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="text-[11px] font-bold text-slate-700 dark:text-slate-300">بەڕێوەبەرایەتی هاتوچۆ</label>
-                        <span class="text-[10px] text-slate-400 font-mono">دەستنیشانکردنی خۆکار (21، 22، 23، 24)</span>
+                        <label class="text-[11px] font-bold text-slate-700 dark:text-slate-700">بەڕێوەبەرایەتی هاتوچۆ</label>
+                        <span class="text-[10px] text-slate-600 font-mono">دەستنیشانکردنی خۆکار (21، 22، 23، 24)</span>
                     </div>
                     <select name="traffic_directorate_id" 
                             x-model="directorateId" 
                             @change="onDirectorateChange()"
-                            class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none">
+                            class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 focus:outline-none">
                         @foreach($directorates as $dir)
                             <option value="{{ $dir->id }}">{{ $dir->name_kurdish }}</option>
                         @endforeach
@@ -1122,23 +1122,23 @@
 
                 <!-- Validity Duration (Years) -->
                 <div x-show="isFullBookletForm()" class="space-y-1.5">
-                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300">ماوەی دەفتەر (ساڵ)</label>
+                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-700">ماوەی دەفتەر (ساڵ)</label>
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" 
                                 @click="numYears = 1; updateDates(); calculateFees();" 
-                                :class="numYears == 1 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-800'"
+                                :class="numYears == 1 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-200'"
                                 class="py-1 rounded-lg text-xs transition cursor-pointer">
                             ١ ساڵ
                         </button>
                         <button type="button" 
                                 @click="numYears = 2; updateDates(); calculateFees();" 
-                                :class="numYears == 2 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-800'"
+                                :class="numYears == 2 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-200'"
                                 class="py-1 rounded-lg text-xs transition cursor-pointer">
                             ٢ ساڵ
                         </button>
                         <button type="button" 
                                 @click="numYears = 3; updateDates(); calculateFees();" 
-                                :class="numYears == 3 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-800'"
+                                :class="numYears == 3 ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-200'"
                                 class="py-1 rounded-lg text-xs transition cursor-pointer">
                             ٣ ساڵ
                         </button>
@@ -1147,47 +1147,47 @@
                     <!-- بەرواری دەستپێکردن و بەسەرچوون بەپێی ڕۆژەکان -->
                     <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
                         <div>
-                            <span class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">دەستپێکردن:</span>
+                            <span class="block text-[10px] text-slate-500 dark:text-slate-600 mb-0.5">دەستپێکردن:</span>
                             <input type="date" x-model="startDate" @change="updateDates(); calculateFees();" 
-                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
+                                   class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-800">
                         </div>
                         <div>
-                            <span class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">بەسەرچوون (ڕۆژ):</span>
+                            <span class="block text-[10px] text-slate-500 dark:text-slate-600 mb-0.5">بەسەرچوون (ڕۆژ):</span>
                             <input type="date" x-model="endDate" @change="calculateFees();" 
-                                   class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
+                                   class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-amber-600 dark:text-amber-600">
                         </div>
                     </div>
                     <div class="text-[10px] font-mono text-slate-500 flex items-center justify-between px-1">
                         <span>ماوە بەپێی ڕۆژەکان:</span>
-                        <span class="font-bold text-sky-600 dark:text-sky-400" x-text="calculateDaysBetween() + ' ڕۆژ'"></span>
+                        <span class="font-bold text-sky-600 dark:text-sky-600" x-text="calculateDaysBetween() + ' ڕۆژ'"></span>
                     </div>
                 </div>
 
                 <!-- Live Fee Calculation Breakdown Card -->
-                <div class="p-2.5 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1.5">
-                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1 flex items-center justify-between">
+                <div class="p-2.5 bg-slate-50 dark:bg-slate-50/80 border border-slate-200 dark:border-slate-200 rounded-xl space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-600 border-b border-slate-200 dark:border-slate-200 pb-1 flex items-center justify-between">
                         <span>وردەکاری ڕسووماتەکان</span>
-                        <span class="font-mono text-emerald-600 dark:text-emerald-400">IQD</span>
+                        <span class="font-mono text-emerald-600 dark:text-emerald-600">IQD</span>
                     </div>
 
                     <div class="space-y-1 text-xs">
-                        <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                        <div class="flex justify-between text-slate-600 dark:text-slate-700">
                             <span>ڕسووماتی مامەڵە:</span>
                             <span class="font-mono font-bold" x-text="formatNumber(fees.mainPay)"></span>
                         </div>
-                        <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                        <div class="flex justify-between text-slate-600 dark:text-slate-700">
                             <span>مۆری باج و گومرگ:</span>
                             <span class="font-mono" x-text="formatNumber(fees.stampPay)"></span>
                         </div>
-                        <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                        <div class="flex justify-between text-slate-600 dark:text-slate-700">
                             <span>فۆڕم و پسوولە:</span>
                             <span class="font-mono" x-text="formatNumber(fees.formPay)"></span>
                         </div>
-                        <div x-show="fees.inspectionPay > 0" class="flex justify-between text-slate-600 dark:text-slate-300">
+                        <div x-show="fees.inspectionPay > 0" class="flex justify-between text-slate-600 dark:text-slate-700">
                             <span>کرێی کەشف:</span>
-                            <span class="font-mono font-bold" :class="isBus ? 'text-amber-600 dark:text-amber-400 font-black' : ''" x-text="formatNumber(fees.inspectionPay)"></span>
+                            <span class="font-mono font-bold" :class="isBus ? 'text-amber-600 dark:text-amber-600 font-black' : ''" x-text="formatNumber(fees.inspectionPay)"></span>
                         </div>
-                        <div x-show="fees.finePay > 0" class="flex justify-between text-rose-600 dark:text-rose-400 font-bold">
+                        <div x-show="fees.finePay > 0" class="flex justify-between text-rose-600 dark:text-rose-600 font-bold">
                             <span>
                                 <span x-show="typeId == 3">سزای ناوگۆڕین:</span>
                                 <span x-show="typeId == 4">سزای دەفتەرگۆڕین:</span>
@@ -1196,20 +1196,20 @@
                             </span>
                             <span class="font-mono font-black" x-text="formatNumber(fees.finePay)"></span>
                         </div>
-                        <div x-show="typeId == 1" class="flex justify-between text-sky-600 dark:text-sky-400 font-semibold">
+                        <div x-show="typeId == 1" class="flex justify-between text-sky-600 dark:text-sky-600 font-semibold">
                             <span>بەڵێننامەی یاسایی (هاووڵاتی):</span>
                             <span class="font-mono" x-text="formatNumber(fees.pledgeTotal)"></span>
                         </div>
-                        <div x-show="typeId == 1 && hasGuarantor" x-cloak class="flex justify-between text-indigo-600 dark:text-indigo-400 font-semibold">
+                        <div x-show="typeId == 1 && hasGuarantor" x-cloak class="flex justify-between text-indigo-600 dark:text-indigo-600 font-semibold">
                             <span>بەڵێننامەی کەفیل:</span>
                             <span class="font-mono" x-text="formatNumber(fees.guarantorPledgeTotal)"></span>
                         </div>
                     </div>
 
-                    <div class="pt-2 border-t-2 border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                        <span class="text-xs font-black text-slate-900 dark:text-white">کۆی کۆتایی:</span>
+                    <div class="pt-2 border-t-2 border-slate-200 dark:border-slate-300 flex items-center justify-between">
+                        <span class="text-xs font-black text-slate-900 dark:text-slate-900">کۆی کۆتایی:</span>
                         <div class="text-left">
-                            <span class="text-base font-black font-mono text-emerald-600 dark:text-emerald-400" x-text="formatNumber(fees.totalPay + (typeId == 1 ? (fees.pledgeTotal + fees.guarantorPledgeTotal) : 0))"></span>
+                            <span class="text-base font-black font-mono text-emerald-600 dark:text-emerald-600" x-text="formatNumber(fees.totalPay + (typeId == 1 ? (fees.pledgeTotal + fees.guarantorPledgeTotal) : 0))"></span>
                             <span class="text-[10px] text-slate-500 block">دیناری عێراقی</span>
                         </div>
                     </div>
@@ -1228,29 +1228,29 @@
     </form>
 
     <!-- INLINE MODAL: Quick Add & Search Car Make (Req 2B) -->
-    <div x-show="showCarMakeModal" x-cloak class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="modal-interactive bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+    <div x-show="showCarMakeModal" x-cloak class="fixed inset-0 bg-slate-50/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="modal-interactive bg-white dark:bg-white border border-slate-200 dark:border-slate-300 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-car text-sky-500"></i>
                     <span>جۆری ئۆتۆمبێل (مارکە)</span>
                 </h3>
-                <button type="button" @click="showCarMakeModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" @click="showCarMakeModal = false" class="text-slate-600 hover:text-slate-600 dark:hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <!-- Existing Makes Search & List (سێرچ و لیستی پێشوو) -->
-            <div class="space-y-2 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div class="space-y-2 bg-slate-50 dark:bg-slate-50 p-3 rounded-xl border border-slate-200 dark:border-slate-200">
                 <div class="flex items-center justify-between text-xs">
-                    <label class="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <label class="font-bold text-slate-700 dark:text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-magnifying-glass text-sky-500"></i>
                         <span>گەڕان لە لیستی مارکە هەبووەکانی پێشوو</span>
                     </label>
-                    <span class="text-[10px] text-slate-400 font-mono" x-text="allMakes.length + ' مارکە'"></span>
+                    <span class="text-[10px] text-slate-600 font-mono" x-text="allMakes.length + ' مارکە'"></span>
                 </div>
                 <input type="text" 
                        x-model="modalMakeSearch" 
                        placeholder="بگەڕێ لە مارکەکانی پێشوو (تۆیۆتا، نیسان، BMW...)" 
-                       class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold focus:border-sky-500">
+                       class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold focus:border-sky-500">
                 
                 <!-- Inline Make Edit Box (دەستکاریکردن یان نووسینی ناوی ئینگلیزی) -->
                 <div x-show="editingMake" x-cloak class="p-3 bg-amber-500/10 border border-amber-500/40 rounded-xl space-y-2">
@@ -1259,22 +1259,22 @@
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>دەستکاری ناوی مارکە: <strong x-text="editingMake?.name_kurdish"></strong></span>
                         </span>
-                        <button type="button" @click="cancelEditMake()" class="text-xs text-slate-400 hover:text-rose-500">
+                        <button type="button" @click="cancelEditMake()" class="text-xs text-slate-600 hover:text-rose-500">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">ناوی کوردی مارکە</label>
-                            <input type="text" x-model="editingMakeKurdish" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-bold">
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-600 mb-0.5">ناوی کوردی مارکە</label>
+                            <input type="text" x-model="editingMakeKurdish" class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900 font-bold">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">ناوی ئینگلیزی (بۆ ئەوەی خۆی بیهێنێت) *</label>
-                            <input type="text" x-model="editingMakeEnglish" dir="ltr" placeholder="ENGLISH NAME..." class="w-full bg-white dark:bg-slate-900 border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-sky-500 font-mono uppercase font-bold">
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-600 mb-0.5">ناوی ئینگلیزی (بۆ ئەوەی خۆی بیهێنێت) *</label>
+                            <input type="text" x-model="editingMakeEnglish" dir="ltr" placeholder="ENGLISH NAME..." class="w-full bg-white dark:bg-white border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-sky-500 font-mono uppercase font-bold">
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 pt-1">
-                        <button type="button" @click="cancelEditMake()" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded text-xs font-bold">پەشیمانبوونەوە</button>
+                        <button type="button" @click="cancelEditMake()" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-100 text-slate-700 dark:text-slate-700 rounded text-xs font-bold">پەشیمانبوونەوە</button>
                         <button type="button" @click="saveEditMake()" class="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded text-xs font-bold flex items-center gap-1 shadow">
                             <i class="fa-solid fa-floppy-disk"></i>
                             <span>پاشەکەوتکردن</span>
@@ -1284,24 +1284,24 @@
 
                 <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pt-1">
                     <template x-for="m in modalFilteredMakes" :key="m.id">
-                        <div class="inline-flex items-center border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg overflow-hidden group hover:border-sky-400 transition">
+                        <div class="inline-flex items-center border border-slate-200 dark:border-slate-300 bg-white dark:bg-white rounded-lg overflow-hidden group hover:border-sky-400 transition">
                             <button type="button" 
                                     @click="selectCarMake(m); showCarMakeModal = false;" 
-                                    class="text-[11px] px-2.5 py-1 text-slate-800 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-950/50 flex items-center gap-1.5 transition cursor-pointer">
+                                    class="text-[11px] px-2.5 py-1 text-slate-800 dark:text-slate-800 hover:bg-sky-50 dark:hover:bg-sky-50 flex items-center gap-1.5 transition cursor-pointer">
                                 <span class="font-bold" x-text="m.name_kurdish"></span>
-                                <span class="text-[10px] text-slate-400 font-mono" x-show="m.name_english" x-text="m.name_english"></span>
+                                <span class="text-[10px] text-slate-600 font-mono" x-show="m.name_english" x-text="m.name_english"></span>
                                 <span x-show="!m.name_english" class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">بێ ئینگلیزی</span>
                             </button>
                             <button type="button" 
                                     @click.stop="startEditMake(m)" 
                                     title="دەستکاری ناوی ئینگلیزی یان کوردی"
-                                    class="px-1.5 py-1 text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 border-r border-slate-200 dark:border-slate-800 transition">
+                                    class="px-1.5 py-1 text-slate-600 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-50 border-r border-slate-200 dark:border-slate-200 transition">
                                 <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                             </button>
                             <button type="button" 
                                     @click.stop="deleteCarMake(m)" 
                                     title="سڕینەوەی ئەم مارکەیە"
-                                    class="px-1.5 py-1 text-slate-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-r border-slate-200 dark:border-slate-800 transition">
+                                    class="px-1.5 py-1 text-slate-700 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-50 border-r border-slate-200 dark:border-slate-200 transition">
                                 <i class="fa-solid fa-trash-can text-[10px]"></i>
                             </button>
                         </div>
@@ -1310,21 +1310,21 @@
             </div>
 
             <!-- Add Truly New Make Form (با کارمەند خۆی بینوسێت) -->
-            <div class="space-y-3 pt-1 border-t border-slate-200 dark:border-slate-800">
-                <div class="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <div class="space-y-3 pt-1 border-t border-slate-200 dark:border-slate-200">
+                <div class="text-xs font-black text-slate-800 dark:text-slate-800 flex items-center gap-1.5">
                     <i class="fa-solid fa-plus-circle text-emerald-500"></i>
                     <span>یاخود تۆمارکردنی جۆری نوێ (ئەگەر لە سەرەوە نەبوو):</span>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ناوی کوردی مارکە *</label>
-                    <input type="text" x-model="newMakeKurdish" placeholder="مثلاً: چێری یان جێتۆر" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 font-bold">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-700 mb-1">ناوی کوردی مارکە *</label>
+                    <input type="text" x-model="newMakeKurdish" placeholder="مثلاً: چێری یان جێتۆر" class="w-full bg-slate-50 dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-900 font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ناوی ئینگلیزی (با کارمەند خۆی بینوسێت) *</label>
-                    <input type="text" x-model="newMakeEnglish" placeholder="مثلاً: CHERY یان JETOUR" dir="ltr" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 uppercase font-mono font-bold">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-700 mb-1">ناوی ئینگلیزی (با کارمەند خۆی بینوسێت) *</label>
+                    <input type="text" x-model="newMakeEnglish" placeholder="مثلاً: CHERY یان JETOUR" dir="ltr" class="w-full bg-slate-50 dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-900 uppercase font-mono font-bold">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="showCarMakeModal = false" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold rounded-xl">داخستن</button>
+                    <button type="button" @click="showCarMakeModal = false" class="px-4 py-2 bg-slate-100 dark:bg-slate-100 text-slate-600 dark:text-slate-600 text-xs font-bold rounded-xl">داخستن</button>
                     <button type="button" @click="addCarMake()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow">تۆمارکردنی مارکە</button>
                 </div>
             </div>
@@ -1332,29 +1332,29 @@
     </div>
 
     <!-- INLINE MODAL: Quick Add & Manage Car Color (Req 2A) -->
-    <div x-show="showCarColorModal" x-cloak class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="modal-interactive bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+    <div x-show="showCarColorModal" x-cloak class="fixed inset-0 bg-slate-50/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="modal-interactive bg-white dark:bg-white border border-slate-200 dark:border-slate-300 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-palette text-amber-500"></i>
                     <span>بەڕێوەبردن و زیادکردنی ڕەنگی ئۆتۆمبێل</span>
                 </h3>
-                <button type="button" @click="showCarColorModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" @click="showCarColorModal = false" class="text-slate-600 hover:text-slate-600 dark:hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <!-- Existing Colors Search & List (سێرچ و سڕینەوەی ڕەنگە هەبووەکان) -->
-            <div class="space-y-2 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div class="space-y-2 bg-slate-50 dark:bg-slate-50 p-3 rounded-xl border border-slate-200 dark:border-slate-200">
                 <div class="flex items-center justify-between text-xs">
-                    <label class="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <label class="font-bold text-slate-700 dark:text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-magnifying-glass text-amber-500"></i>
                         <span>گەڕان لە لیستی ڕەنگە هەبووەکانی پێشوو</span>
                     </label>
-                    <span class="text-[10px] text-slate-400 font-mono" x-text="allColors.length + ' ڕەنگ'"></span>
+                    <span class="text-[10px] text-slate-600 font-mono" x-text="allColors.length + ' ڕەنگ'"></span>
                 </div>
                 <input type="text" 
                        x-model="modalColorSearch" 
                        placeholder="بگەڕێ لە ڕەنگەکانی پێشوو (سپی، ڕەش، سوور...)" 
-                       class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-bold focus:border-amber-500">
+                       class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold focus:border-amber-500">
                 
                 <!-- Inline Color Edit Box (دەستکاریکردن یان نووسینی ناوی ئینگلیزی) -->
                 <div x-show="editingColor" x-cloak class="p-3 bg-amber-500/10 border border-amber-500/40 rounded-xl space-y-2">
@@ -1363,22 +1363,22 @@
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>دەستکاری ناوی ڕەنگ: <strong x-text="editingColor?.name_kurdish"></strong></span>
                         </span>
-                        <button type="button" @click="cancelEditColor()" class="text-xs text-slate-400 hover:text-rose-500">
+                        <button type="button" @click="cancelEditColor()" class="text-xs text-slate-600 hover:text-rose-500">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">ناوی کوردی ڕەنگ</label>
-                            <input type="text" x-model="editingColorKurdish" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-100 font-bold">
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-600 mb-0.5">ناوی کوردی ڕەنگ</label>
+                            <input type="text" x-model="editingColorKurdish" class="w-full bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-slate-900 font-bold">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">ناوی ئینگلیزی (بۆ ئەوەی خۆی بیهێنێت) *</label>
-                            <input type="text" x-model="editingColorEnglish" dir="ltr" placeholder="ENGLISH COLOR..." class="w-full bg-white dark:bg-slate-900 border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-amber-500 font-mono uppercase font-bold">
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-600 mb-0.5">ناوی ئینگلیزی (بۆ ئەوەی خۆی بیهێنێت) *</label>
+                            <input type="text" x-model="editingColorEnglish" dir="ltr" placeholder="ENGLISH COLOR..." class="w-full bg-white dark:bg-white border border-amber-500/60 rounded-lg px-2 py-1 text-xs text-amber-500 font-mono uppercase font-bold">
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 pt-1">
-                        <button type="button" @click="cancelEditColor()" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded text-xs font-bold">پەشیمانبوونەوە</button>
+                        <button type="button" @click="cancelEditColor()" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-100 text-slate-700 dark:text-slate-700 rounded text-xs font-bold">پەشیمانبوونەوە</button>
                         <button type="button" @click="saveEditColor()" class="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded text-xs font-bold flex items-center gap-1 shadow">
                             <i class="fa-solid fa-floppy-disk"></i>
                             <span>پاشەکەوتکردن</span>
@@ -1388,50 +1388,50 @@
 
                 <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pt-1">
                     <template x-for="c in modalFilteredColors" :key="c.id">
-                        <div class="inline-flex items-center border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg overflow-hidden group hover:border-amber-400 transition">
+                        <div class="inline-flex items-center border border-slate-200 dark:border-slate-300 bg-white dark:bg-white rounded-lg overflow-hidden group hover:border-amber-400 transition">
                             <button type="button" 
                                     @click="selectCarColor(c); showCarColorModal = false;" 
-                                    class="text-[11px] px-2.5 py-1 text-slate-800 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/50 flex items-center gap-1.5 transition cursor-pointer">
+                                    class="text-[11px] px-2.5 py-1 text-slate-800 dark:text-slate-800 hover:bg-amber-50 dark:hover:bg-amber-50 flex items-center gap-1.5 transition cursor-pointer">
                                 <span class="font-bold" x-text="c.name_kurdish"></span>
-                                <span class="text-[10px] text-slate-400 font-mono" x-show="c.name_english" x-text="c.name_english"></span>
+                                <span class="text-[10px] text-slate-600 font-mono" x-show="c.name_english" x-text="c.name_english"></span>
                                 <span x-show="!c.name_english" class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">بێ ئینگلیزی</span>
                             </button>
                             <button type="button" 
                                     @click.stop="startEditColor(c)" 
                                     title="دەستکاری ناوی ئینگلیزی یان کوردی"
-                                    class="px-1.5 py-1 text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 border-r border-slate-200 dark:border-slate-800 transition">
+                                    class="px-1.5 py-1 text-slate-600 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-50 border-r border-slate-200 dark:border-slate-200 transition">
                                 <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                             </button>
                             <button type="button" 
                                     @click.stop="deleteCarColor(c)" 
                                     title="سڕینەوەی ئەم ڕەنگە"
-                                    class="px-1.5 py-1 text-slate-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-r border-slate-200 dark:border-slate-800 transition">
+                                    class="px-1.5 py-1 text-slate-700 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-50 border-r border-slate-200 dark:border-slate-200 transition">
                                 <i class="fa-solid fa-trash-can text-[10px]"></i>
                             </button>
                         </div>
                     </template>
-                    <div x-show="modalFilteredColors.length === 0" class="w-full text-center py-2 text-xs text-slate-400">
+                    <div x-show="modalFilteredColors.length === 0" class="w-full text-center py-2 text-xs text-slate-600">
                         هیچ ڕەنگێک نەدۆزرایەوە.
                     </div>
                 </div>
             </div>
 
             <!-- Add Truly New Color Form -->
-            <div class="space-y-3 pt-1 border-t border-slate-200 dark:border-slate-800">
-                <div class="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <div class="space-y-3 pt-1 border-t border-slate-200 dark:border-slate-200">
+                <div class="text-xs font-black text-slate-800 dark:text-slate-800 flex items-center gap-1.5">
                     <i class="fa-solid fa-plus-circle text-amber-500"></i>
                     <span>یاخود تۆمارکردنی ڕەنگی نوێ (ئەگەر لە سەرەوە نەبوو):</span>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ناوی کوردی ڕەنگ *</label>
-                    <input type="text" x-model="newColorKurdish" placeholder="بۆ نموونە: ڕەساسی تۆخ، مەرەکەبی..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 font-bold">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-700 mb-1">ناوی کوردی ڕەنگ *</label>
+                    <input type="text" x-model="newColorKurdish" placeholder="بۆ نموونە: ڕەساسی تۆخ، مەرەکەبی..." class="w-full bg-slate-50 dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-900 font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ناوی ئینگلیزی ڕەنگ (با کارمەند خۆی بینوسێت)</label>
-                    <input type="text" x-model="newColorEnglish" placeholder="DARK GREY" dir="ltr" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 uppercase font-mono font-bold">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-700 mb-1">ناوی ئینگلیزی ڕەنگ (با کارمەند خۆی بینوسێت)</label>
+                    <input type="text" x-model="newColorEnglish" placeholder="DARK GREY" dir="ltr" class="w-full bg-slate-50 dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-900 uppercase font-mono font-bold">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="showCarColorModal = false" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold rounded-xl">داخستن</button>
+                    <button type="button" @click="showCarColorModal = false" class="px-4 py-2 bg-slate-100 dark:bg-slate-100 text-slate-600 dark:text-slate-600 text-xs font-bold rounded-xl">داخستن</button>
                     <button type="button" @click="addCarColor()" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow">زیادکردنی ڕەنگ</button>
                 </div>
             </div>
@@ -1439,22 +1439,22 @@
     </div>
 
     <!-- INLINE MODAL: Manage & Add Passport Issue Place -->
-    <div x-show="showPassportPlaceModal" x-cloak class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="modal-interactive bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+    <div x-show="showPassportPlaceModal" x-cloak class="fixed inset-0 bg-slate-50/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="modal-interactive bg-white dark:bg-white border border-slate-200 dark:border-slate-300 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-3">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-map-location-dot text-sky-500"></i>
                     <span>بەڕێوەبردن و زیادکردنی شوێنی دەرچوونی پاسپۆرت</span>
                 </h3>
-                <button type="button" @click="showPassportPlaceModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <button type="button" @click="showPassportPlaceModal = false" class="text-slate-600 hover:text-slate-600 dark:hover:text-slate-800">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <!-- Existing Places List with Edit & Delete -->
-            <div class="overflow-y-auto flex-1 space-y-2 max-h-56 border border-slate-200 dark:border-slate-800 rounded-xl p-2">
+            <div class="overflow-y-auto flex-1 space-y-2 max-h-56 border border-slate-200 dark:border-slate-200 rounded-xl p-2">
                 <table class="w-full text-right text-xs">
-                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                    <thead class="bg-slate-100 dark:bg-slate-100 text-slate-500 dark:text-slate-600">
                         <tr>
                             <th class="p-2">#</th>
                             <th class="p-2">ناوی شوێن / پارێزگا</th>
@@ -1462,15 +1462,15 @@
                             <th class="p-2 text-center">سڕینەوە</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-200">
                         <template x-for="(place, idx) in passportPlaces" :key="place.id">
-                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                <td class="p-2 font-mono text-slate-400" x-text="idx + 1"></td>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-100/50">
+                                <td class="p-2 font-mono text-slate-600" x-text="idx + 1"></td>
                                 <td class="p-2">
                                     <input type="text" 
                                            :id="'place_input_create_' + place.id"
                                            :value="place.name" 
-                                           class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1 text-xs w-full text-slate-900 dark:text-white font-bold focus:border-sky-500 focus:outline-none">
+                                           class="bg-white dark:bg-slate-100 border border-slate-200 dark:border-slate-300 rounded px-2.5 py-1 text-xs w-full text-slate-900 dark:text-slate-900 font-bold focus:border-sky-500 focus:outline-none">
                                 </td>
                                 <td class="p-2 text-center">
                                     <button type="button" 
@@ -1494,8 +1494,8 @@
             </div>
 
             <!-- Form to Add New Place -->
-            <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <h4 class="text-xs font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1">
+            <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-200">
+                <h4 class="text-xs font-bold text-sky-600 dark:text-sky-600 flex items-center gap-1">
                     <i class="fa-solid fa-plus-circle"></i> زیادکردنی شوێنی نوێ
                 </h4>
                 <div class="flex gap-2">
@@ -1503,7 +1503,7 @@
                            x-model="newPassportPlaceName" 
                            @keydown.enter.prevent="addPassportPlace()" 
                            placeholder="ناوی شوێن بنووسە (مثلاً: زاخۆ، سۆران...)" 
-                           class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 font-bold focus:border-sky-500 focus:outline-none">
+                           class="flex-1 bg-slate-50 dark:bg-slate-50 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-900 font-bold focus:border-sky-500 focus:outline-none">
                     <button type="button" 
                             @click="addPassportPlace()" 
                             class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
@@ -1515,26 +1515,26 @@
     </div>
 
     <!-- MODAL: Incomplete Previous Transaction & Legal Block/Alert Guard -->
-    <div x-show="showAlertGuardModal" x-cloak class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 border-2 border-rose-500/80 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-right ring-4 ring-rose-500/20" @click.away="showAlertGuardModal = false">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                <h3 class="text-base font-black text-rose-600 dark:text-rose-400 flex items-center gap-2">
+    <div x-show="showAlertGuardModal" x-cloak class="fixed inset-0 bg-slate-50/85 backdrop-blur-md z-[200] flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-white border-2 border-rose-500/80 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-right ring-4 ring-rose-500/20" @click.away="showAlertGuardModal = false">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-3">
+                <h3 class="text-base font-black text-rose-600 dark:text-rose-600 flex items-center gap-2">
                     <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center">
                         <i class="fa-solid fa-shield-exclamation"></i>
                     </span>
                     <span>ئاگاداری و ڕێگری لە تۆمارکردنی مامەڵە!</span>
                 </h3>
-                <button type="button" @click="showAlertGuardModal = false" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" @click="showAlertGuardModal = false" class="text-slate-600 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <div class="space-y-3 text-xs">
                 <template x-if="hasIncompletePrevious">
-                    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500/60 space-y-1.5">
-                        <div class="font-black text-rose-700 dark:text-rose-300 text-sm flex items-center gap-1.5">
+                    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-50 border-2 border-rose-500/60 space-y-1.5">
+                        <div class="font-black text-rose-700 dark:text-rose-700 text-sm flex items-center gap-1.5">
                             <i class="fa-solid fa-triangle-exclamation"></i>
                             <span>تۆ لە جاری پێشوو هەموو ڕێکارەکانت ئەنجام نەداوە!</span>
                         </div>
-                        <p class="text-slate-700 dark:text-slate-200 font-bold leading-relaxed" x-text="incompletePreviousWarning"></p>
+                        <p class="text-slate-700 dark:text-slate-800 font-bold leading-relaxed" x-text="incompletePreviousWarning"></p>
                         <template x-if="incompletePrevious">
                             <div class="pt-1">
                                 <a :href="'/transactions/' + incompletePrevious.id" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition">
@@ -1547,15 +1547,15 @@
                 </template>
 
                 <template x-for="blk in legalBlocks" :key="blk.id">
-                    <div :class="blk.block_type === 'block' ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-500/70' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-500/70'"
+                    <div :class="blk.block_type === 'block' ? 'bg-rose-50 dark:bg-rose-50 border-rose-500/70' : 'bg-amber-50 dark:bg-amber-50 border-amber-500/70'"
                          class="p-3.5 rounded-xl border-2 space-y-1.5">
                         <div class="font-black text-sm flex items-center gap-1.5"
-                             :class="blk.block_type === 'block' ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'">
+                             :class="blk.block_type === 'block' ? 'text-rose-700 dark:text-rose-700' : 'text-amber-700 dark:text-amber-700'">
                             <i class="fa-solid" :class="blk.block_type === 'block' ? 'fa-ban' : 'fa-bell'"></i>
                             <span x-text="blk.block_type === 'block' ? 'ڕاگرتنی یاسایی لەلایەن ئەدمینەوە (قەدەغەکردن)' : 'تێبینی و ئاگادارکردنەوەی ئەدمین'"></span>
                         </div>
-                        <p class="text-slate-800 dark:text-slate-100 font-bold leading-relaxed" x-text="blk.reason"></p>
-                        <div class="text-[10px] text-slate-500 dark:text-slate-400">
+                        <p class="text-slate-800 dark:text-slate-900 font-bold leading-relaxed" x-text="blk.reason"></p>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-600">
                             لەلایەن: <strong x-text="blk.created_by || 'ئەدمین'"></strong>
                             <span x-show="blk.created_at" class="font-mono mr-1" x-text="'(' + blk.created_at + ')'"></span>
                         </div>
@@ -1563,7 +1563,7 @@
                 </template>
             </div>
 
-            <button type="button" @click="showAlertGuardModal = false" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl transition cursor-pointer">
+            <button type="button" @click="showAlertGuardModal = false" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-white font-black text-xs rounded-xl transition cursor-pointer">
                 تێگەیشتم (داخستن)
             </button>
         </div>

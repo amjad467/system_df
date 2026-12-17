@@ -13,8 +13,8 @@
         body { font-family: 'Vazirmatn', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-slate-900 border border-red-500/30 rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white border border-red-500/30 rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
         <div class="absolute -top-12 -right-12 w-40 h-40 bg-red-600/10 rounded-full blur-2xl"></div>
         <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-red-500/10 rounded-full blur-2xl"></div>
 
@@ -22,23 +22,23 @@
             <i class="fa-solid fa-shield-halved"></i>
         </div>
 
-        <h1 class="text-2xl font-black text-white mb-2">دەستگەیشتن بە سیستەم ڕاگیراوە</h1>
-        <p class="text-sm text-slate-400 mb-6">
+        <h1 class="text-2xl font-black text-slate-900 mb-2">دەستگەیشتن بە سیستەم ڕاگیراوە</h1>
+        <p class="text-sm text-slate-600 mb-6">
             ناونیشانی ئایپییەکەت لە لایەن قەڵغانی ئەمنیی بەڕێوەبەرایەتی گومرگەوە بە شێوەیەکی کاتی بلۆک کراوە.
         </p>
 
-        <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 text-xs text-right space-y-2 mb-6">
-            <div class="flex justify-between items-center text-slate-400">
+        <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200 text-xs text-right space-y-2 mb-6">
+            <div class="flex justify-between items-center text-slate-600">
                 <span>ئایپی بلۆککراو:</span>
-                <span class="font-mono text-red-400 font-bold">{{ $ip }}</span>
+                <span class="font-mono text-red-600 font-bold">{{ $ip }}</span>
             </div>
-            <div class="flex justify-between items-center text-slate-400">
+            <div class="flex justify-between items-center text-slate-600">
                 <span>هۆکار:</span>
-                <span class="text-slate-200">{{ $reason }}</span>
+                <span class="text-slate-800">{{ $reason }}</span>
             </div>
-            <div class="flex justify-between items-center text-slate-400">
+            <div class="flex justify-between items-center text-slate-600">
                 <span>ماوەی ڕاگرتن:</span>
-                <span class="text-amber-400 font-bold">{{ $until }}</span>
+                <span class="text-amber-600 font-bold">{{ $until }}</span>
             </div>
         </div>
 
@@ -46,7 +46,7 @@
             ئەگەر پێت وایە ئەمە بە هەڵە ڕوویداوە، تکایە پەیوەندی بە کارگێڕی گشتی سیستەم لە بەڕێوەبەرایەتی گومرگی سلێمانی بکە.
         </p>
 
-        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-300 text-xs font-bold transition">
             <i class="fa-solid fa-arrow-rotate-right"></i>
             <span>دووبارە تاقیکردنەوە</span>
         </a>

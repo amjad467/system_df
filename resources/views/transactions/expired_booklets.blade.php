@@ -161,7 +161,7 @@
 }">
 
     <!-- Top Navigation Tabs (Expired Booklets vs Batch Analytics) -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-200 pb-3">
         <div class="flex items-center gap-2">
             <a href="{{ route('transactions.expired_booklets') }}" 
                class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-black shadow-md shadow-rose-600/30 flex items-center gap-2">
@@ -169,8 +169,8 @@
                 <span>لیستی دەفتەرە بەسەرچووەکان</span>
             </a>
             <a href="{{ route('booklet_notices.index') }}" 
-               class="px-4 py-2 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-white rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-800 transition flex items-center gap-2 shadow-sm">
-                <i class="fa-solid fa-chart-pie text-sky-600 dark:text-sky-400"></i>
+               class="px-4 py-2 bg-white dark:bg-white text-slate-700 dark:text-slate-700 hover:text-sky-600 dark:hover:text-slate-900 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-200 transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-chart-pie text-sky-600 dark:text-sky-600"></i>
                 <span>ئامار و بەدواداچوونی وەجبەکان</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 font-mono font-bold">WhatsApp/Viber</span>
             </a>
@@ -181,7 +181,7 @@
                 <i class="fa-solid fa-plus-circle"></i>
                 <span>تۆمارکردنی نوێ</span>
             </a>
-            <a href="{{ route('transactions.index') }}" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 transition flex items-center gap-1.5">
+            <a href="{{ route('transactions.index') }}" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-list-check"></i>
                 <span>گشت مامەڵەکان</span>
             </a>
@@ -192,121 +192,121 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Expired Count -->
         <a href="{{ route('transactions.expired_booklets', ['status' => 'expired', 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-           class="p-5 rounded-2xl border transition {{ $status === 'expired' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 ring-2 ring-rose-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-rose-400' }}">
+           class="p-5 rounded-2xl border transition {{ $status === 'expired' ? 'bg-rose-50 dark:bg-rose-50 border-rose-500 ring-2 ring-rose-500/50 shadow-md' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-rose-400' }}">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-bold text-rose-700 dark:text-rose-400 block mb-1">بەسەرچووەکان (دەستبەجێ پێویست بە تازەکردنەوە)</span>
-                    <span class="text-3xl font-black text-rose-600 dark:text-rose-400 font-mono">{{ number_format($expiredCount) }}</span>
+                    <span class="text-xs font-bold text-rose-700 dark:text-rose-600 block mb-1">بەسەرچووەکان (دەستبەجێ پێویست بە تازەکردنەوە)</span>
+                    <span class="text-3xl font-black text-rose-600 dark:text-rose-600 font-mono">{{ number_format($expiredCount) }}</span>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
             </div>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 block">بەرواری بەسەرچوونیان پێش ئەمڕۆ بووە</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-600 mt-2 block">بەرواری بەسەرچوونیان پێش ئەمڕۆ بووە</span>
         </a>
 
         <!-- Expiring Soon Count -->
         <a href="{{ route('transactions.expired_booklets', ['status' => 'expiring_soon', 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-           class="p-5 rounded-2xl border transition {{ $status === 'expiring_soon' ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 ring-2 ring-amber-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-400' }}">
+           class="p-5 rounded-2xl border transition {{ $status === 'expiring_soon' ? 'bg-amber-50 dark:bg-amber-50 border-amber-500 ring-2 ring-amber-500/50 shadow-md' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-amber-400' }}">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-bold text-amber-700 dark:text-amber-400 block mb-1">لە ٣٠ ڕۆژی داهاتوودا بەسەردەچن</span>
-                    <span class="text-3xl font-black text-amber-600 dark:text-amber-400 font-mono">{{ number_format($expiringSoonCount) }}</span>
+                    <span class="text-xs font-bold text-amber-700 dark:text-amber-600 block mb-1">لە ٣٠ ڕۆژی داهاتوودا بەسەردەچن</span>
+                    <span class="text-3xl font-black text-amber-600 dark:text-amber-600 font-mono">{{ number_format($expiringSoonCount) }}</span>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-clock"></i>
                 </div>
             </div>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 block">ئاگاداری بۆ تازەکردنەوەی پێشوەختە</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-600 mt-2 block">ئاگاداری بۆ تازەکردنەوەی پێشوەختە</span>
         </a>
 
         <!-- Total Count -->
         <a href="{{ route('transactions.expired_booklets', ['status' => 'all', 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-           class="p-5 rounded-2xl border transition {{ $status === 'all' && ($guarantorFilter ?? 'all') !== 'guarantor_only' ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-500 ring-2 ring-sky-500/50 shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-sky-400' }}">
+           class="p-5 rounded-2xl border transition {{ $status === 'all' && ($guarantorFilter ?? 'all') !== 'guarantor_only' ? 'bg-sky-50 dark:bg-sky-50 border-sky-500 ring-2 ring-sky-500/50 shadow-md' : 'bg-white dark:bg-white border-slate-200 dark:border-slate-200 hover:border-sky-400' }}">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-bold text-sky-700 dark:text-sky-400 block mb-1">کۆی گشتی بەدواداچوون</span>
-                    <span class="text-3xl font-black text-sky-600 dark:text-sky-400 font-mono">{{ number_format($totalCount) }}</span>
+                    <span class="text-xs font-bold text-sky-700 dark:text-sky-600 block mb-1">کۆی گشتی بەدواداچوون</span>
+                    <span class="text-3xl font-black text-sky-600 dark:text-sky-600 font-mono">{{ number_format($totalCount) }}</span>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-book-bookmark"></i>
                 </div>
             </div>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 block">بەسەرچوو + لە ٣٠ ڕۆژدا بەسەرچوو</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-600 mt-2 block">بەسەرچوو + لە ٣٠ ڕۆژدا بەسەرچوو</span>
         </a>
 
         <!-- Guarantor Expirations Dedicated Card -->
         <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'notice_status' => request('notice_status'), 'guarantor_filter' => ($guarantorFilter ?? 'all') === 'guarantor_only' ? 'all' : 'guarantor_only']) }}" 
-           class="p-5 rounded-2xl border transition {{ ($guarantorFilter ?? 'all') === 'guarantor_only' ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 ring-2 ring-indigo-500/60 shadow-lg' : 'bg-white dark:bg-slate-900 border-indigo-300/60 dark:border-indigo-800/70 hover:border-indigo-500' }}">
+           class="p-5 rounded-2xl border transition {{ ($guarantorFilter ?? 'all') === 'guarantor_only' ? 'bg-indigo-50 dark:bg-indigo-50 border-indigo-500 ring-2 ring-indigo-500/60 shadow-lg' : 'bg-white dark:bg-white border-indigo-300/60 dark:border-indigo-800/70 hover:border-indigo-500' }}">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-black text-indigo-700 dark:text-indigo-300 block mb-1">بەسەرچوونی دەفتەرە کەفیلدارەکان</span>
-                    <span class="text-3xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{{ number_format($guarantorExpiredCount ?? 0) }}</span>
+                    <span class="text-xs font-black text-indigo-700 dark:text-indigo-700 block mb-1">بەسەرچوونی دەفتەرە کەفیلدارەکان</span>
+                    <span class="text-3xl font-black text-indigo-600 dark:text-indigo-600 font-mono">{{ number_format($guarantorExpiredCount ?? 0) }}</span>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-user-shield"></i>
                 </div>
             </div>
-            <span class="text-[11px] text-indigo-600/80 dark:text-indigo-300/80 mt-2 block font-bold">بە جیا + واتسئەپ و ڤایبەری کەفیل</span>
+            <span class="text-[11px] text-indigo-600/80 dark:text-indigo-700/80 mt-2 block font-bold">بە جیا + واتسئەپ و ڤایبەری کەفیل</span>
         </a>
     </div>
 
     <!-- Notice Campaign Filter Bar (ئاگادارکراو / نەنێردراو) -->
-    <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-black text-slate-700 dark:text-slate-300 ml-1">
-                <i class="fa-solid fa-paper-plane text-sky-600 dark:text-sky-400"></i> فلتەری نامەکان:
+            <span class="text-xs font-black text-slate-700 dark:text-slate-700 ml-1">
+                <i class="fa-solid fa-paper-plane text-sky-600 dark:text-sky-600"></i> فلتەری نامەکان:
             </span>
 
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'all', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? 'all') === 'all' ? 'bg-slate-800 text-white dark:bg-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? 'all') === 'all' ? 'bg-slate-100 text-slate-900 dark:bg-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-700 hover:bg-slate-200' }}">
                 گشت دەفتەرەکان ({{ $totalCount }})
             </a>
 
             <!-- Unnotified Leads (Fresh) -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unnotified', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($noticeStatus ?? '') === 'unnotified' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-800 hover:bg-sky-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($noticeStatus ?? '') === 'unnotified' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 dark:bg-sky-50 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-800 hover:bg-sky-100' }}">
                 <i class="fa-solid fa-sparkles"></i>
                 <span>نەنێردراوەکان / نوێ ({{ $unnotifiedCount }})</span>
             </a>
 
             <!-- Notified -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'notified', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? '') === 'notified' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-800 hover:bg-indigo-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($noticeStatus ?? '') === 'notified' ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-50 dark:bg-indigo-50 text-indigo-700 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-800 hover:bg-indigo-100' }}">
                 ئاگادارکراوەکان ({{ $notifiedCount }})
             </a>
 
             <!-- Attended (Green) -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'attended', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'attended' ? 'bg-emerald-600 text-white shadow' : 'bg-emerald-50 dark:bg-emerald-50 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100' }}">
                 <i class="fa-solid fa-circle-check"></i>
                 <span>هاتووە 🟢 ({{ $attendedNoticesCount }})</span>
             </a>
 
             <!-- Unattended (Red) -->
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'unattended', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-800 hover:bg-rose-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'bg-rose-50 dark:bg-rose-50 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-800 hover:bg-rose-100' }}">
                 <i class="fa-solid fa-clock"></i>
                 <span>نەهاتووە 🔴 ({{ $unattendedNoticesCount }})</span>
             </a>
         </div>
 
         <!-- Guarantor Separation Tabs (جیاکردنەوەی دەفتەرە کەفیلدارەکان لە ئاساییەکان) -->
-        <div class="flex items-center gap-2 flex-wrap border-t md:border-t-0 pt-2 md:pt-0 border-slate-200 dark:border-slate-800">
-            <span class="text-xs font-black text-indigo-700 dark:text-indigo-400 ml-1">
+        <div class="flex items-center gap-2 flex-wrap border-t md:border-t-0 pt-2 md:pt-0 border-slate-200 dark:border-slate-200">
+            <span class="text-xs font-black text-indigo-700 dark:text-indigo-600 ml-1">
                 <i class="fa-solid fa-user-shield"></i> جۆری دەفتەر:
             </span>
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'all']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? 'all') === 'all' ? 'bg-slate-800 text-white dark:bg-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? 'all') === 'all' ? 'bg-slate-100 text-slate-900 dark:bg-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-700' }}">
                 هەمووی
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'guarantor_only']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($guarantorFilter ?? '') === 'guarantor_only' ? 'bg-indigo-600 text-white shadow-lg ring-2 ring-indigo-400' : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-2 border-indigo-400/60 hover:bg-indigo-100' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 {{ ($guarantorFilter ?? '') === 'guarantor_only' ? 'bg-indigo-600 text-white shadow-lg ring-2 ring-indigo-400' : 'bg-indigo-50 dark:bg-indigo-50 text-indigo-700 dark:text-indigo-300 border-2 border-indigo-400/60 hover:bg-indigo-100' }}">
                 <i class="fa-solid fa-user-shield"></i>
                 <span>تەنها کەفیلدارەکان ({{ $guarantorExpiredCount ?? 0 }})</span>
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => $noticeStatus, 'guarantor_filter' => 'normal_only']) }}" 
-               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? '') === 'normal_only' ? 'bg-slate-700 text-white shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' }}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ ($guarantorFilter ?? '') === 'normal_only' ? 'bg-slate-200 text-white shadow' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300' }}">
                 ئاساییەکان ({{ $normalExpiredCount ?? 0 }})
             </a>
         </div>
@@ -324,25 +324,25 @@
                     :class="selectedIds.length > 0 ? 'ring-2 ring-emerald-400 ring-offset-2' : ''">
                 <i class="fa-brands fa-whatsapp"></i>
                 <span>ناردنی وەجبە</span>
-                <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-white font-mono" x-text="selectedIds.length"></span>
+                <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-slate-900 font-mono" x-text="selectedIds.length"></span>
             </button>
         </div>
     </div>
 
     <!-- Search and Filter Bar -->
-    <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4">
+    <div class="bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4">
         <!-- Status Tabs -->
         <div class="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
             <a href="{{ route('transactions.expired_booklets', ['status' => 'expired', 'search' => request('search'), 'year' => request('year'), 'year_type' => request('year_type'), 'notice_status' => request('notice_status')]) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expired' ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expired' ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-300' }}">
                 <i class="fa-solid fa-circle-exclamation text-xs"></i> بەسەرچووەکان ({{ $expiredCount }})
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => 'expiring_soon', 'search' => request('search'), 'year' => request('year'), 'year_type' => request('year_type'), 'notice_status' => request('notice_status')]) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expiring_soon' ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'expiring_soon' ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-300' }}">
                 <i class="fa-solid fa-clock text-xs"></i> لە ٣٠ ڕۆژدا ({{ $expiringSoonCount }})
             </a>
             <a href="{{ route('transactions.expired_booklets', ['status' => 'all', 'search' => request('search'), 'year' => request('year'), 'year_type' => request('year_type'), 'notice_status' => request('notice_status')]) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'all' ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap {{ $status === 'all' ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30' : 'bg-slate-100 dark:bg-slate-100 text-slate-700 dark:text-slate-300 hover:text-white border border-slate-300 dark:border-slate-300' }}">
                 <i class="fa-solid fa-layer-group text-xs"></i> هەمووی ({{ $totalCount }})
             </a>
         </div>
@@ -353,7 +353,7 @@
             <input type="hidden" name="notice_status" value="{{ $noticeStatus }}">
 
             <!-- Year select -->
-            <select name="year" onchange="this.form.submit()" class="bg-slate-100 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2.5 focus:border-sky-500 focus:outline-none">
+            <select name="year" onchange="this.form.submit()" class="bg-slate-100 dark:bg-slate-100 text-xs text-slate-800 dark:text-slate-800 rounded-xl border border-slate-300 dark:border-slate-300 px-3 py-2.5 focus:border-sky-500 focus:outline-none">
                 <option value="">هەموو ساڵەکان</option>
                 @foreach(['2026', '2025', '2024', '2023'] as $y)
                     <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>ساڵی {{ $y }}</option>
@@ -361,7 +361,7 @@
             </select>
 
             <!-- Year Type Toggle -->
-            <select name="year_type" onchange="this.form.submit()" class="bg-slate-100 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2.5 focus:border-sky-500 focus:outline-none">
+            <select name="year_type" onchange="this.form.submit()" class="bg-slate-100 dark:bg-slate-100 text-xs text-slate-800 dark:text-slate-800 rounded-xl border border-slate-300 dark:border-slate-300 px-3 py-2.5 focus:border-sky-500 focus:outline-none">
                 <option value="end_date" {{ request('year_type', 'end_date') == 'end_date' ? 'selected' : '' }}>بەپێی بەرواری کۆتا (بەسەرچوون)</option>
                 <option value="transaction_date" {{ request('year_type') == 'transaction_date' ? 'selected' : '' }}>بەپێی بەرواری سەرەتا (دەرهێنان)</option>
             </select>
@@ -369,15 +369,15 @@
             <div class="relative flex-1 sm:w-64">
                 <input type="text" name="search" value="{{ request('search') }}" 
                        placeholder="گەڕان (تابلۆ، هاووڵاتی، شاسی، دەفتەر)..." 
-                       class="w-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-500 rounded-xl border border-slate-300 dark:border-slate-700 pr-9 pl-3 py-2.5 focus:border-sky-500 focus:outline-none">
-                <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-xs text-slate-400"></i>
+                       class="w-full bg-slate-100 dark:bg-slate-100 text-xs text-slate-900 dark:text-slate-900 placeholder-slate-500 rounded-xl border border-slate-300 dark:border-slate-300 pr-9 pl-3 py-2.5 focus:border-sky-500 focus:outline-none">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-xs text-slate-600"></i>
             </div>
             
             <button type="submit" class="px-3.5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition">
                 بگەڕێ
             </button>
             @if(request('search') || request('year') || request('notice_status'))
-                <a href="{{ route('transactions.expired_booklets', ['status' => $status]) }}" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl transition">
+                <a href="{{ route('transactions.expired_booklets', ['status' => $status]) }}" class="px-3 py-2.5 bg-slate-200 dark:bg-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl transition">
                     پاککردنەوە
                 </a>
             @endif
@@ -385,10 +385,10 @@
     </div>
 
     <!-- Results Table with Checkbox & WhatsApp Integration -->
-    <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+    <div class="bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-2xl shadow-xl overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs text-slate-800 dark:text-slate-300">
-                <thead class="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-800 text-[11px] font-black">
+            <table class="w-full text-right text-xs text-slate-800 dark:text-slate-700">
+                <thead class="bg-slate-100 dark:bg-slate-50 text-slate-700 dark:text-slate-600 uppercase border-b border-slate-200 dark:border-slate-200 text-[11px] font-black">
                     <tr>
                         <th class="p-3.5 text-center w-10">
                             <input type="checkbox" x-model="selectAll" @change="toggleSelectAll()" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 cursor-pointer">
@@ -404,7 +404,7 @@
                         <th class="p-3.5 text-center">کرداری خێرا</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-medium">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-200 font-medium">
                     @forelse($transactions as $tx)
                         @php
                             $todayDay = now()->startOfDay();
@@ -418,14 +418,14 @@
                             $normGuarantorPhone = \App\Models\BookletNotice::normalizePhoneNumber($tx->guarantor_phone);
                             $waGuarantorMsg = urlencode("بەڕێز ({$tx->guarantor_name}) وەک کەفیلی هاووڵاتی ({$tx->visitor_name})، دەفتەری ئۆتۆمبێلی ژمارە ({$tx->plate_number}) ژمارە دەفتەر ({$tx->booklet_number}) لە بەرواری ({$tx->end_date?->format('Y-m-d')}) بەسەرچووە؛ تکایە بە زووترین کات پابەندبن بە گەڕاندنەوەی ئۆتۆمبێلەکە بۆ بەڕێوەبەرایەتی گومرگی سلێمانی.");
                         @endphp
-                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition" :class="selectedIds.includes({{ $tx->id }}) ? 'bg-sky-50/70 dark:bg-sky-950/30' : ''">
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-100/40 transition" :class="selectedIds.includes({{ $tx->id }}) ? 'bg-sky-50/70 dark:bg-sky-50' : ''">
                             <!-- Checkbox -->
                             <td class="p-3.5 text-center">
                                 <input type="checkbox" value="{{ $tx->id }}" x-model="selectedIds" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 cursor-pointer">
                             </td>
 
                             <!-- Barcode -->
-                            <td class="p-3.5 font-mono text-sky-700 dark:text-sky-400 font-bold whitespace-nowrap">
+                            <td class="p-3.5 font-mono text-sky-700 dark:text-sky-600 font-bold whitespace-nowrap">
                                 <a href="{{ route('transactions.show', $tx->id) }}" class="hover:underline flex items-center gap-1">
                                     <i class="fa-solid fa-barcode text-xs"></i>
                                     <span>{{ $tx->barcode }}</span>
@@ -434,12 +434,12 @@
 
                             <!-- Visitor Name -->
                             <td class="p-3.5">
-                                <div class="font-black text-slate-950 dark:text-white">{{ $tx->visitor_name }}</div>
+                                <div class="font-black text-slate-950 dark:text-slate-900">{{ $tx->visitor_name }}</div>
                                 @if($tx->visitor_name_eng)
-                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono" dir="ltr">{{ $tx->visitor_name_eng }}</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-600 font-mono" dir="ltr">{{ $tx->visitor_name_eng }}</div>
                                 @endif
                                 @if($tx->phone_number)
-                                    <div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-1 font-bold mt-0.5" dir="ltr">
+                                    <div class="text-[11px] text-emerald-700 dark:text-emerald-600 font-mono flex items-center gap-1 font-bold mt-0.5" dir="ltr">
                                         <i class="fa-solid fa-phone text-[9px]"></i> {{ $tx->phone_number }}
                                     </div>
                                 @endif
@@ -449,7 +449,7 @@
                                         <span>کەفیل: {{ $tx->guarantor_name ?: '-' }} ({{ $tx->citizen_country ?: '-' }})</span>
                                     </div>
                                     @if($tx->guarantor_phone)
-                                        <div class="text-[10px] text-indigo-600 dark:text-indigo-300 font-mono flex items-center gap-1 font-bold mt-0.5" dir="ltr">
+                                        <div class="text-[10px] text-indigo-600 dark:text-indigo-700 font-mono flex items-center gap-1 font-bold mt-0.5" dir="ltr">
                                             <i class="fa-solid fa-phone text-[9px]"></i> {{ $tx->guarantor_phone }}
                                         </div>
                                     @endif
@@ -458,27 +458,27 @@
 
                             <!-- Plate -->
                             <td class="p-3.5 whitespace-nowrap">
-                                <span class="font-mono font-black text-slate-900 dark:text-emerald-400 bg-slate-100 dark:bg-emerald-950/60 border border-slate-300 dark:border-emerald-500/30 px-2 py-0.5 rounded text-xs">
+                                <span class="font-mono font-black text-slate-900 dark:text-emerald-600 bg-slate-100 dark:bg-emerald-50 border border-slate-300 dark:border-emerald-500/30 px-2 py-0.5 rounded text-xs">
                                     {{ $tx->plate_number }}
                                 </span>
-                                <span class="text-[11px] text-slate-600 dark:text-slate-400 block mt-0.5">{{ $tx->plateType->name_kurdish ?? '' }}</span>
+                                <span class="text-[11px] text-slate-600 dark:text-slate-600 block mt-0.5">{{ $tx->plateType->name_kurdish ?? '' }}</span>
                             </td>
 
                             <!-- Car Make / Model -->
                             <td class="p-3.5">
-                                <div class="font-bold text-slate-900 dark:text-slate-200">{{ $tx->carMake->name_kurdish ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-600 dark:text-slate-400 font-mono">مۆدێل: {{ $tx->model_year ?? '-' }}</div>
+                                <div class="font-bold text-slate-900 dark:text-slate-800">{{ $tx->carMake->name_kurdish ?? '-' }}</div>
+                                <div class="text-[11px] text-slate-600 dark:text-slate-600 font-mono">مۆدێل: {{ $tx->model_year ?? '-' }}</div>
                             </td>
 
                             <!-- Booklet Number -->
-                            <td class="p-3.5 font-mono font-black text-amber-700 dark:text-amber-400 whitespace-nowrap">
+                            <td class="p-3.5 font-mono font-black text-amber-700 dark:text-amber-600 whitespace-nowrap">
                                 {{ $tx->booklet_number ?? 'تۆمارنەکراوە' }}
                             </td>
 
                             <!-- End Date -->
                             <td class="p-3.5 font-mono text-xs whitespace-nowrap">
                                 @if($tx->end_date)
-                                    <div class="font-bold {{ $isPast ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400' }}">
+                                    <div class="font-bold {{ $isPast ? 'text-rose-700 dark:text-rose-600' : 'text-amber-700 dark:text-amber-600' }}">
                                         {{ $tx->end_date->format('Y-m-d') }}
                                     </div>
                                     <div class="text-[10px] text-slate-500">
@@ -524,7 +524,7 @@
                                         {{ $tx->latestBookletNotice->batch_name ?: $tx->latestBookletNotice->batch_code }}
                                     </div>
                                 @else
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-100 text-slate-600 dark:text-slate-600 border border-slate-300 dark:border-slate-300">
                                         نەنێردراو
                                     </span>
                                 @endif
@@ -581,7 +581,7 @@
 
                                     <a href="{{ route('transactions.show', $tx->id) }}" 
                                        title="بینینی تەواوی مامەڵە" 
-                                       class="px-2 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg text-xs transition">
+                                       class="px-2 py-1.5 bg-slate-200 dark:bg-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-lg text-xs transition">
                                         <i class="fa-solid fa-eye"></i>
                                     </a>
                                 </div>
@@ -590,10 +590,10 @@
                     @empty
                         <tr>
                             <td colspan="10" class="p-8 text-center text-slate-500">
-                                <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-2xl text-slate-500 mb-3">
+                                <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-100 mx-auto flex items-center justify-center text-2xl text-slate-500 mb-3">
                                     <i class="fa-solid fa-circle-check"></i>
                                 </div>
-                                <span class="font-bold block text-sm text-slate-700 dark:text-slate-300">هیچ دەفتەرێکی بەسەرچوو نەدۆزرایەوە!</span>
+                                <span class="font-bold block text-sm text-slate-700 dark:text-slate-700">هیچ دەفتەرێکی بەسەرچوو نەدۆزرایەوە!</span>
                             </td>
                         </tr>
                     @endforelse
@@ -602,7 +602,7 @@
         </div>
 
         @if($transactions->hasPages())
-            <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
+            <div class="p-4 border-t border-slate-200 dark:border-slate-200 bg-slate-50 dark:bg-slate-50/60">
                 {{ $transactions->links() }}
             </div>
         @endif
@@ -611,19 +611,19 @@
     <!-- ============================================== -->
     <!-- Batch Dispatch Modal (ناردنی وەجبە بە واتسئەپ و ڤایبەر) -->
     <!-- ============================================== -->
-    <div x-show="showBatchModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+    <div x-show="showBatchModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-white border border-slate-200 dark:border-slate-200 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-3">
                 <div class="flex items-center gap-2">
                     <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg shadow-sm">
                         <i class="fa-brands fa-whatsapp"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-black text-slate-900 dark:text-white">ئامادەکردنی ناردنی وەجبەی نوێ</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">ناردنی ئاگادارکردنەوە بۆ دەفتەرە بەسەرچووەکان و چاودێری هاتنیان</p>
+                        <h3 class="text-base font-black text-slate-900 dark:text-slate-900">ئامادەکردنی ناردنی وەجبەی نوێ</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-600">ناردنی ئاگادارکردنەوە بۆ دەفتەرە بەسەرچووەکان و چاودێری هاتنیان</p>
                     </div>
                 </div>
-                <button type="button" @click="showBatchModal = false" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">
+                <button type="button" @click="showBatchModal = false" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-100 text-slate-500 hover:text-slate-900 dark:hover:text-slate-900 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -631,7 +631,7 @@
             <!-- Settings Form (Before Commit) -->
             <template x-if="!batchResult">
                 <div class="space-y-4">
-                    <div class="bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 p-3 rounded-2xl flex items-center justify-between text-xs text-sky-800 dark:text-sky-300">
+                    <div class="bg-sky-50 dark:bg-sky-50 border border-sky-200 dark:border-sky-800 p-3 rounded-2xl flex items-center justify-between text-xs text-sky-800 dark:text-sky-700">
                         <span class="font-bold flex items-center gap-1.5">
                             <i class="fa-solid fa-users"></i> ژمارەی هاووڵاتیانی دەستنیشانکراو:
                         </span>
@@ -640,12 +640,12 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ناوی وەجبە:</label>
-                            <input type="text" x-model="batchName" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-700 mb-1">ناوی وەجبە:</label>
+                            <input type="text" x-model="batchName" class="w-full bg-slate-100 dark:bg-slate-100 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-slate-900 focus:outline-none focus:border-sky-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">کەناڵی پەیوەندی:</label>
-                            <select x-model="channel" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-700 mb-1">کەناڵی پەیوەندی:</label>
+                            <select x-model="channel" class="w-full bg-slate-100 dark:bg-slate-100 border border-slate-300 dark:border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-slate-900 focus:outline-none focus:border-sky-500">
                                 <option value="whatsapp">واتسئەپ (WhatsApp Web / App)</option>
                                 <option value="viber">ڤایبەر (Viber App)</option>
                             </select>
@@ -654,14 +654,14 @@
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">دەقی نامەی فەرمی:</label>
+                            <label class="text-xs font-bold text-slate-700 dark:text-slate-700">دەقی نامەی فەرمی:</label>
                             <span class="text-[10px] text-slate-500">تاگەکان بە خۆکار لە نامەکەدا دەگۆڕدرێن</span>
                         </div>
-                        <textarea x-model="messageTemplate" rows="5" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
+                        <textarea x-model="messageTemplate" rows="5" class="w-full bg-slate-100 dark:bg-slate-100 border border-slate-300 dark:border-slate-300 rounded-xl p-3 text-xs text-slate-900 dark:text-slate-900 leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
-                        <button type="button" @click="showBatchModal = false" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl transition">
+                    <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-200">
+                        <button type="button" @click="showBatchModal = false" class="px-4 py-2 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl transition">
                             داخستن
                         </button>
                         <button type="button" @click="commitBatch()" :disabled="batchSending"
@@ -676,30 +676,30 @@
             <!-- Interactive Queue Dispatch (After Commit) -->
             <template x-if="batchResult">
                 <div class="space-y-4 animate-in fade-in duration-200">
-                    <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-2xl">
+                    <div class="p-4 bg-emerald-50 dark:bg-emerald-50 border border-emerald-300 dark:border-emerald-800 rounded-2xl">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-lg"></i>
+                                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-600 text-lg"></i>
                                 <div>
-                                    <h4 class="text-xs font-black text-emerald-900 dark:text-emerald-200">وەجبەکە لە سیستەم تۆمارکرا و کۆدی وەرگرت!</h4>
-                                    <span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400" x-text="batchResult.batch_code"></span>
+                                    <h4 class="text-xs font-black text-emerald-900 dark:text-emerald-800">وەجبەکە لە سیستەم تۆمارکرا و کۆدی وەرگرت!</h4>
+                                    <span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-600" x-text="batchResult.batch_code"></span>
                                 </div>
                             </div>
-                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-300 font-mono" x-text="batchResult.notices.length + ' کەس'"></span>
+                            <span class="text-xs font-black text-emerald-800 dark:text-emerald-700 font-mono" x-text="batchResult.notices.length + ' کەس'"></span>
                         </div>
                     </div>
 
                     <!-- Step-by-step Fast Dispatcher -->
-                    <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-3">
-                        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 block">
+                    <div class="bg-slate-50 dark:bg-slate-50 p-4 rounded-2xl border border-slate-200 dark:border-slate-200 text-center space-y-3">
+                        <span class="text-xs font-bold text-slate-600 dark:text-slate-600 block">
                             پێشکەوتنی ناردنی خێرا (Step-by-step Queue):
                         </span>
                         
-                        <div class="text-lg font-black text-slate-900 dark:text-white" x-text="'کەسی ' + (activeQueueIndex + 1) + ' لە ' + batchResult.notices.length"></div>
+                        <div class="text-lg font-black text-slate-900 dark:text-slate-900" x-text="'کەسی ' + (activeQueueIndex + 1) + ' لە ' + batchResult.notices.length"></div>
 
                         <template x-if="batchResult.notices[activeQueueIndex]">
-                            <div class="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 inline-block text-xs text-right min-w-[280px]">
-                                <div>ناو: <strong class="text-slate-900 dark:text-white" x-text="batchResult.notices[activeQueueIndex].visitor_name"></strong></div>
+                            <div class="p-3 bg-white dark:bg-white rounded-xl border border-slate-200 dark:border-slate-200 inline-block text-xs text-right min-w-[280px]">
+                                <div>ناو: <strong class="text-slate-900 dark:text-slate-900" x-text="batchResult.notices[activeQueueIndex].visitor_name"></strong></div>
                                 <div>تابلۆ: <span class="font-mono font-bold text-sky-600" x-text="batchResult.notices[activeQueueIndex].plate_number"></span></div>
                                 <div>تەلەفۆن: <span class="font-mono font-bold text-emerald-600" dir="ltr" x-text="batchResult.notices[activeQueueIndex].phone_number || 'نییە'"></span></div>
                             </div>
@@ -725,31 +725,31 @@
                                 <span>ناردن بۆ هەموویان پێکەوە</span>
                             </button>
                             <button type="button" @click="activeQueueIndex = Math.min(activeQueueIndex + 1, batchResult.notices.length - 1)" 
-                                    class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition">
+                                    class="px-3.5 py-2.5 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition">
                                 تێپەڕاندن (Next)
                             </button>
                         </div>
 
                         <template x-if="apiEnabled">
                             <div class="pt-2 flex items-center justify-center gap-3 text-[11px]">
-                                <label class="inline-flex items-center gap-1.5 font-bold text-indigo-400 cursor-pointer">
+                                <label class="inline-flex items-center gap-1.5 font-bold text-indigo-600 cursor-pointer">
                                     <input type="checkbox" x-model="includeGuarantorApi" class="w-3.5 h-3.5 rounded border-indigo-500 text-indigo-600">
                                     <span>ناردن بۆ مۆبایلی کەفیلیش بە ئۆتۆماتیکی</span>
                                 </label>
-                                <span x-show="apiTotal > 0" class="font-mono font-black text-emerald-400" x-text="apiProgress + ' / ' + apiTotal"></span>
+                                <span x-show="apiTotal > 0" class="font-mono font-black text-emerald-600" x-text="apiProgress + ' / ' + apiTotal"></span>
                             </div>
                         </template>
 
                         <!-- Full List of Selected People with Direct WhatsApp / Viber (Citizen + Guarantor) -->
-                        <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-right max-h-56 overflow-y-auto space-y-1.5">
+                        <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-200 text-right max-h-56 overflow-y-auto space-y-1.5">
                             <template x-for="(item, idx) in batchResult.notices" :key="item.id">
-                                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px]">
+                                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-white border border-slate-200 dark:border-slate-200 text-[11px]">
                                     <div>
-                                        <span class="font-mono text-slate-400 ml-1" x-text="(idx + 1) + '.'"></span>
-                                        <strong class="text-slate-900 dark:text-white" x-text="item.visitor_name"></strong>
+                                        <span class="font-mono text-slate-600 ml-1" x-text="(idx + 1) + '.'"></span>
+                                        <strong class="text-slate-900 dark:text-slate-900" x-text="item.visitor_name"></strong>
                                         <span class="font-mono text-sky-500 mr-1" x-text="'(' + item.plate_number + ')'"></span>
                                         <template x-if="item.guarantor_name">
-                                            <span class="block text-[10px] text-indigo-400 font-bold" x-text="'کەفیل: ' + item.guarantor_name + (item.guarantor_phone ? ' - ' + item.guarantor_phone : '')"></span>
+                                            <span class="block text-[10px] text-indigo-600 font-bold" x-text="'کەفیل: ' + item.guarantor_name + (item.guarantor_phone ? ' - ' + item.guarantor_phone : '')"></span>
                                         </template>
                                     </div>
                                     <div class="flex items-center gap-1 shrink-0">
@@ -771,14 +771,14 @@
                         </div>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-between border-t border-slate-200 dark:border-slate-800">
+                    <div class="pt-2 flex items-center justify-between border-t border-slate-200 dark:border-slate-200">
                         <a :href="'{{ route('booklet_notices.index') }}?batch=' + batchResult.batch_code" 
                            class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
                             <i class="fa-solid fa-chart-pie"></i>
                             <span>بڕۆ بۆ پەڕەی ئاماری ئەم وەجبەیە</span>
                         </a>
                         <button type="button" @click="showBatchModal = false; window.location.reload();" 
-                                class="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl">
+                                class="px-4 py-2 bg-slate-200 dark:bg-slate-100 text-slate-700 dark:text-slate-700 text-xs font-bold rounded-xl">
                             تەواو و نوێکردنەوەی پەڕە
                         </button>
                     </div>
