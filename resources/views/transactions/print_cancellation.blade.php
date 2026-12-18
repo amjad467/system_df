@@ -123,7 +123,7 @@
         <div class="border-b-2 border-dashed border-black pb-2 flex items-center justify-between text-sm font-bold">
             <div>
                 <span>ژمارە: </span>
-                <span class="font-mono text-base">{{ $customsNo }}</span>
+                <span class="font-mono text-base">&nbsp;</span>
             </div>
             <div>
                 <span>ڕێکەوتی: </span>
