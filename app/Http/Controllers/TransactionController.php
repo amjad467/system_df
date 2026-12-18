@@ -923,6 +923,7 @@ class TransactionController extends Controller
         $notifiedCount = (clone $notifiedHistoryBase)->whereHas('bookletNotices')->count();
         $attendedNoticesCount = (clone $notifiedHistoryBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'))->count();
         $unattendedNoticesCount = (clone $noticeBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'))->count();
+        $noWhatsappCount = (clone $notifiedHistoryBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'no_whatsapp'))->count();
 
         // Apply Notice Filter if requested
         if ($noticeStatus === 'unnotified') {
@@ -933,6 +934,8 @@ class TransactionController extends Controller
             $query = (clone $notifiedHistoryBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'));
         } elseif ($noticeStatus === 'unattended') {
             $query = (clone $baseQuery)->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'));
+        } elseif ($noticeStatus === 'no_whatsapp') {
+            $query = (clone $notifiedHistoryBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'no_whatsapp'));
         } else {
             $query = clone $baseQuery;
         }
@@ -961,6 +964,7 @@ class TransactionController extends Controller
             'notifiedCount',
             'attendedNoticesCount',
             'unattendedNoticesCount',
+            'noWhatsappCount',
             'search',
             'year',
             'yearType'

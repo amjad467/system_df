@@ -144,7 +144,7 @@
                     })
                 });
                 let d = await res.json();
-                item.apiStatus = d.success ? 'sent' : 'error';
+                item.apiStatus = d.success ? 'sent' : (d.no_whatsapp ? 'no_whatsapp' : 'error');
                 item.apiError = d.error || '';
             } catch (e) {
                 item.apiStatus = 'error';
@@ -288,6 +288,13 @@
                class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'unattended' ? 'bg-rose-600 text-white shadow' : 'bg-rose-50 dark:bg-rose-50 text-rose-700 dark:text-rose-700 border border-rose-300 dark:border-rose-800 hover:bg-rose-100' }}">
                 <i class="fa-solid fa-clock"></i>
                 <span>نەهاتووە 🔴 ({{ $unattendedNoticesCount }})</span>
+            </a>
+
+            <!-- No WhatsApp (Amber) -->
+            <a href="{{ route('transactions.expired_booklets', ['status' => $status, 'search' => request('search'), 'year' => request('year'), 'notice_status' => 'no_whatsapp', 'guarantor_filter' => $guarantorFilter ?? 'all']) }}" 
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 {{ ($noticeStatus ?? '') === 'no_whatsapp' ? 'bg-amber-600 text-white shadow' : 'bg-amber-50 dark:bg-amber-50 text-amber-800 dark:text-amber-800 border border-amber-300 dark:border-amber-700 hover:bg-amber-100' }}">
+                <i class="fa-solid fa-phone-slash"></i>
+                <span>وەتس ئەپیان نیە 📵 ({{ $noWhatsappCount ?? 0 }})</span>
             </a>
         </div>
 

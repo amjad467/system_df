@@ -260,6 +260,13 @@ class BookletNoticeController extends Controller
         $notice = BookletNotice::with('transaction')->findOrFail($validated['notice_id']);
         $res = \App\Services\WhatsAppService::sendText($notice->phone_number, $notice->message_text);
 
+        if (!empty($res['no_whatsapp'])) {
+            $notice->update([
+                'status' => 'no_whatsapp',
+                'notes' => trim(($notice->notes ? $notice->notes . ' | ' : '') . 'ئەم ژمارەیە WhatsAppـی نییە'),
+            ]);
+        }
+
         $guarantorSent = false;
         if ($request->boolean('include_guarantor') && $notice->transaction && !empty($notice->transaction->guarantor_phone)) {
             $tx = $notice->transaction;
