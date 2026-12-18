@@ -125,6 +125,9 @@ class SecurityHubController extends Controller
         ]);
 
         $ip = trim($request->ip_address);
+        if ($ip === $request->ip()) {
+            return back()->with('error', 'ناتوانیت ناونیشانی ئایپی ئێستای خۆت وەک ئەدمین بلۆک بکەیت!');
+        }
         $reason = trim($request->reason);
         $durationHours = $request->duration_hours ? (int)$request->duration_hours : null;
         $minutes = $durationHours ? $durationHours * 60 : null;

@@ -118,7 +118,7 @@ class SecurityService
         $isFriday = now()->isFriday();
         $isOffHours = ($hour < 7 || $hour >= 19 || $isFriday);
 
-        if ($isOffHours && SecuritySetting::get('off_hours_alerts_enabled', '1') === '1') {
+        if (!$user->isAdmin() && $isOffHours && SecuritySetting::get('off_hours_alerts_enabled', '1') === '1') {
             $timeReason = $isFriday ? 'لە ڕۆژی هەینیدا' : "لە کاتژمێر نائاسایی شەوانە (" . now()->format('H:i') . ")";
             self::recordIncident(
                 type: 'off_hours_access',
@@ -205,6 +205,9 @@ class SecurityService
      */
     public static function blockIp(string $ip, string $reason, ?int $minutes = null, ?string $blockedBy = null): void
     {
+        if (auth()->check() && auth()->user()->isAdmin() && $ip === request()->ip()) {
+            return;
+        }
         $blockedUntil = $minutes ? now()->addMinutes($minutes) : null;
         BlockedIp::updateOrCreate(
             ['ip_address' => $ip],
