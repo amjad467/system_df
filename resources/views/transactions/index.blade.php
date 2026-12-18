@@ -145,12 +145,14 @@
             @endif
 
             @if(auth()->check() && auth()->user()->isAdmin())
+                @if(app()->environment('local') && \Illuminate\Support\Facades\Route::has('restore_records'))
                 <a href="{{ route('restore_records') }}" onclick="return confirm('ئایا دڵنیایت لە هاوردەکردن/گەڕاندنەوەی سەرجەم ٨٤ تۆمارە بنەڕەتییەکان و هەموو داتاکانی ئەکسێس؟');" 
                    class="px-2.5 py-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-800 border border-indigo-500/30 font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5" 
                    title="گەڕاندنەوەی سەرجەم ٨٤ تۆمارە بنەڕەتییەکان">
                     <i class="fa-solid fa-rotate-left text-xs text-indigo-600"></i>
                     <span class="hidden xl:inline">گەڕاندنەوە</span>
                 </a>
+                @endif
                 <a href="{{ route('transactions.trash') }}" 
                    class="px-2.5 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 border border-rose-500/30 font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5"
                    title="مامەڵە سڕاوەکان">
