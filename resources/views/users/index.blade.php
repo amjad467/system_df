@@ -354,12 +354,11 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">بەڕێوەبەرایەتی</label>
-                        <select name="traffic_directorate_id" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
-                            <option value="">گشتی (All)</option>
-                            @foreach($directorates as $dir)
-                                <option value="{{ $dir->id }}">{{ $dir->name_kurdish }}</option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="traffic_directorate_id" value="">
+                        <div class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-building-shield text-sky-600"></i>
+                            <span>بەڕێوەبەرایەتی گومرگی سلێمانی</span>
+                        </div>
                     </div>
                 </div>
 
@@ -415,12 +414,11 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">بەڕێوەبەرایەتی</label>
-                        <select name="traffic_directorate_id" x-model="editingUser.traffic_directorate_id" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
-                            <option value="">گشتی (All)</option>
-                            @foreach($directorates as $dir)
-                                <option value="{{ $dir->id }}">{{ $dir->name_kurdish }}</option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="traffic_directorate_id" value="">
+                        <div class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-building-shield text-sky-600"></i>
+                            <span>بەڕێوەبەرایەتی گومرگی سلێمانی</span>
+                        </div>
                     </div>
                 </div>
 
