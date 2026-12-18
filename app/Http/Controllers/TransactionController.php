@@ -886,11 +886,12 @@ class TransactionController extends Controller
         $expiringSoonCount = (clone $baseQuery)->where('end_date', '>=', $now)->where('end_date', '<=', $soon)->count();
         $totalCount = $expiredCount + $expiringSoonCount;
 
-        // Notice counts across the current set
-        $unnotifiedCount = (clone $baseQuery)->whereDoesntHave('bookletNotices')->count();
-        $notifiedCount = (clone $baseQuery)->whereHas('bookletNotices')->count();
-        $attendedNoticesCount = (clone $baseQuery)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'))->count();
-        $unattendedNoticesCount = (clone $baseQuery)->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'))->count();
+        // Notice counts across the expired + expiring soon set (end_date <= $soon)
+        $noticeBase = (clone $baseQuery)->where('end_date', '<=', $soon);
+        $unnotifiedCount = (clone $noticeBase)->whereDoesntHave('bookletNotices')->count();
+        $notifiedCount = (clone $noticeBase)->whereHas('bookletNotices')->count();
+        $attendedNoticesCount = (clone $noticeBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'))->count();
+        $unattendedNoticesCount = (clone $noticeBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'))->count();
 
         // Apply Notice Filter if requested
         if ($noticeStatus === 'unnotified') {
