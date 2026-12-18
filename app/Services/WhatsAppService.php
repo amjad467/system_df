@@ -120,16 +120,62 @@ class WhatsAppService
         }
     }
 
-    public static function sendText(?string $phone, string $message): array
+    public static function checkNumberExists(?string $phone): array
     {
         $cfg = self::getConfig();
-        if (!$cfg['enabled']) {
-            return ['success' => false, 'error' => 'WhatsApp API چالاک نەکراوە لە ڕێکخستنەکاندا.'];
+        if (!$cfg['enabled'] || empty($cfg['api_url']) || empty($cfg['instance'])) {
+            return ['exists' => null, 'jid' => null, 'error' => null];
         }
 
         $normalized = BookletNotice::normalizePhoneNumber($phone);
         if (!$normalized) {
-            return ['success' => false, 'error' => 'ژمارە تەلەفۆن دروست نییە.'];
+            return ['exists' => false, 'jid' => null, 'error' => 'ژمارە تەلەفۆن دروست نییە.'];
+        }
+
+        try {
+            $res = Http::timeout(8)
+                ->withHeaders(['apikey' => $cfg['api_key']])
+                ->post("{$cfg['api_url']}/chat/whatsappNumbers/{$cfg['instance']}", [
+                    'numbers' => [$normalized],
+                ]);
+
+            if ($res->successful()) {
+                $data = $res->json();
+                $first = is_array($data) ? ($data[0] ?? null) : null;
+                if (is_array($first) && array_key_exists('exists', $first)) {
+                    return [
+                        'exists' => (bool)$first['exists'],
+                        'jid' => $first['jid'] ?? null,
+                        'error' => null,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fall through and let sendText attempt directly
+        }
+
+        return ['exists' => null, 'jid' => null, 'error' => null];
+    }
+
+    public static function sendText(?string $phone, string $message): array
+    {
+        $cfg = self::getConfig();
+        if (!$cfg['enabled']) {
+            return ['success' => false, 'no_whatsapp' => false, 'error' => 'WhatsApp API چالاک نەکراوە لە ڕێکخستنەکاندا.'];
+        }
+
+        $normalized = BookletNotice::normalizePhoneNumber($phone);
+        if (!$normalized) {
+            return ['success' => false, 'no_whatsapp' => false, 'error' => 'ژمارە تەلەفۆن دروست نییە.'];
+        }
+
+        $check = self::checkNumberExists($phone);
+        if ($check['exists'] === false) {
+            return [
+                'success' => false,
+                'no_whatsapp' => true,
+                'error' => 'ئەم ژمارەیە WhatsAppـی نییە (تۆمار نەکراوە).',
+            ];
         }
 
         try {
@@ -141,12 +187,24 @@ class WhatsAppService
                 ]);
 
             if ($res->successful()) {
-                return ['success' => true, 'error' => null];
+                return ['success' => true, 'no_whatsapp' => false, 'error' => null];
             }
 
-            return ['success' => false, 'error' => 'هەڵەی API: HTTP ' . $res->status()];
+            $body = $res->json();
+            $detail = null;
+            if (is_array($body)) {
+                $msg = $body['response']['message'] ?? ($body['message'] ?? ($body['error'] ?? null));
+                if (is_array($msg)) {
+                    $detail = implode(', ', array_map(fn($v) => is_scalar($v) ? (string)$v : json_encode($v), $msg));
+                } elseif (is_string($msg) && trim($msg) !== '') {
+                    $detail = trim($msg);
+                }
+            }
+            $errText = 'هەڵەی API: HTTP ' . $res->status() . ($detail ? " ({$detail})" : '');
+
+            return ['success' => false, 'no_whatsapp' => false, 'error' => $errText];
         } catch (\Throwable $e) {
-            return ['success' => false, 'error' => 'پەیوەندی بە سێرڤەری WhatsApp سەرکەوتوو نەبوو.'];
+            return ['success' => false, 'no_whatsapp' => false, 'error' => 'پەیوەندی بە سێرڤەری WhatsApp سەرکەوتوو نەبوو: ' . $e->getMessage()];
         }
     }
 }

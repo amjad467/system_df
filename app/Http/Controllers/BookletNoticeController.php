@@ -270,6 +270,7 @@ class BookletNoticeController extends Controller
 
         return response()->json([
             'success' => $res['success'],
+            'no_whatsapp' => !empty($res['no_whatsapp']),
             'error' => $res['error'],
             'guarantor_sent' => $guarantorSent,
         ]);
