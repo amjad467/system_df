@@ -647,16 +647,16 @@
             <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-1">
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-slate-600 font-bold">فلتەری خێرا:</span>
-                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
+                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition font-bold">
                         محاسبة ٦٦ ی ئەمڕۆ
                     </a>
-                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->subDay()->format('Y-m-d'), 'date_to' => today()->subDay()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
+                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->subDay()->format('Y-m-d'), 'date_to' => today()->subDay()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition font-bold">
                         دوێنێ
                     </a>
-                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->startOfMonth()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
+                    <a href="{{ route('reports.accounting_66', ['date_from' => today()->startOfMonth()->format('Y-m-d'), 'date_to' => today()->format('Y-m-d')]) }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition font-bold">
                         ئەم مانگە
                     </a>
-                    <a href="{{ route('reports.accounting_66') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-100 border border-slate-300 transition font-bold">
+                    <a href="{{ route('reports.accounting_66') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition font-bold">
                         سەرجەم کاتەکان
                     </a>
                 </div>
@@ -1144,7 +1144,7 @@
                             <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingPayment }}</div>
                             <span class="text-[10px] text-slate-600 block mt-0.5">وەسڵی ۳۷/أ • ئەمڕۆ: <strong class="text-amber-600 font-mono">{{ $todayPaidCount }}</strong></span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 group-hover:bg-amber-500 group-hover:text-white transition">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-800 border border-amber-500/30 group-hover:bg-amber-500 group-hover:text-white transition">
                             چاوپێخشاندن
                         </span>
                     </div>
@@ -1192,7 +1192,7 @@
                             <div class="text-2xl font-black text-slate-900 font-mono">{{ $pendingBooklet }}</div>
                             <span class="text-[10px] text-slate-600 block mt-0.5">دەفتەر • ئەمڕۆ: <strong class="text-sky-600 font-mono">{{ $todayBookletsCount }}</strong></span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30 group-hover:bg-sky-500 group-hover:text-white transition">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/10 text-sky-700 border border-sky-500/30 group-hover:bg-sky-500 group-hover:text-white transition">
                             چاوپێخشاندن
                         </span>
                     </div>

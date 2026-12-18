@@ -47,7 +47,7 @@
                 <span x-text="syncing ? syncMessage : 'نوێکردنەوەی ئاماری هاتن (Sync)'"></span>
             </button>
             <a href="{{ route('transactions.expired_booklets') }}" 
-               class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5">
+               class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-800 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-calendar-xmark text-rose-500"></i>
                 <span>لیستی دەفتەرە بەسەرچووەکان</span>
             </a>

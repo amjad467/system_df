@@ -27,7 +27,7 @@
                 <span class="text-xs text-rose-700 block font-bold">کۆی سڕاوەکان</span>
                 <strong class="text-lg font-mono font-black text-rose-600">{{ $trashedCount }}</strong>
             </div>
-            <a href="{{ route('transactions.index') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-100 text-xs font-bold rounded-xl border border-slate-300 transition flex items-center">
+            <a href="{{ route('transactions.index') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition flex items-center">
                 <i class="fa-solid fa-arrow-right ml-1.5"></i> گەڕانەوە بۆ مامەڵەکان
             </a>
         </div>

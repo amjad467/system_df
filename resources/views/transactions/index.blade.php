@@ -31,7 +31,7 @@
         let stripClass = isTaxi ? 'bg-red-950 text-white' : (isCargo ? 'bg-blue-800 text-white' : 'bg-blue-700 text-white');
         let textColor = isTaxi ? 'text-white' : 'text-slate-950';
         let subTextColor = isTaxi ? 'text-red-200' : (isCargo ? 'text-slate-800' : 'text-slate-600');
-        let letterColor = isTaxi ? 'text-amber-300' : (isCargo ? 'text-rose-800' : 'text-rose-700');
+        let letterColor = isTaxi ? 'text-amber-800' : (isCargo ? 'text-rose-800' : 'text-rose-700');
         let typeLabel = isTaxi ? 'تەکسی / نەفەرات' : (isCargo ? 'بارهەڵگر' : 'تایبەت');
 
         let provinceCode = '';
@@ -1207,7 +1207,7 @@
 
                     <!-- زانیاری کەفیل (ئەگەر هەبوو) -->
                     <template x-if="previewTx?.has_guarantor || previewTx?.guarantor_name">
-                        <div class="p-3 rounded-xl border border-indigo-500/50 bg-indigo-50 text-indigo-100 text-xs space-y-1.5 shadow-inner">
+                        <div class="p-3 rounded-xl border border-indigo-500/50 bg-indigo-50 text-indigo-800 text-xs space-y-1.5 shadow-inner">
                             <div class="flex items-center justify-between font-black text-indigo-700 border-b border-indigo-500/30 pb-1">
                                 <span class="flex items-center gap-1.5">
                                     <i class="fa-solid fa-user-shield text-indigo-600"></i>

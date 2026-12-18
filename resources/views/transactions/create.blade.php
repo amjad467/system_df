@@ -402,7 +402,7 @@
                         </div>
 
                         <!-- تێبینی گەورە کاتێک بە ناو یان مۆبایل گەڕان کراوە -->
-                        <div x-show="searchBy === 'person'" class="p-2.5 bg-amber-500/15 border-2 border-amber-500/70 rounded-xl text-amber-950 dark:text-amber-100 text-xs font-bold leading-relaxed">
+                        <div x-show="searchBy === 'person'" class="p-2.5 bg-amber-500/15 border-2 border-amber-500/70 rounded-xl text-amber-950 dark:text-amber-900 text-xs font-bold leading-relaxed">
                             <div class="flex items-center gap-1.5 text-amber-700 dark:text-amber-700 font-black mb-1">
                                 <i class="fa-solid fa-circle-exclamation text-sm"></i>
                                 <span>ئاگاداری فەرمانبەری پڕکردنەوەی زانیاری:</span>
@@ -429,7 +429,7 @@
                                 <i class="fa-solid fa-car-side"></i>
                                 <span>ئۆتۆمبێلێکی ترە (تۆماری نوێ)</span>
                             </button>
-                            <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
+                            <a :href="'/transactions/' + (activeBooklet ? activeBooklet.id : '')" target="_blank" class="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-800 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-sm">
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                                 <span>بینینی دەفتەری پێشوو</span>
                             </a>
@@ -692,7 +692,7 @@
                 <!-- LOST BOOKLET OPTION (شاردراوەیە لە دەرهێنانی دەفتەری نوێ) -->
                 <div x-show="typeId != 1" x-cloak class="pt-1">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-100 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
+                         :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-950 dark:text-amber-900 ring-1 ring-amber-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"
@@ -988,7 +988,7 @@
                 <!-- 8. Guarantor Section (بەڵێننامەی کەفیل - بۆ دەرهێنان و تازەکردنەوەی دەفتەر) -->
                 <div x-show="[1, 2].includes(parseInt(typeId))" x-cloak class="pt-1.5">
                     <div class="rounded-xl border transition p-2.5"
-                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-100 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
+                         :class="hasGuarantor ? 'bg-indigo-500/15 border-indigo-500/80 text-indigo-950 dark:text-indigo-800 ring-1 ring-indigo-500/40' : 'bg-slate-50 dark:bg-slate-50/60 border-slate-200 dark:border-slate-200 text-slate-700 dark:text-slate-900'">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center transition"

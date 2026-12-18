@@ -55,7 +55,7 @@
                 <i class="fa-solid fa-print"></i>
                 <span>چاپی لیست</span>
             </button>
-            <a href="{{ route('dashboard') }}" class="px-3.5 py-2 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5 shadow-sm">
+            <a href="{{ route('dashboard') }}" class="px-3.5 py-2 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-800 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5 shadow-sm">
                 <i class="fa-solid fa-chart-pie"></i>
                 <span>داشبۆرد</span>
             </a>
@@ -432,7 +432,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold transition flex items-center gap-1.5">
+                    <button type="button" @click="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-print"></i>
                         <span>چاپ</span>
                     </button>

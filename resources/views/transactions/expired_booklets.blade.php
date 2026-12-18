@@ -181,7 +181,7 @@
                 <i class="fa-solid fa-plus-circle"></i>
                 <span>تۆمارکردنی نوێ</span>
             </a>
-            <a href="{{ route('transactions.index') }}" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5">
+            <a href="{{ route('transactions.index') }}" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-100 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-800 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-300 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-list-check"></i>
                 <span>گشت مامەڵەکان</span>
             </a>
@@ -661,7 +661,7 @@
                     </div>
 
                     <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-200">
-                        <button type="button" @click="showBatchModal = false" class="px-4 py-2 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl transition">
+                        <button type="button" @click="showBatchModal = false" class="px-4 py-2 bg-slate-200 dark:bg-slate-100 hover:bg-slate-300 dark:hover:bg-slate-200 text-slate-800 dark:text-slate-800 text-xs font-bold rounded-xl transition">
                             داخستن
                         </button>
                         <button type="button" @click="commitBatch()" :disabled="batchSending"

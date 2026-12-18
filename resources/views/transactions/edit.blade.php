@@ -521,7 +521,7 @@
             <!-- LOST BOOKLET SECTION (حاڵەتی ونبوونی دەفتەر) -->
             <div class="mt-3 pt-3 border-t border-slate-300">
                 <div class="rounded-xl border transition p-3"
-                     :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-100 ring-1 ring-amber-500/40' : 'bg-white/60 border-slate-300 text-slate-900'">
+                     :class="isBookletLost ? 'bg-amber-500/15 border-amber-500/80 text-amber-900 ring-1 ring-amber-500/40' : 'bg-white/60 border-slate-300 text-slate-900'">
                     <label class="flex items-center justify-between cursor-pointer select-none">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-lg flex items-center justify-center transition"

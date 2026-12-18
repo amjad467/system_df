@@ -116,7 +116,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @foreach($transactionTypes as $tt)
-                            <tr class="hover:bg-slate-200/30 text-slate-100">
+                            <tr class="hover:bg-slate-200/30 text-slate-800">
                                 <td class="p-3 font-mono text-slate-600">{{ $tt->id }}</td>
                                 <td class="p-3 font-bold text-slate-900">{{ $tt->name_kurdish }}</td>
                                 <td class="p-3 font-mono text-slate-600" dir="ltr">{{ $tt->name_english ?? '-' }}</td>
@@ -174,7 +174,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @foreach($directorates as $dir)
-                            <tr class="hover:bg-slate-200/30 text-slate-100">
+                            <tr class="hover:bg-slate-200/30 text-slate-800">
                                 <td class="p-3 font-mono text-slate-600">{{ $dir->id }}</td>
                                 <td class="p-3 font-bold text-slate-900">{{ $dir->name_kurdish }}</td>
                                 <td class="p-3 font-mono text-slate-600" dir="ltr">{{ $dir->name_english ?? '-' }}</td>
@@ -229,7 +229,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @foreach($plateTypes as $pt)
-                            <tr class="hover:bg-slate-200/30 text-slate-100">
+                            <tr class="hover:bg-slate-200/30 text-slate-800">
                                 <td class="p-3 font-mono text-slate-600">{{ $pt->id }}</td>
                                 <td class="p-3 font-bold text-slate-900">{{ $pt->name_kurdish }}</td>
                                 <td class="p-3 font-mono text-slate-600" dir="ltr">{{ $pt->name_english ?? '-' }}</td>
@@ -342,7 +342,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @foreach($directors as $d)
-                            <tr class="hover:bg-slate-200/30 text-slate-100 transition {{ $d->is_active ? 'bg-indigo-50' : '' }}">
+                            <tr class="hover:bg-slate-200/30 text-slate-800 transition {{ $d->is_active ? 'bg-indigo-50' : '' }}">
                                 <td class="p-3 font-mono text-slate-600">{{ $d->id }}</td>
                                 <td class="p-3 font-bold text-slate-900 text-sm">
                                     {{ $d->name }}
@@ -422,7 +422,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @foreach($passportIssuePlaces as $place)
-                            <tr class="hover:bg-slate-200/30 text-slate-100">
+                            <tr class="hover:bg-slate-200/30 text-slate-800">
                                 <td class="p-3 font-mono text-slate-600">{{ $loop->iteration }}</td>
                                 <td class="p-3 font-bold text-slate-900 text-sm">
                                     <form id="edit_place_form_{{ $place->id }}" action="{{ route('lookup.passport_issue_place.update', $place->id) }}" method="POST" class="flex items-center gap-2">
@@ -500,7 +500,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-200">
                             @foreach($carMakes as $make)
-                                <tr class="hover:bg-slate-200/30 text-slate-100 transition"
+                                <tr class="hover:bg-slate-200/30 text-slate-800 transition"
                                     x-show="!makeSearch || '{{ strtolower($make->name_kurdish . ' ' . $make->name_english) }}'.includes(makeSearch.toLowerCase().trim())">
                                     <td class="p-3 font-mono text-slate-600">{{ $loop->iteration }}</td>
                                     <td class="p-3" colspan="2">
@@ -590,7 +590,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-200">
                             @foreach($carColors as $color)
-                                <tr class="hover:bg-slate-200/30 text-slate-100 transition"
+                                <tr class="hover:bg-slate-200/30 text-slate-800 transition"
                                     x-show="!colorSearch || '{{ strtolower($color->name_kurdish . ' ' . $color->name_english) }}'.includes(colorSearch.toLowerCase().trim())">
                                     <td class="p-3 font-mono text-slate-600">{{ $loop->iteration }}</td>
                                     <td class="p-3" colspan="2">

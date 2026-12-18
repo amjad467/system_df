@@ -58,7 +58,7 @@
         </div>
 
         <div class="flex items-center flex-wrap gap-2 w-full md:w-auto">
-            <a href="{{ route('users.index') }}" class="px-3.5 py-2 bg-slate-100/90 hover:bg-slate-200 text-slate-100 text-xs font-bold rounded-xl border border-slate-300 transition flex items-center gap-1.5 shadow-sm">
+            <a href="{{ route('users.index') }}" class="px-3.5 py-2 bg-slate-100/90 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition flex items-center gap-1.5 shadow-sm">
                 <i class="fa-solid fa-users text-sky-600"></i>
                 <span>فەرمانبەران</span>
             </a>

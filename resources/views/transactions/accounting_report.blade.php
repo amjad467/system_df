@@ -412,7 +412,7 @@
                         @php
                             $isCanc = $tx->isAdminCancelled();
                         @endphp
-                        <tr class="hover:bg-slate-200/30 transition {{ $isCanc ? 'bg-rose-50 text-slate-700' : 'text-slate-100' }}">
+                        <tr class="hover:bg-slate-200/30 transition {{ $isCanc ? 'bg-rose-50 text-slate-700' : 'text-slate-800' }}">
                             <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">
                                 {{ $index + 1 }}
                             </td>
@@ -477,7 +477,7 @@
                                         <i class="fa-solid fa-eye text-xs"></i>
                                     </a>
                                     <a href="{{ route('transactions.print_payment_receipt', $tx->id) }}" target="_blank" title="چاپی پسوولە"
-                                       class="p-1.5 rounded-lg bg-amber-100 hover:bg-amber-500 text-amber-300 hover:text-white transition">
+                                       class="p-1.5 rounded-lg bg-amber-100 hover:bg-amber-500 text-amber-800 hover:text-white transition">
                                         <i class="fa-solid fa-receipt text-xs"></i>
                                     </a>
                                 </div>

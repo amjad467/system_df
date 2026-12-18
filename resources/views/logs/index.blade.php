@@ -203,7 +203,7 @@
                                 $badgeClass = 'bg-teal-500/15 text-teal-300 border-teal-500/30';
                                 $icon = 'fa-solid fa-receipt';
                             } elseif (str_contains($actionLower, 'چوونەژوورەوە') || str_contains($actionLower, 'چوونەنەژوورەوە')) {
-                                $badgeClass = 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+                                $badgeClass = 'bg-indigo-500/15 text-indigo-700 border-indigo-500/30';
                                 $icon = 'fa-solid fa-right-to-bracket';
                             } elseif (str_contains($actionLower, 'چوونەدەرەوە')) {
                                 $badgeClass = 'bg-slate-500/15 text-slate-400 border-slate-500/30';

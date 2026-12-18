@@ -13,9 +13,9 @@
             'accentGradient' => 'from-emerald-500 via-teal-400 to-emerald-600',
             'gradient' => 'from-emerald-950/95 via-slate-900 to-emerald-950/60',
             'border' => 'border-emerald-500/80 shadow-emerald-500/20 ring-1 ring-emerald-500/30',
-            'pill' => 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm',
+            'pill' => 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 shadow-sm',
             'icon' => 'fa-solid fa-passport text-emerald-400',
-            'textColor' => 'text-emerald-300',
+            'textColor' => 'text-emerald-700',
             'iconBg' => 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-emerald-500/30',
         ],
         2 => [ // نوێکردنەوە / تازەکردنەوە
@@ -23,9 +23,9 @@
             'accentGradient' => 'from-sky-500 via-blue-400 to-indigo-600',
             'gradient' => 'from-sky-950/95 via-slate-900 to-sky-950/60',
             'border' => 'border-sky-500/80 shadow-sky-500/20 ring-1 ring-sky-500/30',
-            'pill' => 'bg-sky-500/15 text-sky-300 border border-sky-500/30 shadow-sm',
+            'pill' => 'bg-sky-500/15 text-sky-700 border border-sky-500/30 shadow-sm',
             'icon' => 'fa-solid fa-rotate-right text-sky-400',
-            'textColor' => 'text-sky-300',
+            'textColor' => 'text-sky-700',
             'iconBg' => 'bg-sky-500/20 border-sky-500/40 text-sky-400 shadow-sky-500/30',
         ],
         3 => [ // ناوگۆڕین
@@ -43,9 +43,9 @@
             'accentGradient' => 'from-amber-500 via-orange-400 to-amber-600',
             'gradient' => 'from-amber-950/95 via-slate-900 to-amber-950/60',
             'border' => 'border-amber-500/80 shadow-amber-500/20 ring-1 ring-amber-500/30',
-            'pill' => 'bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-sm',
+            'pill' => 'bg-amber-500/15 text-amber-800 border border-amber-500/30 shadow-sm',
             'icon' => 'fa-solid fa-book text-amber-400',
-            'textColor' => 'text-amber-300',
+            'textColor' => 'text-amber-800',
             'iconBg' => 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-amber-500/30',
         ],
         5 => [ // پووچەڵکردنەوەی دەفتەر
@@ -53,19 +53,19 @@
             'accentGradient' => 'from-rose-500 via-red-500 to-rose-700',
             'gradient' => 'from-rose-950/95 via-slate-900 to-rose-950/60',
             'border' => 'border-rose-500/90 shadow-rose-500/30 ring-2 ring-rose-500/40',
-            'pill' => 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm',
+            'pill' => 'bg-rose-500/20 text-rose-700 border border-rose-500/40 shadow-sm',
             'icon' => 'fa-solid fa-ban text-rose-400',
-            'textColor' => 'text-rose-300',
-            'iconBg' => 'bg-rose-500/25 border-rose-500/50 text-rose-300 shadow-rose-500/30',
+            'textColor' => 'text-rose-700',
+            'iconBg' => 'bg-rose-500/25 border-rose-500/50 text-rose-700 shadow-rose-500/30',
         ],
         6 => [ // بەڵێننامە
             'label' => 'بەڵێننامە',
             'accentGradient' => 'from-amber-500 via-yellow-400 to-orange-500',
             'gradient' => 'from-amber-950/95 via-yellow-950/60 to-slate-900',
             'border' => 'border-amber-500/80 shadow-amber-500/20 ring-1 ring-amber-500/30',
-            'pill' => 'bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-sm',
+            'pill' => 'bg-amber-500/15 text-amber-800 border border-amber-500/30 shadow-sm',
             'icon' => 'fa-solid fa-file-contract text-amber-400',
-            'textColor' => 'text-amber-300',
+            'textColor' => 'text-amber-800',
             'iconBg' => 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-amber-500/30',
         ],
         7 => [ // ناوگۆڕین و دەفتەرگۆڕین
@@ -83,9 +83,9 @@
             'accentGradient' => 'from-sky-500 via-teal-400 to-cyan-600',
             'gradient' => 'from-sky-950/95 via-slate-900 to-cyan-950/60',
             'border' => 'border-sky-500/80 shadow-sky-500/20 ring-1 ring-sky-500/30',
-            'pill' => 'bg-sky-500/15 text-sky-300 border border-sky-500/30 shadow-sm',
+            'pill' => 'bg-sky-500/15 text-sky-700 border border-sky-500/30 shadow-sm',
             'icon' => 'fa-solid fa-file-circle-check text-sky-400',
-            'textColor' => 'text-sky-300',
+            'textColor' => 'text-sky-700',
             'iconBg' => 'bg-sky-500/20 border-sky-500/40 text-sky-400 shadow-sky-500/30',
         ],
         default => [
@@ -93,9 +93,9 @@
             'accentGradient' => 'from-indigo-500 via-sky-400 to-indigo-600',
             'gradient' => 'from-indigo-950/95 via-slate-900 to-indigo-950/60',
             'border' => 'border-indigo-500/80 shadow-indigo-500/20 ring-1 ring-indigo-500/30',
-            'pill' => 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 shadow-sm',
+            'pill' => 'bg-indigo-500/15 text-indigo-700 border border-indigo-500/30 shadow-sm',
             'icon' => 'fa-solid fa-folder-open text-indigo-400',
-            'textColor' => 'text-indigo-300',
+            'textColor' => 'text-indigo-700',
             'iconBg' => 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400 shadow-indigo-500/30',
         ],
     };
@@ -681,7 +681,7 @@
     @if($activeLegalBlocks->count() > 0)
         <div class="space-y-2">
             @foreach($activeLegalBlocks as $lb)
-                <div class="p-4 rounded-2xl border-2 {{ $lb->block_type === 'block' ? 'bg-rose-50 dark:bg-rose-50 border-rose-500 text-rose-900 dark:text-rose-100' : 'bg-amber-50 dark:bg-amber-50 border-amber-500 text-amber-900 dark:text-amber-100' }} shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="p-4 rounded-2xl border-2 {{ $lb->block_type === 'block' ? 'bg-rose-50 dark:bg-rose-50 border-rose-500 text-rose-900 dark:text-rose-800' : 'bg-amber-50 dark:bg-amber-50 border-amber-500 text-amber-900 dark:text-amber-900' }} shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-start gap-3">
                         <div class="w-10 h-10 rounded-xl {{ $lb->block_type === 'block' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950' }} flex items-center justify-center text-lg shrink-0">
                             <i class="fa-solid {{ $lb->block_type === 'block' ? 'fa-ban' : 'fa-bell' }}"></i>
@@ -2988,7 +2988,7 @@
                     <div class="grid grid-cols-2 gap-2 pt-1">
                         <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'main']) }}" target="_blank"
                            @click="showDataEntryPromptModal = false"
-                           class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-100 text-[11px] font-bold rounded-xl border border-slate-300 transition text-center flex items-center justify-center gap-1.5">
+                           class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold rounded-xl border border-slate-300 transition text-center flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-file-lines text-sky-600"></i>
                             <span>تەنها فیشەی دەرهێنان</span>
                         </a>
@@ -3063,7 +3063,7 @@
                     <div class="grid grid-cols-2 gap-2 pt-1">
                         <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'main']) }}" target="_blank"
                            @click="showInspectionPromptModal = false"
-                           class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-100 text-[11px] font-bold rounded-xl border border-slate-300 transition text-center">
+                           class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold rounded-xl border border-slate-300 transition text-center">
                             تەخمینی دەفتەر
                         </a>
                         <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" target="_blank"
@@ -4238,7 +4238,7 @@
             </div>
             <div class="space-y-2.5 text-xs">
                 @foreach($activeLegalBlocks as $lb)
-                    <div class="p-3.5 rounded-xl border-2 {{ $lb->block_type === 'block' ? 'bg-rose-50 dark:bg-rose-50 border-rose-500/70 text-rose-900 dark:text-rose-100' : 'bg-amber-50 dark:bg-amber-50 border-amber-500/70 text-amber-900 dark:text-amber-100' }} space-y-1">
+                    <div class="p-3.5 rounded-xl border-2 {{ $lb->block_type === 'block' ? 'bg-rose-50 dark:bg-rose-50 border-rose-500/70 text-rose-900 dark:text-rose-800' : 'bg-amber-50 dark:bg-amber-50 border-amber-500/70 text-amber-900 dark:text-amber-900' }} space-y-1">
                         <div class="font-black text-sm">{{ $lb->block_type === 'block' ? '⛔ ڕاگرتنی یاسایی (بلۆک)' : '⚠️ تێبینی ئاگادارکردنەوە' }}</div>
                         <p class="font-bold leading-relaxed">{{ $lb->reason }}</p>
                         <div class="text-[10px] opacity-80">لەلایەن: {{ $lb->created_by }} ({{ $lb->created_at?->format('Y-m-d') }})</div>
