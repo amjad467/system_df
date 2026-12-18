@@ -197,5 +197,49 @@ class SecurityHubController extends Controller
         $result = TelegramService::testConnection($token, $chatId);
         return response()->json($result);
     }
+
+    public function downloadBackup()
+    {
+        if (!auth()->user()->isAdmin()) {
+            abort(403, 'ڕێگەپێدراو نییە.');
+        }
+
+        if (config('database.default') !== 'sqlite') {
+            return back()->with('error', 'داگرتنی ڕاستەوخۆی فایل تەنها بۆ داتابەیسی SQLite بەردەستە.');
+        }
+
+        $dbPath = config('database.connections.sqlite.database') ?: database_path('database.sqlite');
+        if (!file_exists($dbPath)) {
+            return back()->with('error', 'فایلی داتابەیس نەدۆزرایەوە.');
+        }
+
+        try {
+            \Illuminate\Support\Facades\DB::statement('PRAGMA wal_checkpoint(TRUNCATE);');
+        } catch (\Throwable $e) {
+            // Continue even if checkpoint is skipped
+        }
+
+        $backupDir = database_path('backups');
+        if (!is_dir($backupDir)) {
+            @mkdir($backupDir, 0775, true);
+        }
+
+        $filename = 'tourist_car_backup_' . now()->format('Y-m-d_H-i-s') . '.sqlite';
+        $backupPath = $backupDir . DIRECTORY_SEPARATOR . $filename;
+        @copy($dbPath, $backupPath);
+
+        // Keep only the 10 most recent local backups in database/backups/
+        $backups = glob($backupDir . DIRECTORY_SEPARATOR . '*.sqlite') ?: [];
+        if (count($backups) > 10) {
+            usort($backups, fn($a, $b) => filemtime($b) <=> filemtime($a));
+            foreach (array_slice($backups, 10) as $old) {
+                @unlink($old);
+            }
+        }
+
+        AuditLogger::log('داگرتنی باکئەپی داتابەیس', null, null, "ئەدمین باکئەپی داتابەیسی دابەزاند: {$filename}");
+
+        return response()->download(file_exists($backupPath) ? $backupPath : $dbPath, $filename);
+    }
 }
 

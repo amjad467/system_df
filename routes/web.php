@@ -197,4 +197,5 @@ Route::post('/transactions/{transaction}/correct-official-numbers', [Transaction
     Route::delete('/security/unblock-ip/{blockedIp}', [\App\Http\Controllers\SecurityHubController::class, 'unblockIp'])->name('security.unblock_ip');
     Route::post('/security/settings', [\App\Http\Controllers\SecurityHubController::class, 'updateSettings'])->name('security.settings.update');
     Route::post('/security/test-telegram', [\App\Http\Controllers\SecurityHubController::class, 'testTelegram'])->name('security.test_telegram');
+    Route::get('/security/backup-download', [\App\Http\Controllers\SecurityHubController::class, 'downloadBackup'])->name('security.backup_download');
 });

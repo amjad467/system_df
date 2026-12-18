@@ -30,7 +30,11 @@
             </div>
 
             <!-- Quick Action Buttons -->
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('security.backup_download') }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-emerald-600/30" title="داگرتنی کۆپییەکی تەواوی داتابەیس بۆ ناو کۆمپیوتەر">
+                    <i class="fa-solid fa-download"></i>
+                    <span>داگرتنی باکئەپی داتابەیس</span>
+                </a>
                 @if($stats['unresolved'] > 0)
                     <form action="{{ route('security.resolve_all') }}" method="POST" onsubmit="return confirm('ئایا دڵنیایت لە چارەسەرکردنی سەرجەم ئاگادارییەکان؟');">
                         @csrf
