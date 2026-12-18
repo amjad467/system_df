@@ -887,24 +887,55 @@ class TransactionController extends Controller
         $totalCount = $expiredCount + $expiringSoonCount;
 
         // Notice counts across the expired + expiring soon set (end_date <= $soon)
+        // Note: For 'notified' and 'attended', do NOT exclude cancelled/renewed booklets because attending creates a cancellation/renewal!
         $noticeBase = (clone $baseQuery)->where('end_date', '<=', $soon);
+        $notifiedHistoryBase = Transaction::with(['transactionType', 'trafficDirectorate', 'plateType', 'carMake', 'carColor', 'latestBookletNotice'])
+            ->whereIn('transaction_type_id', $bookletTypeIds)
+            ->whereNotNull('end_date')
+            ->where('end_date', '<=', $soon);
+        if ($year) {
+            if ($yearType === 'transaction_date') {
+                $notifiedHistoryBase->whereYear('transaction_date', $year);
+            } else {
+                $notifiedHistoryBase->whereYear('end_date', $year);
+            }
+        }
+        if ($search) {
+            $notifiedHistoryBase->where(function($q) use ($search) {
+                $q->where('plate_number', 'like', "%{$search}%")
+                  ->orWhere('barcode', 'like', "%{$search}%")
+                  ->orWhere('visitor_name', 'like', "%{$search}%")
+                  ->orWhere('phone_number', 'like', "%{$search}%")
+                  ->orWhere('chassis_number', 'like', "%{$search}%")
+                  ->orWhere('salana_number', 'like', "%{$search}%")
+                  ->orWhere('booklet_number', 'like', "%{$search}%");
+            });
+        }
+        if ($guarantorFilter === 'guarantor_only') {
+            $notifiedHistoryBase->where('has_guarantor', true);
+        } elseif ($guarantorFilter === 'normal_only') {
+            $notifiedHistoryBase->where(function($q) {
+                $q->whereNull('has_guarantor')->orWhere('has_guarantor', false);
+            });
+        }
+
         $unnotifiedCount = (clone $noticeBase)->whereDoesntHave('bookletNotices')->count();
-        $notifiedCount = (clone $noticeBase)->whereHas('bookletNotices')->count();
-        $attendedNoticesCount = (clone $noticeBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'))->count();
+        $notifiedCount = (clone $notifiedHistoryBase)->whereHas('bookletNotices')->count();
+        $attendedNoticesCount = (clone $notifiedHistoryBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'))->count();
         $unattendedNoticesCount = (clone $noticeBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'))->count();
 
         // Apply Notice Filter if requested
         if ($noticeStatus === 'unnotified') {
-            $baseQuery->whereDoesntHave('bookletNotices');
+            $query = (clone $baseQuery)->whereDoesntHave('bookletNotices');
         } elseif ($noticeStatus === 'notified') {
-            $baseQuery->whereHas('bookletNotices');
+            $query = (clone $notifiedHistoryBase)->whereHas('bookletNotices');
         } elseif ($noticeStatus === 'attended') {
-            $baseQuery->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'));
+            $query = (clone $notifiedHistoryBase)->whereHas('bookletNotices', fn($q) => $q->where('status', 'attended')->orWhereNotNull('attended_at'));
         } elseif ($noticeStatus === 'unattended') {
-            $baseQuery->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'));
+            $query = (clone $baseQuery)->whereHas('bookletNotices', fn($q) => $q->where('status', 'sent')->whereNull('attended_at'));
+        } else {
+            $query = clone $baseQuery;
         }
-
-        $query = clone $baseQuery;
 
         if ($status === 'expiring_soon') {
             $query->where('end_date', '>=', $now)->where('end_date', '<=', $soon);
