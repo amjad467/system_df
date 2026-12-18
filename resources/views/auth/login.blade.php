@@ -190,7 +190,8 @@
                 </button>
             </form>
 
-            <!-- Quick Auto-Fill / 1-Click Role Logins -->
+            @if(app()->environment('local'))
+            <!-- Quick Auto-Fill / 1-Click Role Logins (Local Development Only) -->
             <div class="pt-3 border-t border-slate-300 space-y-2.5">
                 <div class="text-[11px] font-bold text-slate-600 flex items-center justify-between">
                     <span><i class="fa-solid fa-bolt text-amber-600 ml-1"></i> چوونەژوورەوەی خێرا (1-Click Login):</span>
@@ -218,6 +219,7 @@
                     <a href="{{ route('quick_login', 'archiver') }}" class="py-1.5 px-1 bg-white hover:bg-slate-200/80 border border-slate-300 text-slate-900 rounded-lg text-center transition font-semibold" title="کارمەندی ئەرشیف و سەپمیت">ئەرشیف</a>
                 </div>
             </div>
+            @endif
         </div>
 
         <!-- Footer Help -->

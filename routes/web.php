@@ -13,30 +13,32 @@ use App\Http\Controllers\BookletNoticeController;
 
 // Auth Routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-Route::get('/quick-login/{role}', [LoginController::class, 'quickLogin'])->name('quick_login');
 
-// دروستکردن و چاکسازی خێرای ئەدمین و ئەکاونتە سەرەکییەکان
-Route::get('/create-admin', function () {
-    \App\Http\Controllers\Auth\LoginController::ensureDefaultUsersExist();
-    return response('<h3>سەرکەوتوو بوو! هەموو ئەکاونتەکان بە وشەی تێپەڕی 123456 ئامادەکران:</h3><ul><li>ئەدمین: <strong>admin</strong> | پاسۆرد: <strong>123456</strong></li><li>داتا ئەنتەری: <strong>dataentry</strong> | پاسۆرد: <strong>123456</strong></li><li>تەخمین: <strong>inspector</strong> | پاسۆرد: <strong>123456</strong></li><li>وردبینی: <strong>auditor</strong> | پاسۆرد: <strong>123456</strong></li><li>وەسڵبڕ: <strong>cashier</strong> | پاسۆرد: <strong>123456</strong></li><li>دەفتەر: <strong>booklet</strong> | پاسۆرد: <strong>123456</strong></li></ul><br><a href="/login" style="padding:10px 20px;background:#0284c7;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;">بڕۆ بۆ پەڕەی چوونەژوورەوە</a>', 200, ['Content-Type' => 'text/html; charset=UTF-8']);
-});
+// Development-only helpers (Disabled automatically in production)
+if (app()->environment('local')) {
+    Route::get('/quick-login/{role}', [LoginController::class, 'quickLogin'])->name('quick_login');
 
-// هاوردەکردن و گەڕاندنەوەی سەرجەم داتاکان (84 تۆمار و ئەکسێس)
-Route::get('/restore-records', function () {
-    \App\Http\Controllers\Auth\LoginController::ensureDefaultUsersExist();
-    $stats = \App\Services\DataRestoreService::restoreAll();
-    
-    if (!empty($stats['errors'])) {
-        $firstErr = $stats['errors'][0];
+    Route::get('/create-admin', function () {
+        \App\Http\Controllers\Auth\LoginController::ensureDefaultUsersExist();
+        return response('<h3>سەرکەوتوو بوو! هەموو ئەکاونتەکان بە وشەی تێپەڕی 123456 ئامادەکران</h3><br><a href="/login">بڕۆ بۆ پەڕەی چوونەژوورەوە</a>', 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+    });
+
+    Route::get('/restore-records', function () {
+        \App\Http\Controllers\Auth\LoginController::ensureDefaultUsersExist();
+        $stats = \App\Services\DataRestoreService::restoreAll();
+
+        if (!empty($stats['errors'])) {
+            $firstErr = $stats['errors'][0];
+            return redirect()->route('transactions.index', ['date_filter' => 'all'])
+                ->with('warning', "گەڕێنرانەوە: {$stats['transactions']} تۆمار. تێبینی: " . $firstErr);
+        }
+
         return redirect()->route('transactions.index', ['date_filter' => 'all'])
-            ->with('warning', "گەڕێنرانەوە: {$stats['transactions']} تۆمار. تێبینی: " . $firstErr);
-    }
-
-    return redirect()->route('transactions.index', ['date_filter' => 'all'])
-        ->with('success', "سەرکەوتوو بوو! هەموو {$stats['transactions']} تۆمارەکە (تۆمارە کۆنەکان و داتاکانی ئەکسێس) بە سەرکەوتوویی گەڕێنرانەوە بۆ سیستەم.");
-})->name('restore_records');
+            ->with('success', "سەرکەوتوو بوو! هەموو {$stats['transactions']} تۆمارەکە بە سەرکەوتوویی گەڕێنرانەوە بۆ سیستەم.");
+    })->name('restore_records');
+}
 
 Route::middleware('auth')->group(function () {
     Route::get('/', function () {

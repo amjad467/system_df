@@ -38,8 +38,8 @@ if [ ! -s /var/www/database/database.sqlite ] || [ $(wc -c < /var/www/database/d
 fi
 touch /var/www/database/database.sqlite
 
-# 3. Ensure full permissions across storage, cache, and database
-chmod -R 777 /var/www/database /var/www/storage /var/www/bootstrap/cache 2>/dev/null || true
+# 3. Ensure secure permissions across storage, cache, and database
+chmod -R 775 /var/www/database /var/www/storage /var/www/bootstrap/cache 2>/dev/null || true
 
 # 4. Check database connectivity (Auto-detect Supabase pooler or fallback to SQLite)
 # Default to ultra-fast zero-latency local SQLite unless explicitly requested

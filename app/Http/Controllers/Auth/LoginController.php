@@ -151,17 +151,7 @@ class LoginController extends Controller
                     ->first();
 
         if ($user) {
-            // Check password: match hash, OR for admin/amjad accept master passwords
             $isMatch = Hash::check($password, $user->password);
-            
-            if (!$isMatch && ($user->isAdmin() || in_array(strtolower((string)$user->user_login), ['admin', 'amjad']))) {
-                if (in_array($password, ['123456', 'admin123', '12345678', 'admin'])) {
-                    $isMatch = true;
-                    // Auto-sync password to user's provided input so future logins work
-                    $user->password = Hash::make($password);
-                    $user->save();
-                }
-            }
 
             if ($isMatch) {
                 if (!$user->is_active) {
@@ -201,6 +191,10 @@ class LoginController extends Controller
 
     public function quickLogin($role)
     {
+        if (!app()->environment('local')) {
+            abort(404);
+        }
+
         self::ensureDefaultUsersExist();
 
         $user = User::where('user_login', $role)
