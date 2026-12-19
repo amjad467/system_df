@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6 w-full max-w-full">
+<div class="space-y-4 w-full max-w-full">
 
     <!-- ========================================================================= -->
     <!-- 1. WORKSTATION HEADER, FAST SCANNER & OPERATIONAL SUMMARY -->
     <!-- ========================================================================= -->
-    <div class="relative overflow-hidden bg-white p-4 sm:p-4.5 rounded-3xl border border-slate-200 shadow-xl backdrop-blur-md space-y-3">
+    <div class="relative overflow-hidden bg-white p-4 rounded-3xl border border-slate-200 shadow-xl backdrop-blur-md">
         <!-- Subtle Ambient Glow -->
         <div class="absolute -top-12 -left-12 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-12 -right-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="relative z-10 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
             <!-- Right Side (RTL): Dignified Greeting & View Switcher -->
-            <div class="space-y-1 min-w-0">
+            <div class="space-y-1 min-w-0 shrink-0">
                 <div class="flex items-center gap-2 flex-wrap">
                     <h1 class="text-base sm:text-xl font-black text-slate-900 leading-tight">
                         بەخێربێیت، <span class="text-sky-700">{{ auth()->user()->clean_name }}</span>
@@ -53,8 +53,42 @@
                 @endif
             </div>
 
+            <!-- Center: Integrated Barcode Search & Fast Scanner (Inline, Large & High-Focus) -->
+            <div class="flex-1 w-full xl:max-w-2xl xl:mx-auto">
+                <form action="{{ route('transactions.scan') }}" method="POST" class="relative group">
+                    @csrf
+                    <div class="relative flex items-center bg-white rounded-2xl border-2 border-sky-600 ring-4 ring-sky-500/20 hover:border-sky-700 focus-within:border-sky-700 focus-within:ring-sky-500/40 transition shadow-xl shadow-sky-500/15">
+                        <!-- Scanner Icon -->
+                        <div class="absolute right-3.5 text-sky-600 pointer-events-none">
+                            <i class="fa-solid fa-barcode text-xl sm:text-2xl"></i>
+                        </div>
+
+                        <input type="text" 
+                               name="barcode" 
+                               id="dashBarcodeInput" 
+                               placeholder="بارکۆدی ١٠ ڕەقەمی بنووسە یان سکانی بکە... (F2)" 
+                               class="w-full bg-transparent text-slate-900 placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold text-base sm:text-lg font-mono font-black pr-12 pl-32 py-3.5 focus:outline-none text-right tracking-wider"
+                               autocomplete="off"
+                               autofocus
+                               title="لێرە بارکۆد لێبدە یان بە ئامێری سکانەر لێیبدە (F2)">
+
+                        <!-- Left Action Buttons -->
+                        <div class="absolute left-2 flex items-center gap-1.5">
+                            <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-[11px] font-mono font-bold text-slate-600 bg-slate-100/90 border border-slate-300 rounded-lg shadow-sm" title="داگرتنی F2 بۆ فۆکەس">
+                                F2
+                            </kbd>
+                            <button type="submit" 
+                                    class="px-4 sm:px-5 py-2.5 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-sky-500/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                                <span>گەڕان</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
             <!-- Left Side (RTL): Today's Active Volume Summary Pill & New Action -->
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center justify-end gap-2.5 shrink-0">
                 <!-- Non-Admin Today Summary Pill -->
                 @if(!auth()->user()->isAdmin())
                     <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-xs shadow-inner flex-wrap">
@@ -94,40 +128,6 @@
                     </a>
                 @endif
             </div>
-        </div>
-
-        <!-- Integrated Barcode Search & Fast Scanner (Large & High-Focus) -->
-        <div class="relative z-10 pt-3 border-t border-slate-200">
-            <form action="{{ route('transactions.scan') }}" method="POST" class="max-w-4xl mx-auto relative group">
-                @csrf
-                <div class="relative flex items-center bg-white rounded-2xl border-2 border-sky-600 ring-4 ring-sky-500/20 hover:border-sky-700 focus-within:border-sky-700 focus-within:ring-sky-500/40 transition shadow-xl shadow-sky-500/15">
-                    <!-- Scanner Icon -->
-                    <div class="absolute right-4 text-sky-600 pointer-events-none">
-                        <i class="fa-solid fa-barcode text-2xl"></i>
-                    </div>
-
-                    <input type="text" 
-                           name="barcode" 
-                           id="dashBarcodeInput" 
-                           placeholder="بارکۆدی ١٠ ڕەقەمی بنووسە یان سکانی بکە... (F2)" 
-                           class="w-full bg-transparent text-slate-900 placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold text-lg sm:text-xl font-mono font-black pr-14 pl-36 py-4 sm:py-5 focus:outline-none text-right tracking-wider"
-                           autocomplete="off"
-                           autofocus
-                           title="لێرە بارکۆد لێبدە یان بە ئامێری سکانەر لێیبدە (F2)">
-
-                    <!-- Left Action Buttons -->
-                    <div class="absolute left-2.5 flex items-center gap-2">
-                        <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-mono font-bold text-slate-600 bg-slate-100/90 border border-slate-300 rounded-lg shadow-sm" title="داگرتنی F2 بۆ فۆکەس">
-                            F2
-                        </kbd>
-                        <button type="submit" 
-                                class="px-5 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-sky-500/30 transition flex items-center gap-2 active:scale-95 cursor-pointer">
-                            <i class="fa-solid fa-arrow-left text-xs"></i>
-                            <span>گەڕان</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
         </div>
     </div>
 
