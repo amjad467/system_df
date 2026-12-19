@@ -3793,7 +3793,7 @@ class TransactionController extends Controller
 
         \Illuminate\Support\Facades\Cache::forget('nav_badge_cancelled_tx');
         \Illuminate\Support\Facades\Cache::forget('nav_badge_unreturned_mrur');
-        \Illuminate\Support\Facades\Cache::forget('dashboard_pipeline_metrics_v3_' . today()->toDateString());
+        \Illuminate\Support\Facades\Cache::forget('dashboard_pipeline_metrics_v4_' . today()->toDateString());
         \Illuminate\Support\Facades\Cache::forget('dashboard_financials_v2_' . today()->toDateString());
 
         return redirect()->back()->with('success', 'مامەڵەکە و هەموو پاشکۆکانی بە سەرکەوتوویی هەڵوەشێنرانەوە و ژمارەی پسوولە و دەفتەرەکان بلۆککران بۆ ئەوەی دووبارە بەکارنەیەنەوە.');
