@@ -85,9 +85,12 @@
 
                 @if(((auth()->user()->isAdmin() && ($activeRole ?? null) !== 'inspector') || in_array(auth()->user()->role, ['data_entry', 'booklet'])) && auth()->user()->role !== 'inspector')
                     <a href="{{ route('transactions.create') }}" 
-                       class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg transition flex items-center gap-2 active:scale-95" title="تۆمارکردنی مامەڵەی نوێ (Alt+N)">
-                        <i class="fa-solid fa-plus text-xs"></i>
+                       class="group relative px-4 sm:px-5 py-2.5 rounded-2xl bg-gradient-to-l from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-400 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 hover:shadow-xl hover:shadow-emerald-500/40 ring-1 ring-white/25 border border-emerald-400/40 transition-all duration-200 flex items-center gap-2.5 hover:-translate-y-0.5 active:scale-95" title="تۆمارکردنی مامەڵەی نوێ (Alt+N)">
+                        <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center shadow-inner group-hover:rotate-90 transition-transform duration-200">
+                            <i class="fa-solid fa-plus text-xs sm:text-sm"></i>
+                        </span>
                         <span>تۆمارکردنی مامەڵەی نوێ</span>
+                        <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-black/20 text-emerald-50 font-mono text-[10px] font-bold border border-white/20">Alt + N</kbd>
                     </a>
                 @endif
             </div>
