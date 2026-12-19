@@ -704,6 +704,138 @@
         </div>
     @endif
 
+    <!-- Compact Workflow Progress Stepper Pipeline (Above Info & Forms) -->
+    @php
+        $requiresBooklet = $transaction->requiresBooklet();
+        $isCancelled = $transaction->is_cancelled;
+        $isSubmitted = $transaction->is_submitted;
+
+        $s1Done = true;
+        $s2Done = (bool)$transaction->is_inspected;
+        $s3Done = (bool)$transaction->is_audited;
+        $s4Done = (bool)$transaction->is_paid;
+        $s5Done = $requiresBooklet ? (bool)$transaction->is_booklet_completed : (bool)$transaction->is_submitted;
+        $s6Done = (bool)$transaction->is_submitted;
+
+        if ($isCancelled) {
+            $activeStep = 0;
+        } elseif (!$s2Done) {
+            $activeStep = 2;
+        } elseif (!$s3Done) {
+            $activeStep = 3;
+        } elseif (!$s4Done) {
+            $activeStep = 4;
+        } elseif ($requiresBooklet && !$s5Done) {
+            $activeStep = 5;
+        } elseif (!$s6Done) {
+            $activeStep = $requiresBooklet ? 6 : 5;
+        } else {
+            $activeStep = 7;
+        }
+    @endphp
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-md space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xs shadow">
+                    <i class="fa-solid fa-diagram-project"></i>
+                </div>
+                <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2 flex-wrap">
+                    <span>قۆناغەکانی کارکردنی مامەڵە</span>
+                    <span class="text-xs font-black px-2 py-0.5 rounded-lg border {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' }} inline-flex items-center gap-1">
+                        <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-600' }} text-[10px]"></i>
+                        <span>{{ $typeName }}</span>
+                    </span>
+                </h3>
+            </div>
+
+            <div>
+                @if($isCancelled)
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500/15 text-rose-800 border border-rose-500/30 flex items-center gap-1.5">
+                        <i class="fa-solid fa-ban"></i> ئەم مامەڵەیە هەڵوەشاوەتەوە
+                    </span>
+                @elseif($isSubmitted)
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> سەرجەم قۆناغەکان تەواوبوون و ئەرشیفکرا
+                    </span>
+                @else
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-sky-500/15 text-sky-800 border border-sky-500/30 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping"></span>
+                        ئێستا چاوەڕێی: <strong class="text-slate-900 mr-1">{{ $transaction->getCurrentStageName() }}</strong>
+                    </span>
+                @endif
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 {{ $requiresBooklet ? 'sm:grid-cols-6' : 'sm:grid-cols-5' }} gap-2">
+            <!-- Step 1: Data Entry -->
+            <div class="px-2.5 py-1.5 rounded-xl border {{ $s1Done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-white border-slate-200' }}">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-black text-slate-900 truncate">١. داتائەنتەری</span>
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s1Done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600' }}"><i class="fa-solid fa-check"></i></span>
+                </div>
+                <p class="text-[10px] text-slate-600 truncate mt-0.5" title="{{ $transaction->user_input }}">{{ $transaction->user_input ?: 'تۆمارکراو' }}</p>
+            </div>
+
+            <!-- Step 2: Inspection -->
+            <div class="px-2.5 py-1.5 rounded-xl border {{ $s2Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 2 ? 'bg-orange-50 border-orange-500 ring-1 ring-orange-400' : 'bg-white border-slate-200') }}">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-black {{ $activeStep === 2 ? 'text-orange-700' : 'text-slate-900' }} truncate">٢. کەشف و تەخمین</span>
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s2Done ? 'bg-emerald-500 text-white' : ($activeStep === 2 ? 'bg-orange-500 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                        @if($s2Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 2)<i class="fa-solid fa-arrow-down"></i>@else ٢ @endif
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-600 truncate mt-0.5">{{ $transaction->inspected_by ?: 'پشکنین' }}</p>
+            </div>
+
+            <!-- Step 3: Audit -->
+            <div class="px-2.5 py-1.5 rounded-xl border {{ $s3Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 3 ? 'bg-purple-50 border-purple-500 ring-1 ring-purple-400' : 'bg-white border-slate-200') }}">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-black {{ $activeStep === 3 ? 'text-purple-700' : 'text-slate-900' }} truncate">٣. وردبینی</span>
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s3Done ? 'bg-emerald-500 text-white' : ($activeStep === 3 ? 'bg-purple-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                        @if($s3Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 3)<i class="fa-solid fa-arrow-down"></i>@else ٣ @endif
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-600 truncate mt-0.5">{{ $transaction->audited_by ?: 'پەسەندکردن' }}</p>
+            </div>
+
+            <!-- Step 4: Payment -->
+            <div class="px-2.5 py-1.5 rounded-xl border {{ $s4Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 4 ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-400' : 'bg-white border-slate-200') }}">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-black {{ $activeStep === 4 ? 'text-emerald-700' : 'text-slate-900' }} truncate">٤. وەسڵ و پارەدان</span>
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s4Done ? 'bg-emerald-500 text-white' : ($activeStep === 4 ? 'bg-emerald-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                        @if($s4Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 4)<i class="fa-solid fa-arrow-down"></i>@else ٤ @endif
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-600 font-mono truncate mt-0.5">{{ $transaction->receipt_37a_number ? 'وەسڵ: ' . $transaction->receipt_37a_number : '٣٧/أ' }}</p>
+            </div>
+
+            <!-- Step 5: Booklet (only if requires booklet) -->
+            @if($requiresBooklet)
+                <div class="px-2.5 py-1.5 rounded-xl border {{ $s5Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 5 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-400' : 'bg-white border-slate-200') }}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-black {{ $activeStep === 5 ? 'text-blue-700' : 'text-slate-900' }} truncate">٥. بەشی دەفتەر</span>
+                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s5Done ? 'bg-emerald-500 text-white' : ($activeStep === 5 ? 'bg-blue-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                            @if($s5Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 5)<i class="fa-solid fa-arrow-down"></i>@else ٥ @endif
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-slate-600 font-mono truncate mt-0.5">{{ $transaction->booklet_number ? 'دەفتەر: ' . $transaction->booklet_number : 'تۆمارکردن' }}</p>
+                </div>
+            @endif
+
+            <!-- Step 6 (or Step 5): Submit & Archive -->
+            <div class="px-2.5 py-1.5 rounded-xl border {{ $s6Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-400' : 'bg-white border-slate-200') }}">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-black {{ $activeStep === ($requiresBooklet ? 6 : 5) ? 'text-indigo-700' : 'text-slate-900' }} truncate">{{ $requiresBooklet ? '٦. سەبمیت و ئەرشیف' : '٥. سەبمیت و ئەرشیف' }}</span>
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s6Done ? 'bg-emerald-500 text-white' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                        @if($s6Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === ($requiresBooklet ? 6 : 5))<i class="fa-solid fa-arrow-down"></i>@else {{ $requiresBooklet ? '٦' : '٥' }} @endif
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-600 truncate mt-0.5">{{ $transaction->submitted_by ?: 'ئەرشیف' }}</p>
+            </div>
+        </div>
+    </div>
+
     <!-- ========================================================================= -->
     <!-- 2. EXECUTIVE CUSTOMS DOSSIER (ناسنامەی فەرمی و ڕێکخراوی مامەڵە)            -->
     <!-- ========================================================================= -->
@@ -1862,201 +1994,7 @@
     </div>
     @endif
 
-    <!-- Workflow Progress Stepper Pipeline -->
-    @php
-        $requiresBooklet = $transaction->requiresBooklet();
-        $isCancelled = $transaction->is_cancelled;
-        $isSubmitted = $transaction->is_submitted;
-
-        $s1Done = true;
-        $s2Done = (bool)$transaction->is_inspected;
-        $s3Done = (bool)$transaction->is_audited;
-        $s4Done = (bool)$transaction->is_paid;
-        $s5Done = $requiresBooklet ? (bool)$transaction->is_booklet_completed : (bool)$transaction->is_submitted;
-        $s6Done = (bool)$transaction->is_submitted;
-
-        if ($isCancelled) {
-            $activeStep = 0;
-        } elseif (!$s2Done) {
-            $activeStep = 2;
-        } elseif (!$s3Done) {
-            $activeStep = 3;
-        } elseif (!$s4Done) {
-            $activeStep = 4;
-        } elseif ($requiresBooklet && !$s5Done) {
-            $activeStep = 5;
-        } elseif (!$s6Done) {
-            $activeStep = $requiresBooklet ? 6 : 5;
-        } else {
-            $activeStep = 7;
-        }
-    @endphp
-
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-4 backdrop-blur-sm">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-sm shadow">
-                    <i class="fa-solid fa-diagram-project"></i>
-                </div>
-                <div>
-                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-2 flex-wrap">
-                        <span>قۆناغەکانی کارکردنی مامەڵە</span>
-                        <span class="text-sm font-black px-3 py-1 rounded-xl border-2 {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' }} inline-flex items-center gap-1.5 shadow-sm">
-                            <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-600' }} text-xs"></i>
-                            <span>{{ $typeName }}</span>
-                        </span>
-                    </h3>
-                </div>
-            </div>
-
-            <!-- دۆخی قۆناغی ئێستا بە پوختی -->
-            <div>
-                @if($isCancelled)
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-500/15 text-rose-800 border border-rose-500/30 flex items-center gap-1.5">
-                        <i class="fa-solid fa-ban"></i> ئەم مامەڵەیە هەڵوەشاوەتەوە
-                    </span>
-                @elseif($isSubmitted)
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> سەرجەم قۆناغەکان تەواوبوون و ئەرشیفکرا
-                    </span>
-                @else
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500/15 text-sky-800 border border-sky-500/30 flex items-center gap-1.5 shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
-                        ئێستا چاوەڕێی: <strong class="text-slate-900 mr-1">{{ $transaction->getCurrentStageName() }}</strong>
-                    </span>
-                @endif
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 {{ $requiresBooklet ? 'sm:grid-cols-6' : 'sm:grid-cols-5' }} gap-3 relative">
-            <!-- Step 1: Data Entry -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s1Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : 'bg-white/60 border-slate-200 text-slate-500' }}">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s1Done ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/40' : 'bg-slate-100 text-slate-700' }}">
-                        <i class="fa-solid fa-check text-[10px]"></i>
-                    </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s1Done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500' }}">
-                        تەواوە
-                    </span>
-                </div>
-                <h4 class="text-xs font-black text-slate-900 block">١. داتائەنتەری</h4>
-                <p class="text-[11px] text-slate-600 mt-1 truncate" title="{{ $transaction->user_input }}">
-                    <i class="fa-solid fa-user-pen text-[9px] text-slate-500 ml-1"></i>{{ $transaction->user_input ?: 'تۆمارکراو' }}
-                </p>
-            </div>
-
-            <!-- Step 2: Inspection -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s2Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 2 ? 'bg-gradient-to-b from-orange-500/15 to-slate-50 border-orange-500/60 text-orange-800 ring-2 ring-orange-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s2Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 2 ? 'bg-orange-500 text-white animate-pulse shadow-md shadow-orange-500/40' : 'bg-slate-100 text-slate-700') }}">
-                        @if($s2Done)
-                            <i class="fa-solid fa-check text-[10px]"></i>
-                        @elseif($activeStep === 2)
-                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
-                        @else
-                            ۲
-                        @endif
-                    </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s2Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 2 ? 'bg-orange-100 text-orange-800 font-black' : 'bg-slate-100 text-slate-500') }}">
-                        {{ $s2Done ? 'تەواوە' : ($activeStep === 2 ? 'لە کاردایە' : 'چاوەڕێیە') }}
-                    </span>
-                </div>
-                <h4 class="text-xs font-black {{ $activeStep === 2 ? 'text-orange-700' : 'text-slate-900' }} block">٢. کەشف و تەخمین</h4>
-                <p class="text-[11px] text-slate-600 mt-1 truncate" title="{{ $transaction->inspected_by ?? 'نەکراوە' }}">
-                    <i class="fa-solid fa-magnifying-glass text-[9px] text-slate-500 ml-1"></i>{{ $transaction->inspected_by ?: 'پشکنین' }}
-                </p>
-            </div>
-
-            <!-- Step 3: Audit -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s3Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 3 ? 'bg-gradient-to-b from-purple-500/15 to-slate-50 border-purple-500/60 text-purple-800 ring-2 ring-purple-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s3Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 3 ? 'bg-purple-600 text-white animate-pulse shadow-md shadow-purple-600/40' : 'bg-slate-100 text-slate-700') }}">
-                        @if($s3Done)
-                            <i class="fa-solid fa-check text-[10px]"></i>
-                        @elseif($activeStep === 3)
-                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
-                        @else
-                            ۳
-                        @endif
-                    </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s3Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 3 ? 'bg-purple-100 text-purple-800 font-black' : 'bg-slate-100 text-slate-500') }}">
-                        {{ $s3Done ? 'تەواوە' : ($activeStep === 3 ? 'لە کاردایە' : 'چاوەڕێیە') }}
-                    </span>
-                </div>
-                <h4 class="text-xs font-black {{ $activeStep === 3 ? 'text-purple-700' : 'text-slate-900' }} block">٣. وردبینی</h4>
-                <p class="text-[11px] text-slate-600 mt-1 truncate" title="{{ $transaction->audited_by ?? 'نەکراوە' }}">
-                    <i class="fa-solid fa-clipboard-check text-[9px] text-slate-500 ml-1"></i>{{ $transaction->audited_by ?: 'پەسەندکردن' }}
-                </p>
-            </div>
-
-            <!-- Step 4: Payment -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s4Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 4 ? 'bg-gradient-to-b from-emerald-500/15 to-slate-50 border-emerald-500/60 text-emerald-800 ring-2 ring-emerald-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s4Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 4 ? 'bg-emerald-600 text-white animate-pulse shadow-md shadow-emerald-600/40' : 'bg-slate-100 text-slate-700') }}">
-                        @if($s4Done)
-                            <i class="fa-solid fa-check text-[10px]"></i>
-                        @elseif($activeStep === 4)
-                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
-                        @else
-                            ٤
-                        @endif
-                    </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s4Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 4 ? 'bg-emerald-100 text-emerald-800 font-black' : 'bg-slate-100 text-slate-500') }}">
-                        {{ $s4Done ? 'تەواوە' : ($activeStep === 4 ? 'لە کاردایە' : 'چاوەڕێیە') }}
-                    </span>
-                </div>
-                <h4 class="text-xs font-black {{ $activeStep === 4 ? 'text-emerald-700' : 'text-slate-900' }} block">٤. وەسڵ و پارەدان</h4>
-                <p class="text-[11px] text-slate-600 mt-1 font-mono truncate">
-                    <i class="fa-solid fa-receipt text-[9px] text-slate-500 ml-1"></i>{{ $transaction->receipt_37a_number ? 'وەسڵ: ' . $transaction->receipt_37a_number : '۳۷/أ' }}
-                </p>
-            </div>
-
-            <!-- Step 5: Booklet (only if requires booklet) -->
-            @if($requiresBooklet)
-                <div class="p-3.5 rounded-2xl border transition relative {{ $s5Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === 5 ? 'bg-gradient-to-b from-blue-500/15 to-slate-50 border-blue-500/60 text-blue-800 ring-2 ring-blue-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s5Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === 5 ? 'bg-blue-600 text-white animate-pulse shadow-md shadow-blue-600/40' : 'bg-slate-100 text-slate-700') }}">
-                            @if($s5Done)
-                                <i class="fa-solid fa-check text-[10px]"></i>
-                            @elseif($activeStep === 5)
-                                <i class="fa-solid fa-arrow-down text-[10px]"></i>
-                            @else
-                                ٥
-                            @endif
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s5Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === 5 ? 'bg-blue-100 text-blue-800 font-black' : 'bg-slate-100 text-slate-500') }}">
-                            {{ $s5Done ? 'تەواوە' : ($activeStep === 5 ? 'لە کاردایە' : 'چاوەڕێیە') }}
-                        </span>
-                    </div>
-                    <h4 class="text-xs font-black {{ $activeStep === 5 ? 'text-blue-700' : 'text-slate-900' }} block">٥. بەشی دەفتەر</h4>
-                    <p class="text-[11px] text-slate-600 mt-1 font-mono truncate">
-                        <i class="fa-solid fa-passport text-[9px] text-slate-500 ml-1"></i>{{ $transaction->booklet_number ? 'دەفتەر: ' . $transaction->booklet_number : 'تۆمارکردن' }}
-                    </p>
-                </div>
-            @endif
-
-            <!-- Step 6 (or Step 5): Submit & Archive -->
-            <div class="p-3.5 rounded-2xl border transition relative {{ $s6Done ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 shadow-sm' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-gradient-to-b from-indigo-500/15 to-slate-50 border-indigo-500/60 text-indigo-800 ring-2 ring-indigo-500/30 shadow-lg' : 'bg-white/60 border-slate-200 text-slate-500') }}">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black {{ $s6Done ? 'bg-emerald-500 text-slate-950 shadow-sm' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-600 text-white animate-pulse shadow-md shadow-indigo-600/40' : 'bg-slate-100 text-slate-700') }}">
-                        @if($s6Done)
-                            <i class="fa-solid fa-check text-[10px]"></i>
-                        @elseif($activeStep === ($requiresBooklet ? 6 : 5))
-                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
-                        @else
-                            {{ $requiresBooklet ? '٦' : '٥' }}
-                        @endif
-                    </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $s6Done ? 'bg-emerald-100 text-emerald-800' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-100 text-indigo-800 font-black' : 'bg-slate-100 text-slate-500') }}">
-                        {{ $s6Done ? 'تەواوە' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'لە کاردایە' : 'چاوەڕێیە') }}
-                    </span>
-                </div>
-                <h4 class="text-xs font-black {{ $activeStep === ($requiresBooklet ? 6 : 5) ? 'text-indigo-700' : 'text-slate-900' }} block">{{ $requiresBooklet ? '٦. سەبمیت و ئەرشیف' : '٥. سەبمیت و ئەرشیف' }}</h4>
-                <p class="text-[11px] text-slate-600 mt-1 truncate">
-                    <i class="fa-solid fa-box-archive text-[9px] text-slate-500 ml-1"></i>{{ $transaction->submitted_by ?: 'ئەرشیف' }}
-                </p>
-            </div>
-        </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 backdrop-blur-sm">
 
         <!-- Interactive Workflow Action Controls per Employee Role -->
         @if(!$transaction->is_cancelled)
