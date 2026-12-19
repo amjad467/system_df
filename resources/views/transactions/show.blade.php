@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script src="/vendor/jsbarcode/JsBarcode.all.min.js"></script>
 
 @php
     $typeId = (int)$transaction->transaction_type_id;

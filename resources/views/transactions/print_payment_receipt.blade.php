@@ -12,8 +12,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>ویزاردی دیزاین و چاپی پسوولە ۱۳۷ (۳۷/أ) - {{ $transaction->receipt_37a_number ?? $transaction->barcode }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="/vendor/tailwind/tailwindcss.js"></script>
+    <script src="/vendor/jsbarcode/JsBarcode.all.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
     <style>
         :root {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'customs-tourist-v1.0.1';
+const CACHE_NAME = 'customs-tourist-v1.0.2';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -14,9 +14,9 @@ const PRECACHE_ASSETS = [
     '/icons/icon.svg',
     '/images/krg_logo.png',
     'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap',
-    'https://cdn.tailwindcss.com',
-    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-    'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js'
+    '/vendor/tailwind/tailwindcss.js',
+    '/vendor/fontawesome/css/all.min.css',
+    '/vendor/alpine/alpine.min.js'
 ];
 
 // Install Event: Precache static assets
