@@ -240,23 +240,6 @@
                 </a>
             @endif
 
-            <div class="h-5 w-px bg-slate-100 hidden sm:block"></div>
-
-            <!-- Barcode Graphic Box -->
-            <div class="bg-white px-2 py-0.5 rounded-lg shadow-sm border border-slate-300 flex items-center justify-center shrink-0" title="بارکۆدی ئەلیکترۆنی مامەڵە">
-                <svg id="showBarcodeSvg" class="h-6"></svg>
-            </div>
-
-            <!-- Barcode Number with One-Click Copy -->
-            <button type="button" 
-                    onclick="navigator.clipboard.writeText('{{ $transaction->barcode }}');" 
-                    class="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-800/50 text-sky-700 font-mono text-xs font-black transition active:scale-95" 
-                    title="بارکۆدی مامەڵە (کلیک بکە بۆ کۆپیکردن)">
-                <i class="fa-solid fa-barcode text-[11px] text-sky-600"></i>
-                <span class="tracking-wider">{{ $transaction->barcode }}</span>
-                <i class="fa-regular fa-copy text-[10px] text-slate-600 group-hover:text-slate-900 transition"></i>
-            </button>
-
             <!-- Date -->
             <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-600 font-mono bg-slate-50/50 px-2.5 py-1.5 rounded-xl border border-slate-200">
                 <i class="fa-regular fa-calendar-days text-slate-500 text-[10px]"></i>
@@ -785,42 +768,27 @@
     @if(!$transaction->is_inspected)
     <div class="bg-gradient-to-b from-white via-white to-orange-50 border-2 border-orange-500 rounded-2xl p-3.5 sm:p-5 shadow-2xl space-y-3.5 relative ring-4 ring-orange-500/15">
         
-        <!-- جۆری مامەڵە بە گەورەیی و ڕوونی لە سەرەوەی فۆرمی تەخمین -->
-        <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-orange-500/80 shadow-orange-500/20' }} bg-slate-50/95 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-            <div class="flex items-center gap-3">
+        <!-- یەکخستنی جۆری مامەڵە، ناوی هاووڵاتی و کۆی گشتی پارە لە یەک ڕیزی ڕێکدا -->
+        <div class="p-3 sm:p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-orange-500/80 shadow-orange-500/20' }} bg-slate-50/95 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-orange-100 text-orange-700' }} shrink-0">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open' }}"></i>
                 </div>
-                <div>
-                    <span class="text-[11px] text-slate-600 block font-bold">جۆری مامەڵە:</span>
-                    <span class="text-lg sm:text-xl font-black text-slate-900 tracking-wide">{{ $typeName }}</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black px-3 py-1 rounded-lg bg-orange-100 text-orange-800 border border-orange-500/40">
-                    قۆناغی ٢: کەشف و تەخمین
-                </span>
-                <span class="font-mono text-sm font-black text-sky-600 bg-white px-3 py-1 rounded-lg border border-slate-300">
-                    #{{ $transaction->barcode }}
-                </span>
-            </div>
-        </div>
-
-        <!-- بەشی سەرەوە: ناوی هاووڵاتی و کۆی گشتی پارە -->
-        <div class="bg-slate-50/95 border border-orange-500/40 rounded-xl p-3 sm:p-3.5 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-600 via-amber-600 to-orange-500 flex items-center justify-center text-white text-lg shadow-lg shadow-orange-600/30 shrink-0">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </div>
-                <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-black text-slate-900 truncate">
+                <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] text-slate-600 font-bold">جۆری مامەڵە:</span>
+                        <span class="text-base sm:text-lg font-black text-slate-900 tracking-wide">{{ $typeName }}</span>
+                        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-lg bg-orange-100 text-orange-800 border border-orange-500/40">
+                            قۆناغی ٢: کەشف و تەخمین
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800 truncate">
                         {{ $transaction->visitor_name }} 
-                        <span class="text-xs font-normal text-slate-600">({{ $transaction->plate_number }} - {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }})</span>
+                        <span class="text-xs font-semibold text-slate-600">({{ $transaction->plate_number }} - {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }})</span>
                     </h3>
                 </div>
             </div>
-
-            <div class="flex items-center flex-wrap gap-4 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0">
+            <div class="flex items-center flex-wrap gap-2.5 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0 shrink-0">
                 <div class="text-right bg-emerald-50 border border-emerald-500/40 px-3.5 py-1.5 rounded-xl">
                     <span class="text-[10px] text-emerald-700 block font-bold">کۆی گشتی هەموو پارەکان:</span>
                     <span class="text-base sm:text-lg font-black font-mono text-emerald-600">
@@ -1129,42 +1097,28 @@
     <div class="bg-gradient-to-b from-white via-white to-purple-50 border-2 border-purple-500 rounded-2xl p-3.5 sm:p-5 shadow-2xl space-y-3.5 relative ring-4 ring-purple-500/15">
         
         <!-- جۆری مامەڵە بە گەورەیی و ڕوونی لە سەرەوەی فۆرمی وردبینی -->
-        <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-purple-500/80 shadow-purple-500/20' }} bg-slate-50/95 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-            <div class="flex items-center gap-3">
+        <!-- یەکخستنی جۆری مامەڵە، ناوی هاووڵاتی و کۆی گشتی پارە لە یەک ڕیزی ڕێکدا -->
+        <div class="p-3 sm:p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-purple-500/80 shadow-purple-500/20' }} bg-slate-50/95 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-purple-100 text-purple-700' }} shrink-0">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open' }}"></i>
                 </div>
-                <div>
-                    <span class="text-[11px] text-slate-600 block font-bold">جۆری مامەڵە:</span>
-                    <span class="text-lg sm:text-xl font-black text-slate-900 tracking-wide">{{ $typeName }}</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black px-3 py-1 rounded-lg bg-purple-100 text-purple-800 border border-purple-500/40">
-                    قۆناغی ٣: پەسەندکردنی وردبینی
-                </span>
-                <span class="font-mono text-sm font-black text-sky-600 bg-white px-3 py-1 rounded-lg border border-slate-300">
-                    #{{ $transaction->barcode }}
-                </span>
-            </div>
-        </div>
-
-        <!-- بەشی سەرەوە: ئەو زانیارییانەی پێویستە ببینرێت لە سەرەوەی فۆرمەکە دەربکەوێت -->
-        <div class="bg-slate-50/95 border border-purple-500/40 rounded-xl p-3 sm:p-3.5 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-purple-500 flex items-center justify-center text-white text-lg shadow-lg shadow-purple-600/30 shrink-0">
-                    <i class="fa-solid fa-clipboard-check"></i>
-                </div>
-                <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-black text-slate-900 truncate">
+                <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] text-slate-600 font-bold">جۆری مامەڵە:</span>
+                        <span class="text-base sm:text-lg font-black text-slate-900 tracking-wide">{{ $typeName }}</span>
+                        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 border border-purple-500/40">
+                            قۆناغی ٣: پەسەندکردنی وردبینی
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800 truncate">
                         {{ $transaction->visitor_name }} 
-                        <span class="text-xs font-normal text-slate-600">({{ $transaction->plate_number }} - {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }})</span>
+                        <span class="text-xs font-semibold text-slate-600">({{ $transaction->plate_number }} - {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }})</span>
                     </h3>
                 </div>
             </div>
 
-            <!-- بڕی پارەی پێویست بۆ وردبینی لە سەرەوە -->
-            <div class="flex items-center flex-wrap gap-4 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0">
+            <div class="flex items-center flex-wrap gap-2.5 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0 shrink-0">
                 <div class="text-right bg-emerald-50 border border-emerald-500/40 px-3.5 py-1.5 rounded-xl">
                     <span class="text-[10px] text-emerald-700 block font-bold">کۆی گشتی هەموو پارەکان:</span>
                     <span class="text-base sm:text-lg font-black font-mono text-emerald-600">
@@ -1605,42 +1559,27 @@
     @endphp
     <div class="bg-gradient-to-b from-white via-white to-emerald-50 border-2 border-emerald-500/80 rounded-2xl p-3.5 sm:p-5 shadow-2xl space-y-3.5 relative ring-4 ring-emerald-500/15">
         
-        <!-- جۆری مامەڵە لە سەرەوەی فۆرمەکە -->
-        <div class="p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-emerald-500/80 shadow-emerald-500/20' }} bg-slate-50/95 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-            <div class="flex items-center gap-3">
+        <!-- یەکخستنی جۆری مامەڵە، ناوی هاووڵاتی و کۆی گشتی پارە لە یەک ڕیزی ڕێکدا -->
+        <div class="p-3 sm:p-3.5 rounded-xl border-2 {{ $typeTheme['border'] ?? 'border-emerald-500/80 shadow-emerald-500/20' }} bg-slate-50/95 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl {{ $typeTheme['iconBg'] ?? 'bg-emerald-100 text-emerald-700' }} shrink-0">
                     <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open' }}"></i>
                 </div>
-                <div>
-                    <span class="text-[11px] text-slate-600 block font-bold">جۆری مامەڵە:</span>
-                    <span class="text-lg sm:text-xl font-black text-slate-900 tracking-wide">{{ $typeName }}</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-500/40">
-                    {{ $postAuditStageLabel }}
-                </span>
-                <span class="font-mono text-sm font-black text-sky-600 bg-white px-3 py-1 rounded-lg border border-slate-300">
-                    #{{ $transaction->barcode }}
-                </span>
-            </div>
-        </div>
-
-        <!-- بەشی سەرەوە: ناوی هاووڵاتی و کۆی گشتی پارە -->
-        <div class="bg-slate-50/95 border border-emerald-500/40 rounded-xl p-3 sm:p-3.5 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-500 flex items-center justify-center text-white text-lg shadow-lg shadow-emerald-600/30 shrink-0">
-                    <i class="fa-solid fa-receipt"></i>
-                </div>
-                <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-black text-slate-900 truncate">
+                <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] text-slate-600 font-bold">جۆری مامەڵە:</span>
+                        <span class="text-base sm:text-lg font-black text-slate-900 tracking-wide">{{ $typeName }}</span>
+                        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-500/40">
+                            {{ $postAuditStageLabel }}
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800 truncate">
                         {{ $transaction->visitor_name }} 
-                        <span class="text-xs font-normal text-slate-600">({{ $transaction->plate_number }} - {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }})</span>
+                        <span class="text-xs font-semibold text-slate-600">({{ $transaction->plate_number }} - {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }})</span>
                     </h3>
                 </div>
             </div>
-
-            <div class="flex items-center flex-wrap gap-4 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0">
+            <div class="flex items-center flex-wrap gap-2.5 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0 shrink-0">
                 <div class="text-right bg-emerald-50 border border-emerald-500/40 px-3.5 py-1.5 rounded-xl">
                     <span class="text-[10px] text-emerald-700 block font-bold">کۆی گشتی هەموو پارەکان:</span>
                     <span class="text-base sm:text-lg font-black font-mono text-emerald-600">
@@ -4139,17 +4078,17 @@
                         @endif
                     @endif
 
-                    <!-- نوسراوە ئیدارییەکان (تەنها دوای پەسەندکردنی وردبینی) -->
+                    <!-- نوسراوە ئیدارییەکان (تەنها دوای پەسەندکردنی وردبینی و بەپێی دەسەڵات) -->
                     @if($transaction->is_audited)
-                        @if($transaction->isCancellation())
+                        @if($transaction->isCancellation() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.cancellation')))
                             <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پووچەڵکردنەوە">
                                 <i class="fa-solid fa-print"></i> نووسراوی پووچەڵکردنەوە
                             </a>
-                        @elseif($transaction->isBookletIssue())
+                        @elseif($transaction->isBookletIssue() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.restriction')))
                             <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی دانانی ڕەفتارنەکردن">
                                 <i class="fa-solid fa-print"></i> نووسراوی ڕەفتارنەکردن
                             </a>
-                        @elseif($transaction->isInspection())
+                        @elseif($transaction->isInspection() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.inspection_letter')))
                             <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پشکنین">
                                 <i class="fa-solid fa-print"></i> نووسراوی پشکنین
                             </a>
