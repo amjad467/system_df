@@ -393,6 +393,12 @@
                                 </a>
                             </div>
                         </div>
+                    @elseif(auth()->check() && auth()->user()->hasPermission('reports.accounting_66'))
+                        <a href="{{ route('reports.accounting_66') }}"
+                           class="px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition flex items-center gap-1.5 {{ request()->routeIs('reports.accounting_66*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-800 bg-emerald-50 hover:bg-emerald-600 hover:text-white border border-emerald-300 shadow-sm' }}">
+                            <i class="fa-solid fa-file-invoice-dollar text-xs"></i>
+                            <span>ڕاپۆرتی محاسبە ٦٦</span>
+                        </a>
                     @endif
 
                     <!-- Admin Dropdown Menu -->

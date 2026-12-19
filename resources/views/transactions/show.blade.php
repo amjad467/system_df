@@ -327,34 +327,64 @@
                      x-transition:enter-end="opacity-100 scale-100"
                      class="absolute left-0 top-full mt-2 w-72 sm:w-80 bg-white border border-slate-300 rounded-2xl shadow-2xl p-2.5 z-[100] space-y-2 text-xs text-right ring-1 ring-white/10">
                     
+                    @php
+                        $u = auth()->user();
+                        $canPrintDataEntry = $u->isAdmin() || $u->hasPermission('prints.data_entry');
+                        $canPrintInspection = $u->isAdmin() || $u->hasPermission('prints.inspection');
+                        $canPrintPledge = $u->isAdmin() || $u->hasPermission('prints.pledge');
+                        $canPrintReceipt = $u->isAdmin() || $u->hasPermission('prints.receipt');
+                        $canPrintInspLetter = $u->isAdmin() || $u->hasPermission('prints.inspection_letter');
+                        $canPrintBooklet = $u->isAdmin() || $u->hasPermission('prints.booklet');
+                        $canPrintCancellation = $u->isAdmin() || $u->hasPermission('prints.cancellation');
+                        $canPrintRestriction = $u->isAdmin() || $u->hasPermission('prints.restriction');
+                        $canAccounting66 = $u->isAdmin() || $u->hasPermission('reports.accounting_66');
+
+                        $showStage1Prints = $canPrintDataEntry
+                            || ($transaction->is_inspected && $canPrintInspection)
+                            || (!$transaction->is_cancelled && $transaction->is_audited && ($typeId === 1 || $typeId === 6 || $linkedPledge) && $canPrintPledge);
+                        $showFinancePrints = (!$transaction->is_cancelled && ($transaction->is_paid || ($hasCompanion && $bookletTx->is_paid)) && $canPrintReceipt)
+                            || $canAccounting66;
+                        $showOfficialPrints = (($transaction->is_submitted || $u->isAdmin() || $u->role === 'archiver') && ((int)$transaction->transaction_type_id === 8 || ($transaction->transactionType && str_contains($transaction->transactionType->name_kurdish, 'پشکنین')) || $u->hasPermission('prints.inspection_letter')) && $canPrintInspLetter)
+                            || ($transaction->is_audited && $guarantorPledge && $canPrintPledge)
+                            || ($transaction->is_booklet_completed && $transaction->booklet_number && $canPrintBooklet)
+                            || (!$transaction->is_cancelled && $transaction->is_audited && (
+                                ($transaction->isCancellation() && $canPrintCancellation)
+                                || ($transaction->isBookletIssue() && $canPrintRestriction)
+                                || (!$transaction->isCancellation() && !$transaction->isBookletIssue() && ($canPrintRestriction || $canPrintCancellation))
+                            ));
+                    @endphp
+
                     <!-- قۆناغی سەرەتایی، کەشف و یاسایی -->
+                    @if($showStage1Prints)
                     <div class="space-y-1">
                         <span class="text-[10px] font-bold text-slate-600 px-2 block">فیشە، کەشف و یاسایی:</span>
-                        @if($linkedPledge)
-                            <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
-                               class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-sky-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
-                                <i class="fa-solid fa-file-invoice text-sky-600 w-4 text-center"></i>
-                                <span>چاپی هەردوو فیشە (دەرهێنان + بەڵێننامە - ۲ پەڕە)</span>
-                            </a>
-                            <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'main']) }}" target="_blank" 
-                               class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
-                                <i class="fa-solid fa-angle-left text-slate-500"></i>
-                                <span>تەنها فیشەی دەرهێنان (۱ پەڕە)</span>
-                            </a>
-                            <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" target="_blank" 
-                               class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
-                                <i class="fa-solid fa-angle-left text-amber-500"></i>
-                                <span>تەنها فیشەی بەڵێننامە (۱ پەڕە)</span>
-                            </a>
-                        @else
-                            <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
-                               class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-slate-800 hover:bg-slate-100 hover:text-slate-900 transition">
-                                <i class="fa-solid fa-file-invoice text-sky-600 w-4 text-center"></i>
-                                <span>فیشەی داتائەنتەری (بەدواداچوون)</span>
-                            </a>
+                        @if($canPrintDataEntry)
+                            @if($linkedPledge)
+                                <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
+                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-sky-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
+                                    <i class="fa-solid fa-file-invoice text-sky-600 w-4 text-center"></i>
+                                    <span>چاپی هەردوو فیشە (دەرهێنان + بەڵێننامە - ۲ پەڕە)</span>
+                                </a>
+                                <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'main']) }}" target="_blank" 
+                                   class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
+                                    <i class="fa-solid fa-angle-left text-slate-500"></i>
+                                    <span>تەنها فیشەی دەرهێنان (۱ پەڕە)</span>
+                                </a>
+                                <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'pledge']) }}" target="_blank" 
+                                   class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
+                                    <i class="fa-solid fa-angle-left text-amber-500"></i>
+                                    <span>تەنها فیشەی بەڵێننامە (۱ پەڕە)</span>
+                                </a>
+                            @else
+                                <a href="{{ route('transactions.print_data_entry', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
+                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-slate-800 hover:bg-slate-100 hover:text-slate-900 transition">
+                                    <i class="fa-solid fa-file-invoice text-sky-600 w-4 text-center"></i>
+                                    <span>فیشەی داتائەنتەری (بەدواداچوون)</span>
+                                </a>
+                            @endif
                         @endif
 
-                        @if($transaction->is_inspected)
+                        @if($transaction->is_inspected && $canPrintInspection)
                             @if($linkedPledge)
                                 <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-teal-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
@@ -385,7 +415,7 @@
                             @endif
                         @endif
 
-                        @if(!$transaction->is_cancelled && $transaction->is_audited && ($typeId === 1 || $typeId === 6 || $linkedPledge))
+                        @if(!$transaction->is_cancelled && $transaction->is_audited && ($typeId === 1 || $typeId === 6 || $linkedPledge) && $canPrintPledge)
                             <a href="{{ route('transactions.print_pledge', $transaction->id) }}" target="_blank" 
                                class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition">
                                 <i class="fa-solid fa-file-contract text-amber-600 w-4 text-center"></i>
@@ -400,94 +430,110 @@
                             @endif
                         @endif
                     </div>
+                    @endif
 
                     <!-- قۆناغی دارایی و وەسڵ -->
-                    @if(!$transaction->is_cancelled && ($transaction->is_paid || ($hasCompanion && $bookletTx->is_paid)))
-                        <div class="space-y-1 pt-1.5 border-t border-slate-200">
+                    @if($showFinancePrints)
+                        <div class="space-y-1 {{ $showStage1Prints ? 'pt-1.5 border-t border-slate-200' : '' }}">
                             <span class="text-[10px] font-bold text-slate-600 px-2 block">دارایی و وەسڵ:</span>
-                            @if($hasCompanion && $bookletTx->is_paid && $pledgeTx->is_paid)
-                                <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'both']) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-emerald-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
-                                    <i class="fa-solid fa-receipt text-emerald-600 w-4 text-center"></i>
-                                    <span>چاپی هەردوو پسوولەی ۳۷/أ (۲ پەڕە: دەفتەر + بەڵێننامەکان)</span>
-                                </a>
-                                <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-sky-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
-                                    <i class="fa-solid fa-angle-left text-sky-500"></i>
-                                    <span>تەنها وەسڵی دەرهێنان ({{ $bookletTx->receipt_37a_number }})</span>
-                                </a>
-                                <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'pledge']) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
-                                    <i class="fa-solid fa-angle-left text-amber-500"></i>
-                                    <span>{{ ($guarantorPledge && $guarantorPledge->is_paid) ? 'وەسڵی بەڵێننامەکان پێکەوە' : 'تەنها وەسڵی بەڵێننامە' }} ({{ $pledgeTx->receipt_37a_number }})</span>
-                                </a>
-                                <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'unified']) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-emerald-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
-                                    <i class="fa-solid fa-layer-group text-emerald-600"></i>
-                                    <span>وەسڵی ٣٧/أ یەکگرتوو (١ پەڕە - اختیاری)</span>
-                                </a>
-                            @else
-                                <a href="{{ route('transactions.print_payment_receipt', $transaction->id) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-emerald-700 hover:bg-slate-100 hover:text-slate-900 transition">
-                                    <i class="fa-solid fa-receipt text-emerald-600 w-4 text-center"></i>
-                                    <span>پسوولەی پارەدان (۳۷/أ)</span>
+                            @if(!$transaction->is_cancelled && ($transaction->is_paid || ($hasCompanion && $bookletTx->is_paid)) && $canPrintReceipt)
+                                @if($hasCompanion && $bookletTx->is_paid && $pledgeTx->is_paid)
+                                    <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'both']) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-emerald-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
+                                        <i class="fa-solid fa-receipt text-emerald-600 w-4 text-center"></i>
+                                        <span>چاپی هەردوو پسوولەی ۳۷/أ (۲ پەڕە: دەفتەر + بەڵێننامەکان)</span>
+                                    </a>
+                                    <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'main']) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-sky-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
+                                        <i class="fa-solid fa-angle-left text-sky-500"></i>
+                                        <span>تەنها وەسڵی دەرهێنان ({{ $bookletTx->receipt_37a_number }})</span>
+                                    </a>
+                                    <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'pledge']) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
+                                        <i class="fa-solid fa-angle-left text-amber-500"></i>
+                                        <span>{{ ($guarantorPledge && $guarantorPledge->is_paid) ? 'وەسڵی بەڵێننامەکان پێکەوە' : 'تەنها وەسڵی بەڵێننامە' }} ({{ $pledgeTx->receipt_37a_number }})</span>
+                                    </a>
+                                    <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'unified']) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl text-emerald-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition text-[11px] pr-6">
+                                        <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                                        <span>وەسڵی ٣٧/أ یەکگرتوو (١ پەڕە - اختیاری)</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('transactions.print_payment_receipt', $transaction->id) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-emerald-700 hover:bg-slate-100 hover:text-slate-900 transition">
+                                        <i class="fa-solid fa-receipt text-emerald-600 w-4 text-center"></i>
+                                        <span>پسوولەی پارەدان (۳۷/أ)</span>
+                                    </a>
+                                @endif
+                            @endif
+                            @if($canAccounting66)
+                                <a href="{{ route('reports.accounting_66') }}" target="_blank" 
+                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-indigo-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
+                                    <i class="fa-solid fa-file-invoice-dollar text-indigo-600 w-4 text-center"></i>
+                                    <span>ڕاپۆرتی محاسبة ٦٦</span>
                                 </a>
                             @endif
                         </div>
                     @endif
 
                     <!-- دەفتەر و نوسراوە فەرمییەکان -->
-                    <div class="space-y-1 pt-1.5 border-t border-slate-200">
+                    @if($showOfficialPrints)
+                    <div class="space-y-1 {{ ($showStage1Prints || $showFinancePrints) ? 'pt-1.5 border-t border-slate-200' : '' }}">
                         <span class="text-[10px] font-bold text-slate-600 px-2 block">دەفتەر و نوسراوە فەرمییەکان:</span>
-                        @if(($transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver') && ((int)$transaction->transaction_type_id === 8 || ($transaction->transactionType && str_contains($transaction->transactionType->name_kurdish, 'پشکنین')) || auth()->user()->hasPermission('prints.inspection_letter')))
+                        @if(($transaction->is_submitted || $u->isAdmin() || $u->role === 'archiver') && ((int)$transaction->transaction_type_id === 8 || ($transaction->transactionType && str_contains($transaction->transactionType->name_kurdish, 'پشکنین')) || $u->hasPermission('prints.inspection_letter')) && $canPrintInspLetter)
                             <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" 
                                class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-sky-700 hover:bg-slate-100 hover:text-slate-900 transition">
                                 <i class="fa-solid fa-file-circle-check text-sky-600 w-4 text-center"></i>
                                 <span>نووسراوی پشکنین</span>
                             </a>
                         @endif
-                        @if($transaction->is_audited && $guarantorPledge)
+                        @if($transaction->is_audited && $guarantorPledge && $canPrintPledge)
                             <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" 
                                class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-indigo-700 font-bold hover:bg-slate-100 hover:text-slate-900 transition">
                                 <i class="fa-solid fa-user-shield text-indigo-600 w-4 text-center"></i>
                                 <span>چاپی بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }})</span>
                             </a>
                         @endif
-                        @if($transaction->is_booklet_completed && $transaction->booklet_number)
+                        @if($transaction->is_booklet_completed && $transaction->booklet_number && $canPrintBooklet)
                             <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" 
-                               class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-indigo-300 font-bold hover:bg-indigo-600 hover:text-white transition">
+                               class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-indigo-700 font-bold hover:bg-indigo-600 hover:text-white transition">
                                 <i class="fa-solid fa-passport text-indigo-600 w-4 text-center"></i>
                                 <span>چاپی دەفتەر ({{ $transaction->booklet_number }})</span>
                             </a>
                         @endif
 
                         @if(!$transaction->is_cancelled && $transaction->is_audited)
-                            @if($transaction->isCancellation())
+                            @if($transaction->isCancellation() && $canPrintCancellation)
                                 <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-rose-700 hover:bg-slate-100 hover:text-slate-900 transition">
                                     <i class="fa-solid fa-file-circle-xmark text-rose-600 w-4 text-center"></i>
                                     <span>نووسراوی پووچەڵکردنەوە</span>
                                 </a>
-                            @elseif($transaction->isBookletIssue())
+                            @elseif($transaction->isBookletIssue() && $canPrintRestriction)
                                 <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" 
                                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition">
                                     <i class="fa-solid fa-file-circle-exclamation text-amber-600 w-4 text-center"></i>
                                     <span>نیشانەی ڕەفتارنەکردن</span>
                                 </a>
-                            @else
-                                <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition">
-                                    <i class="fa-solid fa-file-circle-exclamation text-amber-600 w-4 text-center"></i>
-                                    <span>نیشانەی ڕەفتارنەکردن</span>
-                                </a>
-                                <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" 
-                                   class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-rose-700 hover:bg-slate-100 hover:text-slate-900 transition">
-                                    <i class="fa-solid fa-file-circle-xmark text-rose-600 w-4 text-center"></i>
-                                    <span>نووسراوی پووچەڵکردنەوە</span>
-                                </a>
+                            @elseif(!$transaction->isCancellation() && !$transaction->isBookletIssue())
+                                @if($canPrintRestriction)
+                                    <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-slate-100 hover:text-slate-900 transition">
+                                        <i class="fa-solid fa-file-circle-exclamation text-amber-600 w-4 text-center"></i>
+                                        <span>نیشانەی ڕەفتارنەکردن</span>
+                                    </a>
+                                @endif
+                                @if($canPrintCancellation)
+                                    <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" 
+                                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-rose-700 hover:bg-slate-100 hover:text-slate-900 transition">
+                                        <i class="fa-solid fa-file-circle-xmark text-rose-600 w-4 text-center"></i>
+                                        <span>نووسراوی پووچەڵکردنەوە</span>
+                                    </a>
+                                @endif
                             @endif
                         @endif
                     </div>
+                    @endif
                 </div>
             </div>
 
