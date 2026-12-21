@@ -174,9 +174,11 @@
 
             <!-- Title & Subject (Centered) -->
             <div class="text-center space-y-2 pt-2">
-                <h2 class="text-2xl font-black tracking-wide">
-                    {{ $isGuarantor ? 'بەڵێننامەی کەفیل' : 'بەڵێننامە' }}
-                </h2>
+                @if(!$isGuarantor)
+                    <h2 class="text-2xl font-black tracking-wide">
+                        بەڵێننامە
+                    </h2>
+                @endif
                 <h3 class="text-lg font-black underline underline-offset-4">
                     {{ $isGuarantor ? 'بابەت / کەفالەت (دەستەبەری)' : 'بابەت /دەفتەری ڕێپێدانی بردنه ده‌ره‌وه‌ی ئۆتۆمبێل' }}
                 </h3>
@@ -186,7 +188,7 @@
                 <!-- Official Guarantor Pledge Body Text -->
                 <div class="text-base font-bold leading-loose px-2 pt-2 text-justify">
                     <p>
-                        من کەلە خوارەوە واژووم کردووە ( <span class="font-black text-lg">{{ $guarantorName }}</span> ) بەویستی خۆم بەبێ هیچ فشارێک دەبم بەکەفیلی هاوڵاتی ( <span class="font-black text-lg">{{ $visitorName }}</span> ) بەمەبەستی بردنەدەرەوەی ئۆتۆمبیلی کە خەسەڵەتەکانی لەخوارەوە نوسراوە، وەک کەفیل بەڵێن دەدەم لەبەڕێوەبەرایەتی گومرگی سلێمانی بەرپرسیارێتی تەواو هەڵدەگرم کەناوبراو لەماوەی یاسایی دیاری کراودا ئۆتۆمبیلەکە بگەرێنێتەوە ناوخاکی هەرێمی کوردستان وە ئەگەری نەگەرانەوەی ئۆتۆمبیلەکە لەوادەی دیاری کراودا، یان فرۆشتن و بەکارهێنانی بەشێوەیەکی نایاسایی لەدەرەوەی وڵات بەرپرسیار دەبم بەرامبەر بەیاسا و مافی تەواوتان هەیە بەپێی یاسا رێکاری یاسایی بەرامبەرم بگرنەبەر.
+                        من کەلە خوارەوە واژووم کردووە <span class="whitespace-nowrap">( <span class="font-black text-lg">{{ $guarantorName }}</span> )</span> بەویستی خۆم بەبێ هیچ فشارێک دەبم بەکەفیلی هاوڵاتی <span class="whitespace-nowrap">( <span class="font-black text-lg">{{ $visitorName }}</span> )</span> بەمەبەستی بردنەدەرەوەی ئۆتۆمبیلی کە خەسەڵەتەکانی لەخوارەوە نوسراوە، وەک کەفیل بەڵێن دەدەم لەبەڕێوەبەرایەتی گومرگی سلێمانی بەرپرسیارێتی تەواو هەڵدەگرم کەناوبراو لەماوەی یاسایی دیاری کراودا ئۆتۆمبیلەکە بگەرێنێتەوە ناوخاکی هەرێمی کوردستان وە ئەگەری نەگەرانەوەی ئۆتۆمبیلەکە لەوادەی دیاری کراودا، یان فرۆشتن و بەکارهێنانی بەشێوەیەکی نایاسایی لەدەرەوەی وڵات بەرپرسیار دەبم بەرامبەر بەیاسا و مافی تەواوتان هەیە بەپێی یاسا رێکاری یاسایی بەرامبەرم بگرنەبەر.
                     </p>
                 </div>
 
@@ -216,10 +218,10 @@
 
                 <!-- Guarantor Identification Block -->
                 <div class="pt-4 px-2 space-y-2.5 font-bold text-sm leading-relaxed">
-                    <p class="font-black text-base">واژۆی بەڵێندەر (کەفیل):</p>
+                    <p class="font-black text-base">واژۆی کەفیل ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</p>
                     
                     <p class="text-base">
-                        ناوی سیانی ( <span class="font-black text-lg">{{ $guarantorName }}</span> )
+                        ناوی سیانی <span class="whitespace-nowrap">( <span class="font-black text-lg">{{ $guarantorName }}</span> )</span>
                     </p>
 
                     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
@@ -227,7 +229,7 @@
                             ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $guarantorPassportNo ?: '....................' }}</span> )
                         </div>
                         <div>
-                            ڕێکەوتی دەرچوونی: ( <span class="font-black font-mono text-base">{{ $guarantorPassportDate ? \Carbon\Carbon::parse($guarantorPassportDate)->format('Y / m / d') : '.... / .. / ..' }}</span> )
+                            ڕێکەوتی دەرچوونی: ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $guarantorPassportDate ? \Carbon\Carbon::parse($guarantorPassportDate)->format('d / m / Y') : '.. / .. / ....' }}</span> )
                         </div>
                         <div>
                             دەرچووە لە ( <span class="font-black text-base">{{ $guarantorPassportPlace ?: '....................' }}</span> )
@@ -247,7 +249,7 @@
                 <!-- Legal Officer Attestation Block (Guarantor) -->
                 <div class="pt-6 px-2 text-justify text-sm font-bold leading-loose border-t border-gray-300">
                     <p>
-                        ئامادەبوو لەپێشم بەڵێندەر ( <span class="font-black text-base">{{ $guarantorName }}</span> ) دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
+                        ئامادەبوو لەپێشم بەڵێندەر <span class="whitespace-nowrap">( <span class="font-black text-base">{{ $guarantorName }}</span> )</span> دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
                     </p>
                 </div>
             @else
@@ -263,7 +265,7 @@
                     <p class="font-black text-base">واژۆی بەڵێندەر:</p>
                     
                     <p class="text-base">
-                        ناوی سیانی ( <span class="font-black text-lg">{{ $visitorName }}</span> )
+                        ناوی سیانی <span class="whitespace-nowrap">( <span class="font-black text-lg">{{ $visitorName }}</span> )</span>
                     </p>
 
                     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
@@ -271,7 +273,7 @@
                             ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $passportNo ?: '....................' }}</span> )
                         </div>
                         <div>
-                            ڕێکەوتی دەرچوونی: ( <span class="font-black font-mono text-base">{{ $passportIssueDate ? \Carbon\Carbon::parse($passportIssueDate)->format('Y / m / d') : '.... / .. / ..' }}</span> )
+                            ڕێکەوتی دەرچوونی: ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $passportIssueDate ? \Carbon\Carbon::parse($passportIssueDate)->format('d / m / Y') : '.. / .. / ....' }}</span> )
                         </div>
                         <div>
                             دەرچووە لە ( <span class="font-black text-base">{{ $passportIssuePlace ?: '....................' }}</span> )
@@ -291,7 +293,7 @@
                 <!-- Legal Officer Attestation Block -->
                 <div class="pt-6 px-2 text-justify text-sm font-bold leading-loose border-t border-gray-300">
                     <p>
-                        ئامادەبوو لەپێشم بەڵێندەر ( <span class="font-black text-base">{{ $visitorName }}</span> ) دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
+                        ئامادەبوو لەپێشم بەڵێندەر <span class="whitespace-nowrap">( <span class="font-black text-base">{{ $visitorName }}</span> )</span> دوای دڵنیابوون لەناسنامەکەی و دەقی بەڵێننامەکەم بۆ خوێندەوە و دانی بەناوەڕۆکەکەی نا دوای ئەوە لەبەردەمم واژۆی کرد منیش پەسەندم کرد لە ڕێکەوتی ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $txDate ? \Carbon\Carbon::parse($txDate)->format('Y/m') : date('Y/m') }}/ &nbsp; &nbsp; &nbsp; &nbsp;</span> )
                     </p>
                 </div>
             @endif
