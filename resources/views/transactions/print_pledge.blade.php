@@ -68,6 +68,9 @@
         $parent = $tx->parentTransaction;
         $plateNumber = $tx->plate_number ?: $parent?->plate_number;
         $carMakeName = $tx->carMake?->name_kurdish ?: ($parent?->carMake?->name_kurdish ?: ($tx->carMake?->name_english ?: $parent?->carMake?->name_english));
+        $modelYear = $tx->model_year ?: ($parent?->model_year ?: '—');
+        $carColorName = $tx->carColor?->name_kurdish ?: ($parent?->carColor?->name_kurdish ?: ($tx->carColor?->name_english ?: ($parent?->carColor?->name_english ?: '—')));
+        $chassisNumber = $tx->chassis_number ?: ($parent?->chassis_number ?: '—');
         $visitorName = $tx->visitor_name ?: $parent?->visitor_name;
         $passportNo = $tx->passport_number ?: ($parent?->passport_number ?: '');
         $passportIssueDate = $tx->passport_issue_date ?: ($parent?->passport_issue_date ?: null);
@@ -175,7 +178,7 @@
                     {{ $isGuarantor ? 'بەڵێننامەی کەفیل' : 'بەڵێننامە' }}
                 </h2>
                 <h3 class="text-lg font-black underline underline-offset-4">
-                    بابەت /دەفتەری ڕێپێدانی بردنه ده‌ره‌وه‌ی ئۆتۆمبێل
+                    {{ $isGuarantor ? 'بابەت / کەفالەت (دەستەبەری)' : 'بابەت /دەفتەری ڕێپێدانی بردنه ده‌ره‌وه‌ی ئۆتۆمبێل' }}
                 </h3>
             </div>
 
@@ -183,12 +186,36 @@
                 <!-- Official Guarantor Pledge Body Text -->
                 <div class="text-base font-bold leading-loose px-2 pt-2 text-justify">
                     <p>
-                        من کە لەخوارەوە واژووم کردووە ( <span class="font-black text-lg">{{ $guarantorName }}</span> ) دەبم بە کەفیلی ( <span class="font-black text-lg">{{ $visitorName }}</span> ) دانیشتووی ( <span class="font-black text-lg">{{ $citizenCountry }}</span> ) کە ئۆتۆمبێلی ژمارە ( <span class="font-black text-lg">{{ $plateNumber }}</span> ) و جۆری ( <span class="font-black text-lg">{{ $carMakeName }}</span> ) دەباتە دەرەوەی هەرێم، بەڵێن دەدەم ئۆتۆمبێلی ئاماژەپێکراو لە ماوەی یاسایی خۆیدا بگەڕێنێتەوە بۆ ناو هەرێم، بەپێچەوانەوە بەرپرسیار دەبم لە هەموو ڕێکارێکی یاسایی.
+                        من کەلە خوارەوە واژووم کردووە ( <span class="font-black text-lg">{{ $guarantorName }}</span> ) بەویستی خۆم بەبێ هیچ فشارێک دەبم بەکەفیلی هاوڵاتی ( <span class="font-black text-lg">{{ $visitorName }}</span> ) بەمەبەستی بردنەدەرەوەی ئۆتۆمبیلی کە خەسەڵەتەکانی لەخوارەوە نوسراوە، وەک کەفیل بەڵێن دەدەم لەبەڕێوەبەرایەتی گومرگی سلێمانی بەرپرسیارێتی تەواو هەڵدەگرم کەناوبراو لەماوەی یاسایی دیاری کراودا ئۆتۆمبیلەکە بگەرێنێتەوە ناوخاکی هەرێمی کوردستان وە ئەگەری نەگەرانەوەی ئۆتۆمبیلەکە لەوادەی دیاری کراودا، یان فرۆشتن و بەکارهێنانی بەشێوەیەکی نایاسایی لەدەرەوەی وڵات بەرپرسیار دەبم بەرامبەر بەیاسا و مافی تەواوتان هەیە بەپێی یاسا رێکاری یاسایی بەرامبەرم بگرنەبەر.
                     </p>
                 </div>
 
+                <!-- Vehicle Specifications Table -->
+                <div class="px-2 pt-3">
+                    <table class="w-full border-collapse border-2 border-black text-center text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 font-black">
+                                <th class="border border-black py-1.5 px-2">ژمارە</th>
+                                <th class="border border-black py-1.5 px-2">جۆری ئۆتۆمبێل</th>
+                                <th class="border border-black py-1.5 px-2">مۆدێل</th>
+                                <th class="border border-black py-1.5 px-2">ڕەنگ</th>
+                                <th class="border border-black py-1.5 px-2">شاصی</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="font-bold">
+                                <td class="border border-black py-2 px-2 font-black">{{ $plateNumber ?: '—' }}</td>
+                                <td class="border border-black py-2 px-2 font-black">{{ $carMakeName ?: '—' }}</td>
+                                <td class="border border-black py-2 px-2 font-mono font-black">{{ $modelYear }}</td>
+                                <td class="border border-black py-2 px-2 font-black">{{ $carColorName }}</td>
+                                <td class="border border-black py-2 px-2 font-mono font-black uppercase tracking-wider" dir="ltr">{{ $chassisNumber }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
                 <!-- Guarantor Identification Block -->
-                <div class="pt-6 px-2 space-y-3 font-bold text-sm leading-relaxed">
+                <div class="pt-4 px-2 space-y-2.5 font-bold text-sm leading-relaxed">
                     <p class="font-black text-base">واژۆی بەڵێندەر (کەفیل):</p>
                     
                     <p class="text-base">
