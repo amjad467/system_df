@@ -229,7 +229,16 @@
                             ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $guarantorPassportNo ?: '....................' }}</span> )
                         </div>
                         <div>
-                            ڕێکەوتی دەرچوونی: ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $guarantorPassportDate ? \Carbon\Carbon::parse($guarantorPassportDate)->format('d / m / Y') : '.. / .. / ....' }}</span> )
+                            ڕێکەوتی دەرچوونی: (
+                            @if($guarantorPassportDate)
+                                @php $gpDate = \Carbon\Carbon::parse($guarantorPassportDate); @endphp
+                                <span dir="ltr" style="direction: ltr; unicode-bidi: isolate;" class="inline-flex items-center gap-1 font-black font-mono text-base">
+                                    <span>{{ $gpDate->format('d') }}</span><span>/</span><span>{{ $gpDate->format('m') }}</span><span>/</span><span>{{ $gpDate->format('Y') }}</span>
+                                </span>
+                            @else
+                                <span dir="ltr" class="inline-block font-black font-mono text-base">.. / .. / ....</span>
+                            @endif
+                            )
                         </div>
                         <div>
                             دەرچووە لە ( <span class="font-black text-base">{{ $guarantorPassportPlace ?: '....................' }}</span> )
@@ -273,7 +282,16 @@
                             ژمارەی ناسنامە ( <span class="font-black font-mono text-base">{{ $passportNo ?: '....................' }}</span> )
                         </div>
                         <div>
-                            ڕێکەوتی دەرچوونی: ( <span dir="ltr" class="inline-block font-black font-mono text-base">{{ $passportIssueDate ? \Carbon\Carbon::parse($passportIssueDate)->format('d / m / Y') : '.. / .. / ....' }}</span> )
+                            ڕێکەوتی دەرچوونی: (
+                            @if($passportIssueDate)
+                                @php $pDate = \Carbon\Carbon::parse($passportIssueDate); @endphp
+                                <span dir="ltr" style="direction: ltr; unicode-bidi: isolate;" class="inline-flex items-center gap-1 font-black font-mono text-base">
+                                    <span>{{ $pDate->format('d') }}</span><span>/</span><span>{{ $pDate->format('m') }}</span><span>/</span><span>{{ $pDate->format('Y') }}</span>
+                                </span>
+                            @else
+                                <span dir="ltr" class="inline-block font-black font-mono text-base">.. / .. / ....</span>
+                            @endif
+                            )
                         </div>
                         <div>
                             دەرچووە لە ( <span class="font-black text-base">{{ $passportIssuePlace ?: '....................' }}</span> )
