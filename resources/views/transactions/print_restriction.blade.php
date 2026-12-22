@@ -75,10 +75,10 @@
 
                 <!-- Center Emblem & English Title -->
                 <div class="flex flex-col items-center justify-center space-y-1">
-                    <div class="w-20 h-20 flex items-center justify-center">
+                    <div class="w-24 h-24 flex items-center justify-center">
                         <img src="{{ asset('images/krg_logo.png') }}" 
                              alt="Kurdish Region Emblem" 
-                             class="max-h-20 object-contain">
+                             class="max-h-24 object-contain">
                     </div>
                     <div class="text-[10px] font-bold text-center leading-tight">
                         <p class="font-extrabold text-[11px]">Kurdish Region</p>

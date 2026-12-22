@@ -49,12 +49,12 @@
         }
 
         .pledge-watermark {
-            opacity: 0.16 !important;
+            opacity: 0.24 !important;
         }
 
         @media print {
             .pledge-watermark {
-                opacity: 0.18 !important;
+                opacity: 0.26 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -131,10 +131,10 @@
 
                     <!-- Center Emblem & English Title -->
                     <div class="flex flex-col items-center justify-center space-y-1">
-                        <div class="w-16 h-16 flex items-center justify-center">
+                        <div class="w-24 h-24 flex items-center justify-center">
                             <img src="{{ asset('images/krg_logo.png') }}" 
                                  alt="Kurdish Region Emblem" 
-                                 class="max-h-16 object-contain">
+                                 class="max-h-24 object-contain">
                         </div>
                         <div class="text-[10px] font-bold text-center leading-tight">
                             <p class="font-extrabold text-[11px]">Kurdish Region</p>
