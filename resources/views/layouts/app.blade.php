@@ -958,60 +958,6 @@
         </nav>
     @endauth
 
-    <!-- Live Database Connection Indicator (Admin Only) -->
-    @auth
-        @if(auth()->user()->isAdmin())
-            @php
-                $currentDriver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
-                $dbStatusFile = storage_path('app/db_status.json');
-                $dbStatus = file_exists($dbStatusFile) ? json_decode(file_get_contents($dbStatusFile), true) : null;
-            @endphp
-            <div class="fixed bottom-3 right-3 z-50 pointer-events-auto flex flex-col items-end gap-1">
-                @if($currentDriver === 'pgsql')
-                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-500/50 text-emerald-700 text-[10px] font-mono font-bold shadow-2xl backdrop-blur-md" title="سیستەم بە سەرکەوتوویی پەیوەستە بە Supabase PostgreSQL. هەموو داتاکان هەمیشەیین و هەرگیز ناسڕێنەوە.">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>🟢 کلاود: Supabase PostgreSQL (هەمیشەیی)</span>
-                    </div>
-                @elseif($dbStatus && ($dbStatus['status'] ?? '') === 'LOCAL_SQLITE_PAUSED')
-                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 border border-sky-500/60 text-sky-700 text-[10px] font-mono font-bold shadow-2xl backdrop-blur-md" title="سیستەم لەسەر داتابەیسی لۆکاڵی زۆر خێرا (SQLite) کار دەکات. پەیوەندی بە Supabase بە کاتی ڕاگیراوە بۆ خێرایی باڵا.">
-                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
-                        <span>⚡ دۆخی زۆر خێرا: داتابەیسی لۆکاڵ (Supabase ڕاگیراوە)</span>
-                    </div>
-                @else
-                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-500/60 text-amber-700 text-[10px] font-mono font-bold shadow-2xl backdrop-blur-md" title="سیستەم ئێستا لەسەر SQLite ی کاتی کار دەکات. تکایە DATABASE_URL ی ڕێندەر پڕبکەرەوە بە ناونیشانی Pooler ی Supabase بۆ ئەوەی داتاکانت بپارێزرێن.">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-                        <span>🟡 کاتی: SQLite Fallback</span>
-                    </div>
-                    @if($dbStatus && !empty($dbStatus['error']))
-                        @php
-                            $errText = $dbStatus['error'];
-                            $userHelp = null;
-                            if (str_contains($errText, 'password authentication failed')) {
-                                $userHelp = 'تێپەڕەوشە (Password) ی داتابەیسەکە هەڵەیە! تکایە لە Supabase تێپەڕەوشەی نوێ ڕێکبخەرەوە.';
-                            } elseif (str_contains($errText, 'no tenant identifier') || str_contains($errText, 'tenant not found')) {
-                                $userHelp = 'پێویستە ناوی بەکارهێنەر postgres.sdlduahwpqjzdkfslthg بێت.';
-                            } elseif (str_contains($errText, 'sslmode=require')) {
-                                $userHelp = 'هەڵەی ناوی داتابەیس (sslmode) بە خۆکاری چارەسەر کرا و ناوی postgres بەکاردێت.';
-                            } elseif (str_contains($errText, 'timeout')) {
-                                $userHelp = 'پۆرتەکە کاتی بەسەرچوو (Timeout)؛ پۆرت 6543 تاقی دەکرێتەوە.';
-                            }
-                        @endphp
-                        <div class="max-w-md p-2 rounded-lg bg-red-50 border border-red-500/60 text-red-800 text-xs shadow-2xl backdrop-blur-md text-right space-y-1">
-                            @if($userHelp)
-                                <div class="font-bold text-amber-700 flex items-center gap-1 justify-end">
-                                    <span>⚠️ {{ $userHelp }}</span>
-                                </div>
-                            @endif
-                            <div class="text-[9px] font-mono text-red-800/90 break-all dir-ltr text-left bg-black/50 p-1.5 rounded select-all max-h-24 overflow-y-auto" title="{{ $errText }}">
-                                {{ $errText }}
-                            </div>
-                        </div>
-                    @endif
-                @endif
-            </div>
-        @endif
-    @endauth
-
     <!-- Footer (Desktop) -->
     <footer class="hidden md:block bg-slate-100/60 border-t border-slate-200 py-4 text-center text-xs text-slate-500">
         <p>سیستەمی یەکگرتووی بەڕێوەبردنی دەرهێنانی دەفتەری ئۆتۆمبێلی گەشتیاری &copy; {{ date('Y') }} - دروستکراوە  له‌لايه‌ن فه‌رمانبه‌رى ئاتى  امجد صالح عبدالله</p>
