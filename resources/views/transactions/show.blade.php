@@ -4012,13 +4012,6 @@
                         @endif
                     @endif
 
-                    <!-- 2. چاپی پسولەی کەشف -->
-                    @if($transaction->is_inspected && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.inspection')) && !$transaction->is_audited && (auth()->user()->isAdmin() || in_array(auth()->user()->role, ['data_entry', 'inspector']) || auth()->user()->hasPermission('prints.inspection')))
-                        <a href="{{ route('transactions.print_receipt', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap">
-                            <i class="fa-solid fa-print"></i> چاپی کەشف
-                        </a>
-                    @endif
-
                     <!-- 3. پەسەندکردنی وردبینی (Auditor / Admin) -->
                     @if($transaction->is_inspected && !$transaction->is_audited && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.audit')))
                         <button type="button" @click="showAuditModal = true" class="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-black rounded-xl shadow-lg shadow-purple-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
@@ -4029,34 +4022,6 @@
                             <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 whitespace-nowrap">
                                 <i class="fa-solid fa-rotate-left"></i> گەڕاندنەوە
                             </button>
-                        @endif
-                    @endif
-
-                    <!-- نوسراوە ئیدارییەکان (تەنها دوای پەسەندکردنی وردبینی و بەپێی دەسەڵات) -->
-                    @if($transaction->is_audited)
-                        @if($transaction->isCancellation() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.cancellation')))
-                            <a href="{{ route('transactions.print_cancellation', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پووچەڵکردنەوە">
-                                <i class="fa-solid fa-print"></i> نووسراوی پووچەڵکردنەوە
-                            </a>
-                        @elseif($transaction->isBookletIssue() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.restriction')))
-                            <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی دانانی ڕەفتارنەکردن">
-                                <i class="fa-solid fa-print"></i> نووسراوی ڕەفتارنەکردن
-                            </a>
-                        @elseif($transaction->isInspection() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.inspection_letter')))
-                            <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پشکنین">
-                                <i class="fa-solid fa-print"></i> نووسراوی پشکنین
-                            </a>
-                        @endif
-
-                        @if(in_array($typeId, [1, 6]) && (auth()->user()->isAdmin() || auth()->user()->isLegal() || in_array(auth()->user()->role, ['archiver', 'auditor']) || auth()->user()->hasPermission('prints.pledge')))
-                            <a href="{{ route('transactions.print_pledge', $linkedPledge ? $linkedPledge->id : $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی یاسایی">
-                                <i class="fa-solid fa-file-contract"></i> بەڵێننامە (یاسایی)
-                            </a>
-                            @if($guarantorPledge)
-                                <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی بەڵێننامەی کەفیل">
-                                    <i class="fa-solid fa-user-shield"></i> بەڵێننامەی کەفیل
-                                </a>
-                            @endif
                         @endif
                     @endif
 
@@ -4073,35 +4038,12 @@
                         </button>
                     @endif
 
-                    <!-- 5. چاپی وەسڵی ۳۷/أ -->
-                    @if($transaction->is_paid && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt')))
-                        @if((!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt')) && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->hasPermission('prints.receipt')))
-                            <a href="{{ route('transactions.print_payment_receipt', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap">
-                                <i class="fa-solid fa-receipt"></i> {{ ($linkedPledge && $linkedPledge->is_paid) ? 'چاپی هەردوو ۳۷/أ' : 'چاپی ۳۷/أ' }}
-                            </a>
-                        @endif
-                    @endif
-
-                    <!-- نووسراوی پشکنین -->
-                    @if($transaction->is_submitted && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.inspection_letter')))
-                        <a href="{{ route('transactions.print_inspection_letter', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap" title="چاپی نووسراوی پشکنین">
-                            <i class="fa-solid fa-file-circle-check"></i> نوسراوی پشکنین
-                        </a>
-                    @endif
-
                     <!-- 6. تۆمارکردنی دەفتەر -->
                     @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid && (!$transaction->is_booklet_completed || empty($transaction->booklet_number)) && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.complete_booklet')))
                         <button type="button" @click="showBookletModal = true" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-book-bookmark"></i>
                             <span>تۆمارکردنی دەفتەر</span>
                         </button>
-                    @endif
-
-                    <!-- 7. چاپی دەفتەر -->
-                    @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid && $transaction->is_booklet_completed && !empty($transaction->booklet_number) && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.booklet')) && (auth()->user()->isAdmin() || auth()->user()->role === 'booklet' || auth()->user()->hasPermission('prints.booklet')))
-                        <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1 whitespace-nowrap">
-                            <i class="fa-solid fa-passport"></i> چاپی دەفتەر ({{ $transaction->booklet_number }})
-                        </a>
                     @endif
 
                     <!-- 8. سەبمیت و ئەرشیف -->
