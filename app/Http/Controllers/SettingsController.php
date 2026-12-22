@@ -99,7 +99,7 @@ class SettingsController extends Controller
         $directorates = \App\Models\TrafficDirectorate::all();
         $directors = \App\Models\Director::all();
         $plateTypes = \App\Models\PlateType::all();
-        $passportIssuePlaces = \App\Models\PassportIssuePlace::orderBy('name')->get();
+        $passportIssuePlaces = \App\Models\PassportIssuePlace::getOrdered();
         $carMakes = \App\Models\CarMake::orderBy('name_kurdish')->get();
         $carColors = \App\Models\CarColor::orderBy('id')->get();
 

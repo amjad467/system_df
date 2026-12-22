@@ -436,7 +436,7 @@ class TransactionController extends Controller
         $carMakes = \Illuminate\Support\Facades\Cache::remember('all_car_makes', 3600, fn() => CarMake::all());
         $carColors = \Illuminate\Support\Facades\Cache::remember('all_car_colors', 3600, fn() => CarColor::orderBy('id', 'asc')->get());
         $transactionTypes = \Illuminate\Support\Facades\Cache::remember('all_transaction_types', 3600, fn() => TransactionType::all());
-        $passportIssuePlaces = \Illuminate\Support\Facades\Cache::remember('all_passport_issue_places', 3600, fn() => \App\Models\PassportIssuePlace::orderBy('name')->get());
+        $passportIssuePlaces = \Illuminate\Support\Facades\Cache::remember('all_passport_issue_places_ordered', 3600, fn() => \App\Models\PassportIssuePlace::getOrdered());
 
         $defaultDirectorateId = $directorates->first(fn($d) => str_contains($d->name_kurdish ?? '', 'سلێمانی'))?->id ?? $directorates->first()?->id;
         $defaultDirectorId = Director::getActiveDirector()?->id ?? ($directors->first()?->id ?? 1);
@@ -2197,7 +2197,7 @@ class TransactionController extends Controller
         $carMakes = \Illuminate\Support\Facades\Cache::remember('all_car_makes', 3600, fn() => CarMake::all());
         $carColors = \Illuminate\Support\Facades\Cache::remember('all_car_colors', 3600, fn() => CarColor::orderBy('id', 'asc')->get());
         $transactionTypes = \Illuminate\Support\Facades\Cache::remember('all_transaction_types', 3600, fn() => TransactionType::all());
-        $passportIssuePlaces = \Illuminate\Support\Facades\Cache::remember('all_passport_issue_places', 3600, fn() => \App\Models\PassportIssuePlace::orderBy('name')->get());
+        $passportIssuePlaces = \Illuminate\Support\Facades\Cache::remember('all_passport_issue_places_ordered', 3600, fn() => \App\Models\PassportIssuePlace::getOrdered());
 
         return view('transactions.edit', compact(
             'transaction',

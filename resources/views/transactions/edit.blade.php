@@ -479,7 +479,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">ڕەنگی ئۆتۆمبێل</label>
                     <select name="car_color_id" x-model="carColorId" @change="onCarColorChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none">
                         @foreach($carColors as $cc)
-                            <option value="{{ $cc->id }}" data-eng="{{ $cc->name_english }}" {{ $transaction->car_color_id == $cc->id ? 'selected' : '' }}>{{ $cc->name_kurdish }}</option>
+                            <option value="{{ $cc->id }}" data-eng="{{ $cc->name_english }}" {{ $transaction->car_color_id == $cc->id ? 'selected' : '' }}>{{ $cc->name_kurdish }} {{ $cc->name_english ? '(' . $cc->name_english . ')' : '' }}</option>
                         @endforeach
                     </select>
                 </div>

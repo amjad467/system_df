@@ -400,6 +400,7 @@ class LookupController extends Controller
 
         $item = \App\Models\PassportIssuePlace::create($validated);
         Cache::forget('all_passport_issue_places');
+        Cache::forget('all_passport_issue_places_ordered');
         AuditLogger::log('زیادکردنی شوێنی دەرچوونی پاسپۆرت', \App\Models\PassportIssuePlace::class, $item->id, $item->name);
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -419,6 +420,7 @@ class LookupController extends Controller
 
         $passportIssuePlace->update($validated);
         Cache::forget('all_passport_issue_places');
+        Cache::forget('all_passport_issue_places_ordered');
         AuditLogger::log('دەستکاریکردنی شوێنی دەرچوونی پاسپۆرت', \App\Models\PassportIssuePlace::class, $passportIssuePlace->id, $passportIssuePlace->name);
 
         return response()->json(['success' => true, 'item' => $passportIssuePlace]);
@@ -429,6 +431,7 @@ class LookupController extends Controller
         $name = $passportIssuePlace->name;
         $passportIssuePlace->delete();
         Cache::forget('all_passport_issue_places');
+        Cache::forget('all_passport_issue_places_ordered');
         AuditLogger::log('سڕینەوەی شوێنی دەرچوونی پاسپۆرت', \App\Models\PassportIssuePlace::class, $passportIssuePlace->id, $name);
 
         return response()->json(['success' => true]);

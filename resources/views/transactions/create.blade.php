@@ -525,6 +525,7 @@
                     <div class="relative">
                         <input type="text" 
                                id="input_carMakeId"
+                               autocomplete="off"
                                x-model="selectedMakeKurdish" 
                                @focus="openMakeDropdown = true" 
                                @input="openMakeDropdown = true; filterMakes($event.target.value)" 
@@ -609,15 +610,16 @@
                         <div class="relative">
                             <input type="text" 
                                    id="input_carColorId"
+                                   autocomplete="off"
                                    x-model="selectedColorKurdish" 
-                                   @focus="openColorDropdown = true; filterColors(selectedColorKurdish)" 
+                                   @focus="openColorDropdown = true; filterColors('')" 
                                    @input="openColorDropdown = true; filterColors($event.target.value)" 
                                    placeholder="بگەڕێ یان بنووسە (سپی، ڕەش...)" 
                                    :class="missingField === 'carColorId' ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-300 dark:border-slate-300'"
                                    class="w-full bg-white dark:bg-slate-50 border focus:border-sky-500 rounded-lg pr-2.5 pl-8 py-1.5 text-xs text-slate-900 dark:text-slate-900 font-bold transition">
                             
                             <button type="button" 
-                                    @click="openColorDropdown = !openColorDropdown; if(openColorDropdown) filterColors(selectedColorKurdish)" 
+                                    @click="openColorDropdown = !openColorDropdown; if(openColorDropdown) filterColors('')" 
                                     class="absolute left-2.5 top-2 text-slate-600 hover:text-sky-500 text-xs">
                                 <i class="fa-solid fa-chevron-down text-[10px]"></i>
                             </button>
@@ -627,7 +629,7 @@
                         <div x-show="openColorDropdown" 
                              @click.away="openColorDropdown = false" 
                              x-cloak 
-                             class="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-200">
+                             class="absolute z-50 top-full left-0 right-0 mt-1 bg-white dark:bg-white border border-slate-300 dark:border-slate-300 rounded-xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-200">
                             <template x-for="c in filteredColors" :key="c.id">
                                 <div @click="selectCarColor(c); openColorDropdown = false;" 
                                      class="px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-100 cursor-pointer flex items-center justify-between text-xs transition"
@@ -641,6 +643,27 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Car Color English (Displays & allows saving English color name) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-600">ڕەنگ بە ئینگلیزی</label>
+                        <button type="button" 
+                                x-show="canSaveColorEnglishPermanently()" 
+                                @click="saveCurrentColorEnglishPermanently()" 
+                                class="text-[10px] text-emerald-600 dark:text-emerald-600 hover:text-emerald-500 font-bold flex items-center gap-1 transition"
+                                title="ئەم ناوە ئینگلیزییە بۆ هەمیشە بۆ ئەم ڕەنگە تۆمار بکە تا لە داهاتوودا خۆی بیهێنێت">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>پاشەکەوتکردن بۆ هەمیشە</span>
+                        </button>
+                    </div>
+                    <input type="text" 
+                           x-model="carColorEng" 
+                           dir="ltr"
+                           autocomplete="off"
+                           placeholder="ناوی ئینگلیزی ڕەنگ (WHITE, BLACK...)"
+                           class="w-full bg-white dark:bg-slate-50 border border-slate-300 dark:border-slate-300 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-sky-600 dark:text-sky-600 font-mono font-bold tracking-wider uppercase">
                 </div>
 
                 <!-- Pistons & Salana Number -->
@@ -1604,6 +1627,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         selectedMakeKurdish: '',
         modelYear: initialTx ? (initialTx.model_year || '') : '',
         carColorId: initialTx ? (initialTx.car_color_id || '') : '',
+        carColorEng: initialTx && initialTx.car_color ? (initialTx.car_color.name_english || '') : '',
         selectedColorKurdish: '',
         pistonCount: initialTx ? (initialTx.piston_count || 4) : 4,
         salanaNumber: initialTx ? (initialTx.salana_number || '') : '',
@@ -1726,11 +1750,12 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     if (!this.carMakeEng) this.carMakeEng = found.name_english;
                 }
             }
-            // Initialize selected color Kurdish name if already set
+            // Initialize selected color Kurdish & English names if already set
             if (this.carColorId) {
                 const foundColor = this.allColors.find(c => c.id == this.carColorId);
                 if (foundColor) {
                     this.selectedColorKurdish = foundColor.name_kurdish;
+                    if (!this.carColorEng) this.carColorEng = foundColor.name_english || '';
                 }
             }
             if (this.plateNumber) {
@@ -1928,6 +1953,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
         selectCarColor(color) {
             this.carColorId = color.id;
             this.selectedColorKurdish = color.name_kurdish;
+            this.carColorEng = color.name_english || '';
             this.missingField = (this.missingField === 'carColorId') ? '' : this.missingField;
             this.onCarColorChange();
         },
@@ -1975,6 +2001,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     if (this.carColorId == color.id) {
                         this.carColorId = '';
                         this.selectedColorKurdish = '';
+                        this.carColorEng = '';
                     }
                 } else {
                     alert(data.message || 'هەڵەیەک ڕوویدا لە سڕینەوەی ڕەنگ.');
@@ -2014,6 +2041,44 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     make.name_english = data.item.name_english;
                     this.carMakeEng = data.item.name_english;
                     alert(`ناوی ئینگلیزی [${data.item.name_english}] بۆ هەمیشە بۆ مارکەی [${make.name_kurdish}] پاشەکەوتکرا! لەمەودوا خۆی دەیهێنێت.`);
+                } else {
+                    alert(data.message || 'هەڵەیەک ڕوویدا لە پاشەکەوتکردن.');
+                }
+            })
+            .catch(() => alert('هەڵەی پەیوەندی بە سێرڤەر.'));
+        },
+
+        canSaveColorEnglishPermanently() {
+            if (!this.carColorId || !this.carColorEng) return false;
+            const found = this.allColors.find(c => c.id == this.carColorId);
+            if (!found) return false;
+            return (found.name_english || '').trim().toUpperCase() !== this.carColorEng.trim().toUpperCase();
+        },
+
+        saveCurrentColorEnglishPermanently() {
+            if (!this.carColorId || !this.carColorEng) return;
+            const color = this.allColors.find(c => c.id == this.carColorId);
+            if (!color) return;
+
+            const english = this.carColorEng.trim().toUpperCase();
+            fetch(`/settings/lookups/car-colors/${color.id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({
+                    name_kurdish: color.name_kurdish,
+                    name_english: english
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.item) {
+                    color.name_english = data.item.name_english;
+                    this.carColorEng = data.item.name_english;
+                    alert(`ناوی ئینگلیزی [${data.item.name_english}] بۆ هەمیشە بۆ ڕەنگی [${color.name_kurdish}] پاشەکەوتکرا! لەمەودوا خۆی دەیهێنێت.`);
                 } else {
                     alert(data.message || 'هەڵەیەک ڕوویدا لە پاشەکەوتکردن.');
                 }
@@ -2121,6 +2186,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     }
                     if (this.carColorId == id) {
                         this.selectedColorKurdish = data.item.name_kurdish;
+                        this.carColorEng = data.item.name_english || '';
                     }
                     this.cancelEditColor();
                 } else {
@@ -2265,8 +2331,10 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                 const foundColor = this.allColors.find(c => c.id == record.car_color_id);
                 if (foundColor) {
                     this.selectedColorKurdish = foundColor.name_kurdish;
+                    this.carColorEng = foundColor.name_english || '';
                 } else if (record.car_color_kurdish) {
                     this.selectedColorKurdish = record.car_color_kurdish;
+                    this.carColorEng = record.car_color_english || '';
                 }
             }
             if (record.model_year) this.modelYear = record.model_year;
@@ -2339,6 +2407,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
             this.modelYear = '';
             this.carColorId = '';
             this.selectedColorKurdish = '';
+            this.carColorEng = '';
             this.pistonCount = '';
             this.salanaNumber = '';
             this.parentTransactionId = '';
@@ -2369,6 +2438,7 @@ function unifiedTransactionForm(initialTx, targetTypeId, txRates, makesList, col
                     this.modelYear = '';
                     this.carColorId = '';
                     this.selectedColorKurdish = '';
+                    this.carColorEng = '';
                     this.pistonCount = '';
                     this.salanaNumber = '';
                     this.visitorName = '';
