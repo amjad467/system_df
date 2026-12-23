@@ -369,23 +369,26 @@
             </div>
         </div>
 
-        <!-- Center: Sheet Selector (All or Individual Sheets) -->
-        <div class="flex items-center flex-wrap gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800 shadow-inner">
-            <button onclick="switchTab('all-sheets')" id="btn-tab-all" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition bg-indigo-600 text-white shadow">
+        <!-- Center: Sheet Selector (All separated & distinct + Individual Sheets) -->
+        <div class="flex items-center flex-wrap gap-2.5">
+            <button onclick="switchTab('all-sheets')" id="btn-tab-all" class="px-5 py-2 text-sm font-black rounded-xl transition bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 border border-emerald-400/50">
                 هەمووی
             </button>
-            <button onclick="switchTab('sheet-driver-ku')" id="btn-tab-driver-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                پەڕەی ١ (شۆفێر کوردی)
-            </button>
-            <button onclick="switchTab('sheet-driver-en')" id="btn-tab-driver-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                پەڕەی ٢ (شۆفێر ئینگلیزی)
-            </button>
-            <button onclick="switchTab('sheet-car-ku')" id="btn-tab-car-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                پەڕەی ٣ (ئۆتۆمبێل کوردی)
-            </button>
-            <button onclick="switchTab('sheet-car-en')" id="btn-tab-car-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                پەڕەی ٤ (ئۆتۆمبێل ئینگلیزی)
-            </button>
+
+            <div class="flex items-center flex-wrap gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800 shadow-inner">
+                <button onclick="switchTab('sheet-driver-ku')" id="btn-tab-driver-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                    پەڕەی ١ (شۆفێر کوردی)
+                </button>
+                <button onclick="switchTab('sheet-driver-en')" id="btn-tab-driver-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                    پەڕەی ٢ (شۆفێر ئینگلیزی)
+                </button>
+                <button onclick="switchTab('sheet-car-ku')" id="btn-tab-car-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                    پەڕەی ٣ (ئۆتۆمبێل کوردی)
+                </button>
+                <button onclick="switchTab('sheet-car-en')" id="btn-tab-car-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                    پەڕەی ٤ (ئۆتۆمبێل ئینگلیزی)
+                </button>
+            </div>
         </div>
 
         <!-- Right: Studio Actions & Print -->
@@ -1218,6 +1221,8 @@
             const sheets = document.querySelectorAll('.booklet-sheet');
             const tabBtns = document.querySelectorAll('.tab-btn');
 
+            const allBtn = document.getElementById('btn-tab-all');
+
             tabBtns.forEach(btn => {
                 btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
                 btn.classList.add('text-slate-400');
@@ -1225,9 +1230,15 @@
 
             if (tabId === 'all-sheets') {
                 sheets.forEach(s => s.classList.remove('hidden'));
-                document.getElementById('btn-tab-all')?.classList.add('bg-indigo-600', 'text-white', 'shadow');
-                document.getElementById('btn-tab-all')?.classList.remove('text-slate-400');
+                if (allBtn) {
+                    allBtn.classList.remove('bg-emerald-950/70', 'text-emerald-300');
+                    allBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-lg', 'shadow-emerald-600/30');
+                }
             } else {
+                if (allBtn) {
+                    allBtn.classList.remove('bg-emerald-600', 'text-white', 'shadow-lg', 'shadow-emerald-600/30');
+                    allBtn.classList.add('bg-emerald-950/70', 'text-emerald-300');
+                }
                 sheets.forEach(s => {
                     s.classList.toggle('hidden', s.id !== tabId);
                 });
