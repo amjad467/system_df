@@ -250,15 +250,6 @@
         <!-- Action Suite Toolbar -->
         <div class="flex items-center flex-nowrap sm:flex-wrap gap-1.5 justify-end">
             <!-- 1. Dedicated Primary Contextual Actions -->
-            @if($transaction->is_inspected && (!$transaction->is_audited || auth()->user()->isAdmin()))
-                <a href="{{ route('transactions.print_receipt', ['transaction' => $transaction->id, 'mode' => 'both']) }}" target="_blank" 
-                   class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-black rounded-xl shadow-lg shadow-teal-600/30 transition flex items-center gap-1.5 shrink-0" 
-                   title="چاپی پسولەی کەشف و خەمڵاندن">
-                    <i class="fa-solid fa-file-waveform text-xs"></i>
-                    <span>{{ $linkedPledge ? 'چاپی هەردوو کەشف (۲ پەڕە)' : 'چاپی کەشف و تەخمین' }}</span>
-                </a>
-            @endif
-
             @if($transaction->requiresBooklet() && (auth()->user()->isAdmin() || auth()->user()->role === 'booklet' || auth()->user()->hasPermission('prints.booklet')) && $transaction->is_booklet_completed && !empty($transaction->booklet_number) && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.booklet')))
                 <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" 
                    class="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-1.5 shrink-0" 
@@ -282,19 +273,6 @@
                 </a>
             @endif
 
-            <!-- 2. Primary Edit/Modify Button (دەستکاری یان گۆڕین - دیار و بەرچاو لە تەنیشت چاپی فیشە) -->
-            @php
-                $canUserEditThis = $transaction->canBeEditedByUser(auth()->user());
-            @endphp
-            @if($canUserEditThis)
-                <a href="{{ route('transactions.edit', $transaction->id) }}" 
-                   class="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white text-xs font-black rounded-xl shadow-lg shadow-amber-500/25 transition-all duration-200 flex items-center gap-1.5 shrink-0 border border-amber-300/40 hover:scale-[1.03] active:scale-95 group" 
-                   title="دەستکاریکردن یان گۆڕینی زانیارییەکانی ئەم مامەڵەیە">
-                    <i class="fa-solid fa-pen-to-square text-xs group-hover:rotate-6 transition-transform"></i>
-                    <span>دەستکاری مامەڵە</span>
-                </a>
-            @endif
-
             <!-- 2. Master Prints Dropdown (Never Closes Unexpectedly & Complete Options) -->
             <div class="relative" x-data="{ openPrintsMenu: false }" :class="openPrintsMenu ? 'z-50' : 'z-20'">
                 <button type="button" @click.stop="openPrintsMenu = !openPrintsMenu" 
@@ -308,7 +286,7 @@
                      x-transition:enter="transition ease-out duration-150"
                      x-transition:enter-start="opacity-0 scale-95"
                      x-transition:enter-end="opacity-100 scale-100"
-                     class="absolute left-0 top-full mt-2 w-72 sm:w-80 bg-white border border-slate-300 rounded-2xl shadow-2xl p-2.5 z-[100] space-y-2 text-xs text-right ring-1 ring-white/10">
+                     class="absolute left-0 top-full mt-2 w-72 sm:w-80 max-h-[75vh] overflow-y-auto bg-white border-2 border-slate-200 rounded-2xl shadow-2xl p-3 z-[100] space-y-2 text-xs text-right">
                     
                     @php
                         $u = auth()->user();
@@ -737,13 +715,13 @@
     <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-md space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
             <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xs shadow">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-sm shadow">
                     <i class="fa-solid fa-diagram-project"></i>
                 </div>
-                <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2.5 flex-wrap">
                     <span>قۆناغەکانی کارکردنی مامەڵە</span>
-                    <span class="text-xs font-black px-2 py-0.5 rounded-lg border {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' }} inline-flex items-center gap-1">
-                        <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-600' }} text-[10px]"></i>
+                    <span class="text-xs sm:text-sm font-black px-3 py-1 rounded-xl border {{ $typeTheme['pill'] ?? 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' }} inline-flex items-center gap-1.5">
+                        <i class="{{ $typeTheme['icon'] ?? 'fa-solid fa-folder-open text-indigo-600' }} text-xs"></i>
                         <span>{{ $typeName }}</span>
                     </span>
                 </h3>
@@ -751,87 +729,87 @@
 
             <div>
                 @if($isCancelled)
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500/15 text-rose-800 border border-rose-500/30 flex items-center gap-1.5">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-500/15 text-rose-800 border border-rose-500/30 flex items-center gap-1.5">
                         <i class="fa-solid fa-ban"></i> ئەم مامەڵەیە هەڵوەشاوەتەوە
                     </span>
                 @elseif($isSubmitted)
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 flex items-center gap-1.5">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 flex items-center gap-1.5">
                         <i class="fa-solid fa-circle-check"></i> سەرجەم قۆناغەکان تەواوبوون و ئەرشیفکرا
                     </span>
                 @else
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-sky-500/15 text-sky-800 border border-sky-500/30 flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping"></span>
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-sky-500/15 text-sky-800 border border-sky-500/30 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
                         ئێستا چاوەڕێی: <strong class="text-slate-900 mr-1">{{ $transaction->getCurrentStageName() }}</strong>
                     </span>
                 @endif
             </div>
         </div>
 
-        <div class="grid grid-cols-2 {{ $requiresBooklet ? 'sm:grid-cols-6' : 'sm:grid-cols-5' }} gap-2">
+        <div class="grid grid-cols-2 {{ $requiresBooklet ? 'sm:grid-cols-6' : 'sm:grid-cols-5' }} gap-2.5">
             <!-- Step 1: Data Entry -->
-            <div class="px-2.5 py-1.5 rounded-xl border {{ $s1Done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-white border-slate-200' }}">
+            <div class="px-3 py-2.5 rounded-xl border {{ $s1Done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-white border-slate-200' }}">
                 <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-black text-slate-900 truncate">١. داتائەنتەری</span>
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s1Done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600' }}"><i class="fa-solid fa-check"></i></span>
+                    <span class="text-xs sm:text-sm font-black text-slate-900 truncate">١. داتائەنتەری</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $s1Done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600' }}"><i class="fa-solid fa-check"></i></span>
                 </div>
-                <p class="text-[10px] text-slate-600 truncate mt-0.5" title="{{ $transaction->user_input }}">{{ $transaction->user_input ?: 'تۆمارکراو' }}</p>
+                <p class="text-[11px] text-slate-600 truncate mt-1" title="{{ $transaction->user_input }}">{{ $transaction->user_input ?: 'تۆمارکراو' }}</p>
             </div>
 
             <!-- Step 2: Inspection -->
-            <div class="px-2.5 py-1.5 rounded-xl border {{ $s2Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 2 ? 'bg-orange-50 border-orange-500 ring-1 ring-orange-400' : 'bg-white border-slate-200') }}">
+            <div class="px-3 py-2.5 rounded-xl border {{ $s2Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 2 ? 'bg-orange-50 border-orange-500 ring-1 ring-orange-400' : 'bg-white border-slate-200') }}">
                 <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-black {{ $activeStep === 2 ? 'text-orange-700' : 'text-slate-900' }} truncate">٢. کەشف و تەخمین</span>
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s2Done ? 'bg-emerald-500 text-white' : ($activeStep === 2 ? 'bg-orange-500 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                    <span class="text-xs sm:text-sm font-black {{ $activeStep === 2 ? 'text-orange-700' : 'text-slate-900' }} truncate">٢. کەشف و تەخمین</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $s2Done ? 'bg-emerald-500 text-white' : ($activeStep === 2 ? 'bg-orange-500 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
                         @if($s2Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 2)<i class="fa-solid fa-arrow-down"></i>@else ٢ @endif
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-600 truncate mt-0.5">{{ $transaction->inspected_by ?: 'پشکنین' }}</p>
+                <p class="text-[11px] text-slate-600 truncate mt-1">{{ $transaction->inspected_by ?: 'پشکنین' }}</p>
             </div>
 
             <!-- Step 3: Audit -->
-            <div class="px-2.5 py-1.5 rounded-xl border {{ $s3Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 3 ? 'bg-purple-50 border-purple-500 ring-1 ring-purple-400' : 'bg-white border-slate-200') }}">
+            <div class="px-3 py-2.5 rounded-xl border {{ $s3Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 3 ? 'bg-purple-50 border-purple-500 ring-1 ring-purple-400' : 'bg-white border-slate-200') }}">
                 <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-black {{ $activeStep === 3 ? 'text-purple-700' : 'text-slate-900' }} truncate">٣. وردبینی</span>
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s3Done ? 'bg-emerald-500 text-white' : ($activeStep === 3 ? 'bg-purple-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                    <span class="text-xs sm:text-sm font-black {{ $activeStep === 3 ? 'text-purple-700' : 'text-slate-900' }} truncate">٣. وردبینی</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $s3Done ? 'bg-emerald-500 text-white' : ($activeStep === 3 ? 'bg-purple-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
                         @if($s3Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 3)<i class="fa-solid fa-arrow-down"></i>@else ٣ @endif
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-600 truncate mt-0.5">{{ $transaction->audited_by ?: 'پەسەندکردن' }}</p>
+                <p class="text-[11px] text-slate-600 truncate mt-1">{{ $transaction->audited_by ?: 'پەسەندکردن' }}</p>
             </div>
 
             <!-- Step 4: Payment -->
-            <div class="px-2.5 py-1.5 rounded-xl border {{ $s4Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 4 ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-400' : 'bg-white border-slate-200') }}">
+            <div class="px-3 py-2.5 rounded-xl border {{ $s4Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 4 ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-400' : 'bg-white border-slate-200') }}">
                 <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-black {{ $activeStep === 4 ? 'text-emerald-700' : 'text-slate-900' }} truncate">٤. وەسڵ و پارەدان</span>
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s4Done ? 'bg-emerald-500 text-white' : ($activeStep === 4 ? 'bg-emerald-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                    <span class="text-xs sm:text-sm font-black {{ $activeStep === 4 ? 'text-emerald-700' : 'text-slate-900' }} truncate">٤. وەسڵ و پارەدان</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $s4Done ? 'bg-emerald-500 text-white' : ($activeStep === 4 ? 'bg-emerald-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
                         @if($s4Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 4)<i class="fa-solid fa-arrow-down"></i>@else ٤ @endif
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-600 font-mono truncate mt-0.5">{{ $transaction->receipt_37a_number ? 'وەسڵ: ' . $transaction->receipt_37a_number : '٣٧/أ' }}</p>
+                <p class="text-[11px] text-slate-600 font-mono truncate mt-1">{{ $transaction->receipt_37a_number ? 'وەسڵ: ' . $transaction->receipt_37a_number : '٣٧/أ' }}</p>
             </div>
 
             <!-- Step 5: Booklet (only if requires booklet) -->
             @if($requiresBooklet)
-                <div class="px-2.5 py-1.5 rounded-xl border {{ $s5Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 5 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-400' : 'bg-white border-slate-200') }}">
+                <div class="px-3 py-2.5 rounded-xl border {{ $s5Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === 5 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-400' : 'bg-white border-slate-200') }}">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="text-[11px] font-black {{ $activeStep === 5 ? 'text-blue-700' : 'text-slate-900' }} truncate">٥. بەشی دەفتەر</span>
-                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s5Done ? 'bg-emerald-500 text-white' : ($activeStep === 5 ? 'bg-blue-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                        <span class="text-xs sm:text-sm font-black {{ $activeStep === 5 ? 'text-blue-700' : 'text-slate-900' }} truncate">٥. بەشی دەفتەر</span>
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $s5Done ? 'bg-emerald-500 text-white' : ($activeStep === 5 ? 'bg-blue-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
                             @if($s5Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === 5)<i class="fa-solid fa-arrow-down"></i>@else ٥ @endif
                         </span>
                     </div>
-                    <p class="text-[10px] text-slate-600 font-mono truncate mt-0.5">{{ $transaction->booklet_number ? 'دەفتەر: ' . $transaction->booklet_number : 'تۆمارکردن' }}</p>
+                    <p class="text-[11px] text-slate-600 font-mono truncate mt-1">{{ $transaction->booklet_number ? 'دەفتەر: ' . $transaction->booklet_number : 'تۆمارکردن' }}</p>
                 </div>
             @endif
 
             <!-- Step 6 (or Step 5): Submit & Archive -->
-            <div class="px-2.5 py-1.5 rounded-xl border {{ $s6Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-400' : 'bg-white border-slate-200') }}">
+            <div class="px-3 py-2.5 rounded-xl border {{ $s6Done ? 'bg-emerald-500/10 border-emerald-500/40' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-400' : 'bg-white border-slate-200') }}">
                 <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-black {{ $activeStep === ($requiresBooklet ? 6 : 5) ? 'text-indigo-700' : 'text-slate-900' }} truncate">{{ $requiresBooklet ? '٦. سەبمیت و ئەرشیف' : '٥. سەبمیت و ئەرشیف' }}</span>
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0 {{ $s6Done ? 'bg-emerald-500 text-white' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
+                    <span class="text-xs sm:text-sm font-black {{ $activeStep === ($requiresBooklet ? 6 : 5) ? 'text-indigo-700' : 'text-slate-900' }} truncate">{{ $requiresBooklet ? '٦. سەبمیت و ئەرشیف' : '٥. سەبمیت و ئەرشیف' }}</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 {{ $s6Done ? 'bg-emerald-500 text-white' : ($activeStep === ($requiresBooklet ? 6 : 5) ? 'bg-indigo-600 text-white animate-pulse' : 'bg-slate-200 text-slate-600') }}">
                         @if($s6Done)<i class="fa-solid fa-check"></i>@elseif($activeStep === ($requiresBooklet ? 6 : 5))<i class="fa-solid fa-arrow-down"></i>@else {{ $requiresBooklet ? '٦' : '٥' }} @endif
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-600 truncate mt-0.5">{{ $transaction->submitted_by ?: 'ئەرشیف' }}</p>
+                <p class="text-[11px] text-slate-600 truncate mt-1">{{ $transaction->submitted_by ?: 'ئەرشیف' }}</p>
             </div>
         </div>
     </div>
@@ -1295,22 +1273,19 @@
 
         <!-- دابەشکردنی خوارەوە: وردبینی ڕێکخراو بە چێکلیستی کارلێککار (لای ڕاست) و بڕیاری وردبینی و دارایی (لای چەپ) -->
         <div x-data="{
-                hasSecond: {{ $hasSecondDriver ? 'true' : 'false' }},
                 checks: {
                     citizen: false,
-                    secondDriver: {{ $hasSecondDriver ? 'false' : 'true' }},
                     plate: false,
                     vehicle: false,
                     chassis: false,
                     finance: false
                 },
                 get totalCount() {
-                    return this.hasSecond ? 6 : 5;
+                    return 5;
                 },
                 get doneCount() {
                     let c = 0;
                     if (this.checks.citizen) c++;
-                    if (this.hasSecond && this.checks.secondDriver) c++;
                     if (this.checks.plate) c++;
                     if (this.checks.vehicle) c++;
                     if (this.checks.chassis) c++;
@@ -1323,7 +1298,6 @@
                 checkAll() {
                     const target = !this.allChecked;
                     this.checks.citizen = target;
-                    if (this.hasSecond) this.checks.secondDriver = target;
                     this.checks.plate = target;
                     this.checks.vehicle = target;
                     this.checks.chassis = target;
@@ -1365,29 +1339,28 @@
                     </button>
                 </div>
 
-                <!-- ڕیزی ١: ناوی هاوڵاتی (کوردی + ئینگلیزی) و شۆفێری دووەم -->
-                <div class="grid grid-cols-1 {{ $hasSecondDriver ? 'md:grid-cols-2' : '' }} gap-3">
-                    <!-- ناوی هاوڵاتی -->
+                <!-- ڕیزی ١: ناوی هاوڵاتی (کوردی + ئینگلیزی لە ژێری) و شۆفێری دووەم لە هەمان بەش -->
+                <div>
                     <div @click="checks.citizen = !checks.citizen"
-                         class="cursor-pointer rounded-xl border-2 p-3 sm:p-3.5 transition shadow-sm select-none"
-                         :class="checks.citizen ? 'bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20' : '{{ $hasMissingEnglishName ? 'bg-amber-50/70 border-amber-400 hover:border-amber-500' : 'bg-white border-slate-200 hover:border-purple-400' }}'">
+                         class="cursor-pointer rounded-xl border-2 p-3.5 sm:p-4 transition shadow-sm select-none"
+                         :class="checks.citizen ? 'bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20' : '{{ ($hasMissingEnglishName || $hasMissingSecondEng) ? 'bg-amber-50/70 border-amber-400 hover:border-amber-500' : 'bg-white border-slate-200 hover:border-purple-400' }}'">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-black text-slate-600 flex items-center gap-1.5">
+                            <span class="text-xs font-black text-slate-600 flex items-center gap-1.5">
                                 <i class="fa-solid fa-user text-emerald-600"></i>
-                                <span>ناوی هاوڵاتی (خاوەن مامەڵە)</span>
+                                <span>ناوی هاوڵاتی / شۆفێر</span>
                             </span>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border transition"
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border transition"
                                   :class="checks.citizen ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-300'">
                                 <i class="fa-solid" :class="checks.citizen ? 'fa-check' : 'fa-circle-dot'"></i>
                                 <span x-text="checks.citizen ? 'وردبینی کرا' : 'کلیک بکە بۆ دڵنیابوون'"></span>
                             </span>
                         </div>
-                        <div class="space-y-1">
-                            <div class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                        <div class="space-y-1 text-right">
+                            <div class="text-base sm:text-xl font-black text-slate-900 leading-snug">
                                 {{ $transaction->visitor_name }}
                             </div>
                             @if($transaction->visitor_name_eng)
-                                <div class="text-sm sm:text-base font-mono font-black text-sky-700 uppercase tracking-wide" dir="ltr">
+                                <div class="text-sm sm:text-lg font-mono font-black text-sky-700 uppercase tracking-wide text-right" dir="ltr">
                                     {{ $transaction->visitor_name_eng }}
                                 </div>
                             @else
@@ -1397,30 +1370,18 @@
                                 </div>
                             @endif
                         </div>
-                    </div>
 
-                    @if($hasSecondDriver)
-                    <!-- شۆفێری دووەم -->
-                    <div @click="checks.secondDriver = !checks.secondDriver"
-                         class="cursor-pointer rounded-xl border-2 p-3 sm:p-3.5 transition shadow-sm select-none"
-                         :class="checks.secondDriver ? 'bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20' : '{{ $hasMissingSecondEng ? 'bg-amber-50/70 border-amber-400 hover:border-amber-500' : 'bg-white border-slate-200 hover:border-purple-400' }}'">
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-black text-slate-600 flex items-center gap-1.5">
-                                <i class="fa-solid fa-id-card text-indigo-600"></i>
-                                <span>شۆفێری دووەم</span>
+                        @if($hasSecondDriver)
+                        <div class="mt-3 pt-3 border-t border-slate-200 space-y-1 text-right">
+                            <span class="text-[11px] font-black text-indigo-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-id-card"></i>
+                                <span>شۆفێری دووەم:</span>
                             </span>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border transition"
-                                  :class="checks.secondDriver ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-300'">
-                                <i class="fa-solid" :class="checks.secondDriver ? 'fa-check' : 'fa-circle-dot'"></i>
-                                <span x-text="checks.secondDriver ? 'وردبینی کرا' : 'کلیک بکە بۆ دڵنیابوون'"></span>
-                            </span>
-                        </div>
-                        <div class="space-y-1">
                             <div class="text-base sm:text-lg font-black text-slate-900 leading-snug">
                                 {{ $transaction->second_driver_name }}
                             </div>
                             @if($transaction->second_driver_name_eng)
-                                <div class="text-sm sm:text-base font-mono font-black text-sky-700 uppercase tracking-wide" dir="ltr">
+                                <div class="text-sm sm:text-base font-mono font-black text-sky-700 uppercase tracking-wide text-right" dir="ltr">
                                     {{ $transaction->second_driver_name_eng }}
                                 </div>
                             @else
@@ -1430,8 +1391,8 @@
                                 </div>
                             @endif
                         </div>
+                        @endif
                     </div>
-                    @endif
                 </div>
 
                 <!-- ڕیزی ٢: ژمارەی شاصی + تابلۆ و جۆری تابلۆ + مارکە و مۆدێل -->
@@ -1478,15 +1439,12 @@
                                 <i class="fa-solid" :class="checks.plate ? 'fa-check' : 'fa-circle-dot'"></i>
                             </span>
                         </div>
-                        <div class="bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-300 text-center font-mono font-black text-slate-900 text-base tracking-wider" dir="ltr">
+                        <div class="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-mono font-black text-slate-900 text-base sm:text-lg tracking-wider" dir="ltr">
                             {{ $transaction->plate_number }}
                         </div>
-                        <div class="mt-1.5 flex items-center justify-between gap-1 text-[11px]">
-                            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-black">
+                        <div class="mt-2 flex items-center justify-center text-xs">
+                            <span class="px-3 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-black">
                                 {{ $transaction->plateType->clean_kurdish_name ?? $transaction->plateType->name_kurdish ?? 'تایبەت' }}
-                            </span>
-                            <span class="text-[10px] text-slate-600 font-bold truncate" title="{{ $transaction->trafficDirectorate->name_kurdish ?? '' }}">
-                                {{ $transaction->trafficDirectorate->name_kurdish ?? '' }}
                             </span>
                         </div>
                     </div>
@@ -1506,10 +1464,10 @@
                                 <span x-text="checks.vehicle ? 'وردبینی کرا' : 'دڵنیابوون'"></span>
                             </span>
                         </div>
-                        <div class="text-sm font-black text-slate-900 leading-snug">
+                        <div class="text-sm sm:text-base font-black text-slate-900 leading-snug">
                             {{ $transaction->carMake->name_kurdish ?? '-' }}
                             @if($transaction->carMake && $transaction->carMake->name_english)
-                                <span class="block text-xs font-mono font-bold text-sky-700 uppercase" dir="ltr">{{ $transaction->carMake->name_english }}</span>
+                                <span class="block text-sm sm:text-base font-mono font-black text-sky-700 uppercase mt-0.5 text-right" dir="ltr">{{ $transaction->carMake->name_english }}</span>
                             @endif
                         </div>
                         <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -1563,11 +1521,11 @@
                             <span class="font-mono text-slate-900 font-black">{{ $transaction->salana_number ?: 'نییە' }}</span>
                         </div>
                         <div class="flex justify-between items-start py-1">
-                            <span class="text-slate-600 font-medium">ماوەی دەفتەر:</span>
+                            <span class="text-slate-600 font-bold">ماوەی دەفتەر:</span>
                             <span class="text-slate-900 font-black text-left">
-                                {{ $transaction->isCancellationOrInspection() ? '-' : ($transaction->num_years ?? 1) . ' ساڵ' }}
+                                <span class="text-sm sm:text-base font-black text-indigo-800 block">{{ $transaction->isCancellationOrInspection() ? '-' : ($transaction->num_years ?? 1) . ' ساڵ' }}</span>
                                 @if($transaction->start_date && $transaction->end_date)
-                                    <span class="text-slate-700 font-mono text-[11px] block font-bold">{{ $transaction->start_date->format('Y-m-d') }} ➔ {{ $transaction->end_date->format('Y-m-d') }}</span>
+                                    <span class="text-slate-900 font-mono text-xs sm:text-sm block font-black mt-0.5">{{ $transaction->start_date->format('Y-m-d') }} ➔ {{ $transaction->end_date->format('Y-m-d') }}</span>
                                     @php
                                         $todayDay = now()->startOfDay();
                                         $endDay = $transaction->end_date->startOfDay();
@@ -2283,32 +2241,11 @@
                         </form>
                     @endif
 
-                    <!-- Step 3: Audit (Auditor / Admin) -->
-                    @if(!$transaction->is_audited)
-                        @if(!$transaction->is_inspected)
-                            <button type="button" @click="openStageOrderWarning('وردبینی')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-amber-700 border border-amber-500/40 text-xs font-bold rounded-xl cursor-pointer flex items-center transition" title="لە ئێستادا سەرەی بەشی کەشف و تەخمینە">
-                                <i class="fa-solid fa-lock ml-1.5 text-amber-600"></i> ستێپی ٣: پەسەندکردنی وردبینی (چاوەڕێی تەخمینە)
-                            </button>
-                        @elseif(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.audit'))
-                            <button type="button" @click="showAuditModal = true" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center">
-                                <i class="fa-solid fa-clipboard-check ml-1.5"></i> ستێپی ٣: پەسەندکردنی وردبینی
-                            </button>
-
-                            @if($transaction->is_booklet_lost || !empty($transaction->lost_letter_number))
-                                <span class="px-2.5 py-1.5 bg-amber-100 text-amber-800 border border-amber-500/50 rounded-xl text-xs font-black flex items-center gap-1.5" title="دەفتەری ئەم ئۆتۆمبێلە ونبووە">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
-                                    دەفتەری ونبوو
-                                </span>
-                            @endif
-
-                            <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-4 py-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center">
-                                <i class="fa-solid fa-rotate-left ml-1.5"></i> گەڕاندنەوە بەهۆی بوونی هەڵە
-                            </button>
-                        @else
-                            <span class="px-3 py-1.5 bg-purple-500/10 text-purple-800 border border-purple-500/30 rounded-xl text-xs font-bold flex items-center">
-                                <i class="fa-solid fa-clock ml-1.5 text-purple-600"></i> چاوەڕێی پەسەندکردنی وردبینییە (تەنها کارمەندی وردبین دەتوانێت پەسەندی بکات)
-                            </span>
-                        @endif
+                    <!-- Step 3: Audit (only show locked warning before inspection; when inspecting->auditing, the main Audit card above already has the full form) -->
+                    @if(!$transaction->is_audited && !$transaction->is_inspected)
+                        <button type="button" @click="openStageOrderWarning('وردبینی')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-amber-700 border border-amber-500/40 text-xs font-bold rounded-xl cursor-pointer flex items-center transition" title="لە ئێستادا سەرەی بەشی کەشف و تەخمینە">
+                            <i class="fa-solid fa-lock ml-1.5 text-amber-600"></i> ستێپی ٣: پەسەندکردنی وردبینی (چاوەڕێی تەخمینە)
+                        </button>
                     @endif
 
                     <!-- If Audited, but before Payment: Auditor/Admin can Revert Audit or Return to Previous Step -->
@@ -4160,17 +4097,11 @@
                         @endif
                     @endif
 
-                    <!-- 3. پەسەندکردنی وردبینی (Auditor / Admin) -->
-                    @if($transaction->is_inspected && !$transaction->is_audited && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.audit')))
-                        <button type="button" @click="showAuditModal = true" class="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-black rounded-xl shadow-lg shadow-purple-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
-                            <i class="fa-solid fa-clipboard-check"></i>
-                            <span>پەسەندکردنی وردبینی</span>
+                    <!-- 3. گەڕاندنەوە لە قۆناغی وردبینی (تەنها لە بارەی خوارەوە) -->
+                    @if($transaction->is_inspected && !$transaction->is_audited && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.return') || auth()->user()->hasPermission('transactions.audit')))
+                        <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 whitespace-nowrap">
+                            <i class="fa-solid fa-rotate-left"></i> گەڕاندنەوە
                         </button>
-                        @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.return') || auth()->user()->hasPermission('transactions.audit'))
-                            <button type="button" @click="returnStage = 'audit'; showReturnModal = true" class="px-3 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 whitespace-nowrap">
-                                <i class="fa-solid fa-rotate-left"></i> گەڕاندنەوە
-                            </button>
-                        @endif
                     @endif
 
                     <!-- 4. وەرگرتنی پارە و وەسڵی ۳۷/أ (Cashier / Admin) -->
