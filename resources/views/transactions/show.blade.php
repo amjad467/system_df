@@ -2182,8 +2182,8 @@
                             @endif
 
                             @if($hasBookletPrint)
-                                <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-passport"></i>
+                                <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm sm:text-base font-black rounded-2xl shadow-lg shadow-indigo-600/30 hover:scale-[1.02] active:scale-95 transition flex items-center gap-2.5">
+                                    <i class="fa-solid fa-passport text-lg"></i>
                                     <span>چاپی دەفتەر ({{ $transaction->booklet_number }})</span>
                                 </a>
                             @endif
