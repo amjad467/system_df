@@ -2919,19 +2919,10 @@
                                @click="showPaymentPromptModal = false"
                                class="w-full px-4 py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black rounded-xl shadow-lg shadow-emerald-900/40 transition flex items-center justify-between border border-emerald-400/40">
                                 <span class="flex items-center gap-2">
-                                    <i class="fa-solid fa-copy text-base text-emerald-800"></i>
+                                    <i class="fa-solid fa-copy text-base text-white"></i>
                                     <span>چاپی هەردوو پسوولەکە پێکەوە (۲ پەڕە)</span>
                                 </span>
-                                <span class="px-2 py-0.5 rounded bg-black/40 text-[11px] font-mono text-emerald-800">{{ $hasPaidGuarantor ? 'دەفتەر + ٢ بەڵێننامە' : 'دەرهێنان + بەڵێننامە' }}</span>
-                            </a>
-                            <a href="{{ route('transactions.print_payment_receipt', [$bookletTx->id, 'mode' => 'unified']) }}" target="_blank"
-                               @click="showPaymentPromptModal = false"
-                               class="w-full px-4 py-2.5 bg-slate-100 hover:bg-emerald-100 text-emerald-700 hover:text-slate-900 text-xs font-black rounded-xl border border-emerald-500/40 transition flex items-center justify-between">
-                                <span class="flex items-center gap-2">
-                                    <i class="fa-solid fa-layer-group text-emerald-600"></i>
-                                    <span>چاپی ١ پسوولەی یەکگرتوو (اختیاری - ١ پەڕە)</span>
-                                </span>
-                                <span class="px-2 py-0.5 rounded bg-black/40 text-[11px] font-mono">{{ number_format($totalCombinedPay) }} د.ع</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-white/20 border border-white/30 text-[11px] font-bold text-white">{{ $hasPaidGuarantor ? 'دەفتەر + ٢ بەڵێننامە' : 'دەرهێنان + بەڵێننامە' }}</span>
                             </a>
                         </div>
 
