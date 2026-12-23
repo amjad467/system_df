@@ -2105,7 +2105,7 @@
         <!-- Interactive Workflow Action Controls per Employee Role -->
         @if(!$transaction->is_cancelled)
             @php
-                $hasOfficialPrints = $transaction->is_audited && ($transaction->isCancellation() || $transaction->isBookletIssue() || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6);
+                $hasOfficialPrints = $transaction->is_audited && ($transaction->isCancellation() || ($transaction->isBookletIssue() && $guarantorPledge) || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6);
                 $hasReceiptPrints = ($transaction->is_paid || ($hasCompanion && $bookletTx->is_paid))
                     && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt'))
                     && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt'))
@@ -2134,14 +2134,6 @@
                                         <span>چاپی نووسراوی پووچەڵکردنەوە</span>
                                     </a>
                                 @elseif($transaction->isBookletIssue())
-                                    <a href="{{ route('transactions.print_restriction', $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-black rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                        <i class="fa-solid fa-print"></i>
-                                        <span>چاپی نووسراوی دانانی ڕەفتارنەکردن</span>
-                                    </a>
-                                    <a href="{{ route('transactions.print_pledge', $linkedPledge ? $linkedPledge->id : $transaction->id) }}" target="_blank" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-black rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                        <i class="fa-solid fa-file-contract"></i>
-                                        <span>چاپی بەڵێننامەی هاووڵاتی</span>
-                                    </a>
                                     @if($guarantorPledge)
                                         <a href="{{ route('transactions.print_pledge', $guarantorPledge->id) }}" target="_blank" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-sm transition flex items-center gap-1.5">
                                             <i class="fa-solid fa-user-shield"></i>
