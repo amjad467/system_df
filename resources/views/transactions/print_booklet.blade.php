@@ -369,10 +369,22 @@
             </div>
         </div>
 
-        <!-- Center: Sheet Selector (Locked to All Sheets) -->
-        <div class="flex items-center bg-slate-950/90 p-1 rounded-2xl border border-slate-800 shadow-inner">
-            <button onclick="switchTab('all-sheets')" id="btn-tab-all" class="tab-btn px-4 py-1.5 text-xs font-bold rounded-xl transition bg-indigo-600 text-white shadow">
+        <!-- Center: Sheet Selector (All or Individual Sheets) -->
+        <div class="flex items-center flex-wrap gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800 shadow-inner">
+            <button onclick="switchTab('all-sheets')" id="btn-tab-all" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition bg-indigo-600 text-white shadow">
                 هەمووی
+            </button>
+            <button onclick="switchTab('sheet-driver-ku')" id="btn-tab-driver-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                پەڕەی ١ (شۆفێر کوردی)
+            </button>
+            <button onclick="switchTab('sheet-car-en')" id="btn-tab-car-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                پەڕەی ٢ (ئۆتۆمبێل ئینگلیزی)
+            </button>
+            <button onclick="switchTab('sheet-car-ku')" id="btn-tab-car-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                پەڕەی ٣ (ئۆتۆمبێل کوردی)
+            </button>
+            <button onclick="switchTab('sheet-driver-en')" id="btn-tab-driver-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                پەڕەی ٤ (شۆفێر ئینگلیزی)
             </button>
         </div>
 
@@ -1220,10 +1232,10 @@
                     s.classList.toggle('hidden', s.id !== tabId);
                 });
 
-                if (tabId === 'sheet-driver-ku') document.getElementById('btn-tab-driver-ku')?.classList.add('bg-indigo-600', 'text-white', 'shadow');
-                if (tabId === 'sheet-driver-en') document.getElementById('btn-tab-driver-en')?.classList.add('bg-indigo-600', 'text-white', 'shadow');
-                if (tabId === 'sheet-car-ku') document.getElementById('btn-tab-car-ku')?.classList.add('bg-indigo-600', 'text-white', 'shadow');
-                if (tabId === 'sheet-car-en') document.getElementById('btn-tab-car-en')?.classList.add('bg-indigo-600', 'text-white', 'shadow');
+                if (tabId === 'sheet-driver-ku') { const b = document.getElementById('btn-tab-driver-ku'); b?.classList.add('bg-indigo-600', 'text-white', 'shadow'); b?.classList.remove('text-slate-400'); }
+                if (tabId === 'sheet-driver-en') { const b = document.getElementById('btn-tab-driver-en'); b?.classList.add('bg-indigo-600', 'text-white', 'shadow'); b?.classList.remove('text-slate-400'); }
+                if (tabId === 'sheet-car-ku') { const b = document.getElementById('btn-tab-car-ku'); b?.classList.add('bg-indigo-600', 'text-white', 'shadow'); b?.classList.remove('text-slate-400'); }
+                if (tabId === 'sheet-car-en') { const b = document.getElementById('btn-tab-car-en'); b?.classList.add('bg-indigo-600', 'text-white', 'shadow'); b?.classList.remove('text-slate-400'); }
             }
 
             deselectField();
@@ -1771,22 +1783,13 @@
             window.print();
         }
 
-        // Initialize on DOM load
+        // Initialize on DOM load (preview pages first; user clicks Print manually when ready)
         document.addEventListener('DOMContentLoaded', () => {
             loadInitialState();
             switchTab('all-sheets');
             initDragAndDrop();
             buildFieldsExplorerList();
             isInitialized = true;
-
-            // Auto print if requested via query parameter ?autoprint=1
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('autoprint') === '1') {
-                // View first on screen, then trigger print dialog!
-                setTimeout(() => {
-                    triggerPrint();
-                }, 1000);
-            }
         });
     </script>
 </body>
