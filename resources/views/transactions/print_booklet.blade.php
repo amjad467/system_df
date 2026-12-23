@@ -377,14 +377,14 @@
             <button onclick="switchTab('sheet-driver-ku')" id="btn-tab-driver-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
                 پەڕەی ١ (شۆفێر کوردی)
             </button>
-            <button onclick="switchTab('sheet-car-en')" id="btn-tab-car-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                پەڕەی ٢ (ئۆتۆمبێل ئینگلیزی)
+            <button onclick="switchTab('sheet-driver-en')" id="btn-tab-driver-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                پەڕەی ٢ (شۆفێر ئینگلیزی)
             </button>
             <button onclick="switchTab('sheet-car-ku')" id="btn-tab-car-ku" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
                 پەڕەی ٣ (ئۆتۆمبێل کوردی)
             </button>
-            <button onclick="switchTab('sheet-driver-en')" id="btn-tab-driver-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
-                پەڕەی ٤ (شۆفێر ئینگلیزی)
+            <button onclick="switchTab('sheet-car-en')" id="btn-tab-car-en" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-white">
+                پەڕەی ٤ (ئۆتۆمبێل ئینگلیزی)
             </button>
         </div>
 
@@ -708,19 +708,74 @@
                 </div>
             </section>
 
-            <!-- SHEET 2: CAR DETAILS (ENGLISH) -->
-            <section id="sheet-car-en" class="sheet-container booklet-sheet hidden">
-                <img src="{{ asset('images/booklet/sheet_car_en.jpg') }}" alt="Booklet Car EN Template" class="sheet-bg-template">
+            <!-- SHEET 2: DRIVER & OWNER (ENGLISH) -->
+            <section id="sheet-driver-en" class="sheet-container booklet-sheet hidden">
+                <img src="{{ asset('images/booklet/sheet_driver_en.jpg') }}" alt="Booklet Driver EN Template" class="sheet-bg-template">
+                <div class="center-fold-line"></div>
+                <div class="sheet-ruler-grid"></div>
+
+                <div class="printable-content-layer">
+                    <!-- Registry No. -->
+                    <div id="f-en-booklet" class="calibrated-field field-en font-black text-sm" data-fid="f-en-booklet" data-name-ku="ژمارەی دەفتەر (ئینگلیزی)" data-name-en="Registry No." style="top: 3mm; left: 100mm;">
+                        {{ $transaction->booklet_number ?? '51040' }}
+                    </div>
+
+                    <!-- Vehicle No. -->
+                    <div id="f-en-vehicleno" class="calibrated-field field-en font-black" data-fid="f-en-vehicleno" data-name-ku="ژمارەی تابلۆ (ئینگلیزی)" data-name-en="Vehicle No." style="top: 17mm; left: 100mm;">
+                        {{ $transaction->plate_number }} ({{ $transaction->plateType->name_english ?? 'Private' }})
+                    </div>
+
+                    @php
+                        $ownerNameEn = trim((string)($transaction->visitor_name_eng ?? ''))
+                            ?: \App\Services\TransliterationService::kurdishToEnglish($transaction->visitor_name);
+                        $driverNameEn = trim((string)($transaction->second_driver_name_eng ?? ''));
+                        if ($driverNameEn === '') {
+                            $driverNameEn = trim((string)($transaction->second_driver_name ?? '')) !== ''
+                                ? \App\Services\TransliterationService::kurdishToEnglish($transaction->second_driver_name)
+                                : $ownerNameEn;
+                        }
+                    @endphp
+
+                    <!-- Owner Name -->
+                    <div id="f-en-owner" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-owner" data-name-ku="ناوی خاوەن موڵک (ئینگلیزی)" data-name-en="Owner Name" style="top: 38mm; left: 100mm;">
+                        {{ $ownerNameEn }}
+                    </div>
+
+                    <!-- Driver Name -->
+                    <div id="f-en-driver" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-driver" data-name-ku="ناوی شۆفێر (ئینگلیزی)" data-name-en="Driver Name" style="top: 62mm; left: 100mm;">
+                        {{ $driverNameEn }}
+                    </div>
+
+                    <!-- Place of Issue -->
+                    <div id="f-en-directorate" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-directorate" data-name-ku="شوێنی دەرکردن (ئینگلیزی)" data-name-en="Place of Issue" style="top: 82mm; left: 100mm;">
+                        SULAIMANIYAH CUSTOMS
+                    </div>
+
+                    <!-- Date of Issue -->
+                    <div id="f-en-issue" class="calibrated-field field-en font-bold" data-fid="f-en-issue" data-name-ku="بەرواری دەرچوون (ئینگلیزی)" data-name-en="Date of Issue" style="top: 110mm; left: 100mm;">
+                        {{ $transaction->start_date ? $transaction->start_date->format('d/m/Y') : ($transaction->transaction_date ? $transaction->transaction_date->format('d/m/Y') : date('d/m/Y')) }}
+                    </div>
+
+                    <!-- Date of Expire -->
+                    <div id="f-en-expire" class="calibrated-field field-en font-bold" data-fid="f-en-expire" data-name-ku="بەرواری بەسەرچوون (ئینگلیزی)" data-name-en="Date of Expire" style="top: 133mm; left: 100mm;">
+                        {{ $transaction->end_date ? $transaction->end_date->format('d/m/Y') : ($transaction->transaction_date ? $transaction->transaction_date->copy()->addYears($transaction->num_years ?? 1)->format('d/m/Y') : '') }}
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHEET 3: CAR DETAILS (KURDISH/ARABIC) -->
+            <section id="sheet-car-ku" class="sheet-container booklet-sheet hidden">
+                <img src="{{ asset('images/booklet/sheet_car_ku.jpg') }}" alt="Booklet Car KU Template" class="sheet-bg-template">
                 <div class="center-fold-line"></div>
                 <div class="sheet-ruler-grid"></div>
 
                 <div class="printable-content-layer">
                     <!-- ژمارەی دەفتەر -->
-                    <div id="f-cen-booklet" class="calibrated-field field-en font-black" data-fid="f-cen-booklet" data-name-ku="ژمارەی دەفتەر (ئینگلیزی)" data-name-en="Booklet No." style="top: 12mm; left: 28mm;">
+                    <div id="f-cku-booklet" class="calibrated-field field-ku font-black" data-fid="f-cku-booklet" data-name-ku="ژمارەی دەفتەر" data-name-en="Booklet No." style="top: 13mm; right: 65mm;">
                         {{ $transaction->booklet_number ?? '51040' }}
                     </div>
 
-                    <!-- Type & Model -->
+                    <!-- جۆرو مۆدێلی ئۆتۆمبێل -->
                     @php
                         if (!function_exists('wrapBookletCarText')) {
                             function wrapBookletCarText($text, $maxChars = 28) {
@@ -774,6 +829,64 @@
                             }
                         }
 
+                        $rawCarKu = trim(($transaction->carMake->name_kurdish ?? '') . ($transaction->model_year ? " ({$transaction->model_year})" : ''));
+                        $formattedCarKu = wrapBookletCarText($rawCarKu, 28);
+                    @endphp
+                    <div id="f-cku-make" class="calibrated-field field-ku font-black multiline-field text-right" data-fid="f-cku-make" data-name-ku="جۆر و مۆدێلی ئۆتۆمبێل" data-name-en="Car Make & Model" style="top: 24.5mm; right: 75mm; min-width: 65mm;">
+                        {!! $formattedCarKu !!}
+                    </div>
+
+                    <!-- ژمارەی ئۆتۆمبێل -->
+                    <div id="f-cku-plate" class="calibrated-field field-ku font-black font-mono" data-fid="f-cku-plate" data-name-ku="ژمارەی تابلۆ" data-name-en="Plate Number" style="top: 37mm; right: 55mm; min-width: 80mm;">
+                        {{ $transaction->plate_number }} ({{ $transaction->plateType->name_kurdish ?? '' }})
+                    </div>
+
+                    <!-- ژمارەی شاسی -->
+                    <div id="f-cku-chassis" class="calibrated-field field-en font-black tracking-wider" data-fid="f-cku-chassis" data-name-ku="ژمارەی شاسی" data-name-en="Chassis No." style="top: 51mm; right: 48mm; direction: ltr; min-width: 90mm;">
+                        {{ $transaction->chassis_number }}
+                    </div>
+
+                    <!-- ژمارەی بزوێنەر -->
+                    <div id="f-cku-engine" class="calibrated-field field-en font-black tracking-wider" data-fid="f-cku-engine" data-name-ku="ژمارەی بزوێنەر (سلندەر)" data-name-en="Engine / Cylinders" style="top: 65mm; right: 48mm; direction: ltr; min-width: 85mm;">
+                        {{ $transaction->piston_count ? ($transaction->piston_count . ' Piston') : 'Original' }}
+                    </div>
+
+                    <!-- ڕەنگ -->
+                    <div id="f-cku-color" class="calibrated-field field-ku font-bold" data-fid="f-cku-color" data-name-ku="ڕەنگ" data-name-en="Color" style="top: 79mm; right: 40mm; min-width: 70mm;">
+                        {{ $transaction->carColor->name_kurdish ?? 'ڕەش' }}
+                    </div>
+
+                    <!-- زێدەبار -->
+                    <div id="f-cku-zedabar" class="calibrated-field field-ku font-bold" data-fid="f-cku-zedabar" data-name-ku="زێدەبار" data-name-en="Extensions" style="top: 93mm; right: 40mm; min-width: 80mm;">
+                        {{ $transaction->zedabar ?: 'نییە' }}
+                    </div>
+
+                    <!-- کەم و کوڕی -->
+                    <div id="f-cku-kamukurty" class="calibrated-field field-ku font-bold" data-fid="f-cku-kamukurty" data-name-ku="کەم و کوڕی" data-name-en="Missing Items" style="top: 107mm; right: 40mm; min-width: 80mm;">
+                        {{ $transaction->kamukurty ?: 'نییە' }}
+                    </div>
+
+                    <!-- باری گشتی -->
+                    <div id="f-cku-barygshty" class="calibrated-field field-ku font-bold" data-fid="f-cku-barygshty" data-name-ku="باری گشتی" data-name-en="General Status" style="top: 121mm; right: 40mm; min-width: 80mm;">
+                        {{ $transaction->bary_gshty ?: 'باشە / سالم' }}
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHEET 4: CAR DETAILS (ENGLISH) -->
+            <section id="sheet-car-en" class="sheet-container booklet-sheet hidden">
+                <img src="{{ asset('images/booklet/sheet_car_en.jpg') }}" alt="Booklet Car EN Template" class="sheet-bg-template">
+                <div class="center-fold-line"></div>
+                <div class="sheet-ruler-grid"></div>
+
+                <div class="printable-content-layer">
+                    <!-- ژمارەی دەفتەر -->
+                    <div id="f-cen-booklet" class="calibrated-field field-en font-black" data-fid="f-cen-booklet" data-name-ku="ژمارەی دەفتەر (ئینگلیزی)" data-name-en="Booklet No." style="top: 12mm; left: 28mm;">
+                        {{ $transaction->booklet_number ?? '51040' }}
+                    </div>
+
+                    <!-- Type & Model -->
+                    @php
                         $carEnName = trim((string)($transaction->carMake->name_english ?? ''));
                         $carKuFallback = trim((string)($transaction->carMake->name_kurdish ?? ''));
                         if ($carEnName === '' || preg_match('/[\x{0600}-\x{06FF}]/u', $carEnName)) {
@@ -840,119 +953,6 @@
                     <!-- General Status -->
                     <div id="f-cen-barygshty" class="calibrated-field field-en font-bold uppercase" data-fid="f-cen-barygshty" data-name-ku="باری گشتی (ئینگلیزی)" data-name-en="General Status" style="top: 121mm; left: 45mm; min-width: 80mm;">
                         {{ $transaction->bary_gshty_eng ?: ($transaction->bary_gshty ?: 'GOOD') }}
-                    </div>
-                </div>
-            </section>
-
-            <!-- SHEET 3: CAR DETAILS (KURDISH/ARABIC) -->
-            <section id="sheet-car-ku" class="sheet-container booklet-sheet hidden">
-                <img src="{{ asset('images/booklet/sheet_car_ku.jpg') }}" alt="Booklet Car KU Template" class="sheet-bg-template">
-                <div class="center-fold-line"></div>
-                <div class="sheet-ruler-grid"></div>
-
-                <div class="printable-content-layer">
-                    <!-- ژمارەی دەفتەر -->
-                    <div id="f-cku-booklet" class="calibrated-field field-ku font-black" data-fid="f-cku-booklet" data-name-ku="ژمارەی دەفتەر" data-name-en="Booklet No." style="top: 13mm; right: 65mm;">
-                        {{ $transaction->booklet_number ?? '51040' }}
-                    </div>
-
-                    <!-- جۆرو مۆدێلی ئۆتۆمبێل -->
-                    @php
-                        $rawCarKu = trim(($transaction->carMake->name_kurdish ?? '') . ($transaction->model_year ? " ({$transaction->model_year})" : ''));
-                        $formattedCarKu = wrapBookletCarText($rawCarKu, 28);
-                    @endphp
-                    <div id="f-cku-make" class="calibrated-field field-ku font-black multiline-field text-right" data-fid="f-cku-make" data-name-ku="جۆر و مۆدێلی ئۆتۆمبێل" data-name-en="Car Make & Model" style="top: 24.5mm; right: 75mm; min-width: 65mm;">
-                        {!! $formattedCarKu !!}
-                    </div>
-
-                    <!-- ژمارەی ئۆتۆمبێل -->
-                    <div id="f-cku-plate" class="calibrated-field field-ku font-black font-mono" data-fid="f-cku-plate" data-name-ku="ژمارەی تابلۆ" data-name-en="Plate Number" style="top: 37mm; right: 55mm; min-width: 80mm;">
-                        {{ $transaction->plate_number }} ({{ $transaction->plateType->name_kurdish ?? '' }})
-                    </div>
-
-                    <!-- ژمارەی شاسی -->
-                    <div id="f-cku-chassis" class="calibrated-field field-en font-black tracking-wider" data-fid="f-cku-chassis" data-name-ku="ژمارەی شاسی" data-name-en="Chassis No." style="top: 51mm; right: 48mm; direction: ltr; min-width: 90mm;">
-                        {{ $transaction->chassis_number }}
-                    </div>
-
-                    <!-- ژمارەی بزوێنەر -->
-                    <div id="f-cku-engine" class="calibrated-field field-en font-black tracking-wider" data-fid="f-cku-engine" data-name-ku="ژمارەی بزوێنەر (سلندەر)" data-name-en="Engine / Cylinders" style="top: 65mm; right: 48mm; direction: ltr; min-width: 85mm;">
-                        {{ $transaction->piston_count ? ($transaction->piston_count . ' Piston') : 'Original' }}
-                    </div>
-
-                    <!-- ڕەنگ -->
-                    <div id="f-cku-color" class="calibrated-field field-ku font-bold" data-fid="f-cku-color" data-name-ku="ڕەنگ" data-name-en="Color" style="top: 79mm; right: 40mm; min-width: 70mm;">
-                        {{ $transaction->carColor->name_kurdish ?? 'ڕەش' }}
-                    </div>
-
-                    <!-- زێدەبار -->
-                    <div id="f-cku-zedabar" class="calibrated-field field-ku font-bold" data-fid="f-cku-zedabar" data-name-ku="زێدەبار" data-name-en="Extensions" style="top: 93mm; right: 40mm; min-width: 80mm;">
-                        {{ $transaction->zedabar ?: 'نییە' }}
-                    </div>
-
-                    <!-- کەم و کوڕی -->
-                    <div id="f-cku-kamukurty" class="calibrated-field field-ku font-bold" data-fid="f-cku-kamukurty" data-name-ku="کەم و کوڕی" data-name-en="Missing Items" style="top: 107mm; right: 40mm; min-width: 80mm;">
-                        {{ $transaction->kamukurty ?: 'نییە' }}
-                    </div>
-
-                    <!-- باری گشتی -->
-                    <div id="f-cku-barygshty" class="calibrated-field field-ku font-bold" data-fid="f-cku-barygshty" data-name-ku="باری گشتی" data-name-en="General Status" style="top: 121mm; right: 40mm; min-width: 80mm;">
-                        {{ $transaction->bary_gshty ?: 'باشە / سالم' }}
-                    </div>
-                </div>
-            </section>
-
-            <!-- SHEET 4: DRIVER & OWNER (ENGLISH) -->
-            <section id="sheet-driver-en" class="sheet-container booklet-sheet hidden">
-                <img src="{{ asset('images/booklet/sheet_driver_en.jpg') }}" alt="Booklet Driver EN Template" class="sheet-bg-template">
-                <div class="center-fold-line"></div>
-                <div class="sheet-ruler-grid"></div>
-
-                <div class="printable-content-layer">
-                    <!-- Registry No. -->
-                    <div id="f-en-booklet" class="calibrated-field field-en font-black text-sm" data-fid="f-en-booklet" data-name-ku="ژمارەی دەفتەر (ئینگلیزی)" data-name-en="Registry No." style="top: 3mm; left: 100mm;">
-                        {{ $transaction->booklet_number ?? '51040' }}
-                    </div>
-
-                    <!-- Vehicle No. -->
-                    <div id="f-en-vehicleno" class="calibrated-field field-en font-black" data-fid="f-en-vehicleno" data-name-ku="ژمارەی تابلۆ (ئینگلیزی)" data-name-en="Vehicle No." style="top: 17mm; left: 100mm;">
-                        {{ $transaction->plate_number }} ({{ $transaction->plateType->name_english ?? 'Private' }})
-                    </div>
-
-                    @php
-                        $ownerNameEn = trim((string)($transaction->visitor_name_eng ?? ''))
-                            ?: \App\Services\TransliterationService::kurdishToEnglish($transaction->visitor_name);
-                        $driverNameEn = trim((string)($transaction->second_driver_name_eng ?? ''));
-                        if ($driverNameEn === '') {
-                            $driverNameEn = trim((string)($transaction->second_driver_name ?? '')) !== ''
-                                ? \App\Services\TransliterationService::kurdishToEnglish($transaction->second_driver_name)
-                                : $ownerNameEn;
-                        }
-                    @endphp
-
-                    <!-- Owner Name -->
-                    <div id="f-en-owner" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-owner" data-name-ku="ناوی خاوەن موڵک (ئینگلیزی)" data-name-en="Owner Name" style="top: 38mm; left: 100mm;">
-                        {{ $ownerNameEn }}
-                    </div>
-
-                    <!-- Driver Name -->
-                    <div id="f-en-driver" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-driver" data-name-ku="ناوی شۆفێر (ئینگلیزی)" data-name-en="Driver Name" style="top: 62mm; left: 100mm;">
-                        {{ $driverNameEn }}
-                    </div>
-
-                    <!-- Place of Issue -->
-                    <div id="f-en-directorate" class="calibrated-field field-en font-bold uppercase" data-fid="f-en-directorate" data-name-ku="شوێنی دەرکردن (ئینگلیزی)" data-name-en="Place of Issue" style="top: 82mm; left: 100mm;">
-                        SULAIMANIYAH CUSTOMS
-                    </div>
-
-                    <!-- Date of Issue -->
-                    <div id="f-en-issue" class="calibrated-field field-en font-bold" data-fid="f-en-issue" data-name-ku="بەرواری دەرچوون (ئینگلیزی)" data-name-en="Date of Issue" style="top: 110mm; left: 100mm;">
-                        {{ $transaction->start_date ? $transaction->start_date->format('d/m/Y') : ($transaction->transaction_date ? $transaction->transaction_date->format('d/m/Y') : date('d/m/Y')) }}
-                    </div>
-
-                    <!-- Date of Expire -->
-                    <div id="f-en-expire" class="calibrated-field field-en font-bold" data-fid="f-en-expire" data-name-ku="بەرواری بەسەرچوون (ئینگلیزی)" data-name-en="Date of Expire" style="top: 133mm; left: 100mm;">
-                        {{ $transaction->end_date ? $transaction->end_date->format('d/m/Y') : ($transaction->transaction_date ? $transaction->transaction_date->copy()->addYears($transaction->num_years ?? 1)->format('d/m/Y') : '') }}
                     </div>
                 </div>
             </section>
