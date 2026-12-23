@@ -19,5 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            $msg = 'کاتی پەڕەکە بەسەرچوو (تۆکنی پاراستن نوێکرایەوە)، تکایە دووبارە هەوڵبدەرەوە.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 419);
+            }
+
+            $target = url()->previous();
+            if (!$target || $target === $request->fullUrl()) {
+                $target = auth()->check() ? route('dashboard') : route('login');
+            }
+
+            return redirect($target)
+                ->withInput($request->except(['_token', 'password', 'password_confirmation']))
+                ->with('error', $msg);
+        });
     })->create();

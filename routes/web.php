@@ -15,6 +15,9 @@ use App\Http\Controllers\BookletNoticeController;
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::get('/keep-alive', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('keep_alive');
 
 // Development-only helpers (Disabled automatically in production)
 if (app()->environment('local')) {

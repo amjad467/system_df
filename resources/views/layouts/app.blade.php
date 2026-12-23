@@ -1441,6 +1441,34 @@
                 }, true);
             });
         })();
+
+        // Session & CSRF Keep-Alive (refreshes token every 15 min & when tab regains focus to prevent 419 Page Expired)
+        (function() {
+            const refreshCsrfToken = () => {
+                fetch('{{ route('keep_alive') }}', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data || !data.token) return;
+                    const meta = document.querySelector('meta[name="csrf-token"]');
+                    if (meta) meta.setAttribute('content', data.token);
+                    document.querySelectorAll('input[name="_token"]').forEach(el => {
+                        el.value = data.token;
+                    });
+                })
+                .catch(() => {});
+            };
+
+            setInterval(refreshCsrfToken, 15 * 60 * 1000);
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible') {
+                    refreshCsrfToken();
+                }
+            });
+        })();
     </script>
 </body>
 </html>
