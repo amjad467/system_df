@@ -67,6 +67,7 @@ class AccountingReportController extends Controller
                 'بڕی ساڵ',
                 'بەروار',
                 'رەسم',
+                'ڕەسمی تەسدیق',
                 'اجور',
                 'پول',
                 'فۆرم',
@@ -76,6 +77,7 @@ class AccountingReportController extends Controller
 
             foreach ($transactions as $index => $tx) {
                 $isCanc = $tx->isAdminCancelled();
+                $isPledge = ((int)$tx->transaction_type_id === 6);
                 fputcsv($handle, [
                     $index + 1,
                     $tx->visitor_name,
@@ -83,7 +85,8 @@ class AccountingReportController extends Controller
                     trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $tx->transactionType->name_kurdish ?? '-')),
                     $tx->num_years ?? 1,
                     $tx->display_date,
-                    $tx->pay_amount_years ?? 0,
+                    $isPledge ? 0 : ($tx->pay_amount_years ?? 0),
+                    $isPledge ? ($tx->pay_amount_years ?? 0) : 0,
                     $tx->pay_inspection ?? 0,
                     $tx->pay_stamp ?? 0,
                     $tx->pay_form ?? 0,
@@ -98,6 +101,7 @@ class AccountingReportController extends Controller
             fputcsv($handle, ['پسولەی پوچەڵکراو', $data['cancelledCount']]);
             fputcsv($handle, ['پسولەی پارەی وەرگیراو', $data['paidCount']]);
             fputcsv($handle, ['کۆی رەسم', $data['totalRasm']]);
+            fputcsv($handle, ['کۆی ڕەسمی تەسدیق', $data['totalTasdiq']]);
             fputcsv($handle, ['کۆی پوول', $data['totalPul']]);
             fputcsv($handle, ['کۆی فۆرم', $data['totalForm']]);
             fputcsv($handle, ['کۆی داهات', $data['totalDahat']]);
@@ -458,6 +462,7 @@ class AccountingReportController extends Controller
         $paidCount = 0;
 
         $totalRasm = 0;
+        $totalTasdiq = 0;
         $totalPul = 0;
         $totalForm = 0;
         $totalPulNormal = 0;
@@ -477,22 +482,23 @@ class AccountingReportController extends Controller
                 $txForm = (float)$tx->pay_form;
                 $isPledgeTx = ((int)$tx->transaction_type_id === 6);
 
-                $totalRasm += (float)$tx->pay_amount_years;
-                $totalPul += $txPul;
-                $totalForm += $txForm;
                 if ($isPledgeTx) {
+                    $totalTasdiq += (float)$tx->pay_amount_years;
                     $totalPledgePul += $txPul;
                     $totalPledgeTasdiq += $txForm;
                 } else {
+                    $totalRasm += (float)$tx->pay_amount_years;
                     $totalPulNormal += $txPul;
                     $totalFormNormal += $txForm;
                 }
+                $totalPul += $txPul;
+                $totalForm += $txForm;
                 $totalInspection += (float)$tx->pay_inspection;
                 $grandTotal += (float)$tx->total_pay;
             }
         }
 
-        $totalDahat = $totalRasm + $totalPul + $totalForm;
+        $totalDahat = $totalRasm + $totalTasdiq + $totalPul + $totalForm;
         $totalAmanat = $totalInspection;
 
         if ($grandTotal == 0 && ($totalDahat > 0 || $totalInspection > 0)) {
@@ -522,6 +528,7 @@ class AccountingReportController extends Controller
             'cancelledCount' => $cancelledCount,
             'paidCount' => $paidCount,
             'totalRasm' => $totalRasm,
+            'totalTasdiq' => $totalTasdiq,
             'totalPul' => $totalPul,
             'totalForm' => $totalForm,
             'totalPulNormal' => $totalPulNormal,

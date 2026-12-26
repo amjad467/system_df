@@ -730,8 +730,9 @@
                                         <th data-col="tx_type" style="width: 120px;">جۆری مامەڵە</th>
                                         <th data-col="num_years" style="width: 55px;">بڕی ساڵ</th>
                                         <th data-col="tx_date" style="width: 90px;">بەروار</th>
-                                        <th data-col="rasm" style="width: 80px;">رەسم</th>
-                                        <th data-col="inspection" style="width: 80px;">اجور</th>
+                                        <th data-col="rasm" style="width: 75px;">رەسم</th>
+                                        <th data-col="tasdiq" style="width: 72px;">ڕەسمی تەسدیق</th>
+                                        <th data-col="inspection" style="width: 75px;">اجور</th>
                                         <th data-col="stamp" style="width: 65px;">پول</th>
                                         <th data-col="form" style="width: 65px;">فۆرم</th>
                                         <th data-col="total" style="width: 90px;">کۆی گشتی</th>
@@ -741,6 +742,7 @@
                                     @foreach($chunk as $tx)
                                         @php
                                             $isCanc = $tx->isAdminCancelled();
+                                            $isPledgeRow = ((int)$tx->transaction_type_id === 6);
                                             $cleanTypeName = trim(str_replace(['(نوێ)', '（نوێ）', '( نوێ )', 'نوێ'], '', $tx->transactionType->name_kurdish ?? '-'));
                                         @endphp
                                         <tr style="{{ $isCanc ? 'background-color: #fff1f2; color: #9f1239;' : '' }}">
@@ -759,7 +761,8 @@
                                             </td>
                                             <td data-col="num_years" class="font-num">{{ (in_array((int)$tx->transaction_type_id, [5, 6, 8]) || $tx->isCancellationOrInspection()) ? '-' : ($tx->num_years ?? 1) }}</td>
                                             <td data-col="tx_date" class="font-num">{{ $tx->display_date }}</td>
-                                            <td data-col="rasm" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_amount_years ?? 0) }}</td>
+                                            <td data-col="rasm" class="font-num">{{ $isCanc ? '0' : ($isPledgeRow ? '0' : number_format($tx->pay_amount_years ?? 0)) }}</td>
+                                            <td data-col="tasdiq" class="font-num">{{ $isCanc ? '0' : ($isPledgeRow ? number_format($tx->pay_amount_years ?? 0) : '0') }}</td>
                                             <td data-col="inspection" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_inspection ?? 0) }}</td>
                                             <td data-col="stamp" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_stamp ?? 0) }}</td>
                                             <td data-col="form" class="font-num">{{ $isCanc ? '0' : number_format($tx->pay_form ?? 0) }}</td>
@@ -818,8 +821,9 @@
                                     <th data-col="tx_type" style="width: 120px;">جۆری مامەڵە</th>
                                     <th data-col="num_years" style="width: 55px;">بڕی ساڵ</th>
                                     <th data-col="tx_date" style="width: 90px;">بەروار</th>
-                                    <th data-col="rasm" style="width: 80px;">رەسم</th>
-                                    <th data-col="inspection" style="width: 80px;">اجور</th>
+                                    <th data-col="rasm" style="width: 75px;">رەسم</th>
+                                    <th data-col="tasdiq" style="width: 72px;">ڕەسمی تەسدیق</th>
+                                    <th data-col="inspection" style="width: 75px;">اجور</th>
                                     <th data-col="stamp" style="width: 65px;">پول</th>
                                     <th data-col="form" style="width: 65px;">فۆرم</th>
                                     <th data-col="total" style="width: 90px;">کۆی گشتی</th>
@@ -850,6 +854,10 @@
                             <div class="summary-item">
                                 <span>کۆی رەسم :</span>
                                 <span class="amount">{{ number_format($totalRasm) }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>کۆی ڕەسمی تەسدیق :</span>
+                                <span class="amount">{{ number_format($totalTasdiq ?? 0) }}</span>
                             </div>
                             <div class="summary-item">
                                 <span>کۆی پوول:</span>
@@ -953,6 +961,7 @@
             { key: 'num_years', label: 'بڕی ساڵ', visible: true },
             { key: 'tx_date', label: 'بەروار', visible: true },
             { key: 'rasm', label: 'رەسم', visible: true },
+            { key: 'tasdiq', label: 'ڕەسمی تەسدیق', visible: true },
             { key: 'inspection', label: 'اجور (کەشف)', visible: true },
             { key: 'stamp', label: 'پول', visible: true },
             { key: 'form', label: 'فۆرم', visible: true },
@@ -978,7 +987,16 @@
                         if (def) columnsConfig.push({ key: def.key, label: def.label, visible: item.visible !== false });
                     });
                     DEFAULT_COLUMNS.forEach(def => {
-                        if (!savedMap[def.key]) columnsConfig.push({ ...def });
+                        if (!savedMap[def.key]) {
+                            if (def.key === 'tasdiq') {
+                                const rasmIdx = columnsConfig.findIndex(c => c.key === 'rasm');
+                                if (rasmIdx !== -1) {
+                                    columnsConfig.splice(rasmIdx + 1, 0, { ...def });
+                                    return;
+                                }
+                            }
+                            columnsConfig.push({ ...def });
+                        }
                     });
                     return;
                 }

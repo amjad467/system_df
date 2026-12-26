@@ -396,6 +396,7 @@
                         <th class="py-3 px-3 text-center">بڕی ساڵ</th>
                         <th class="py-3 px-3 text-center font-mono">بەروار</th>
                         <th class="py-3 px-3 text-center font-mono">رەسم</th>
+                        <th class="py-3 px-3 text-center font-mono">ڕەسمی تەسدیق</th>
                         <th class="py-3 px-3 text-center font-mono">اجور</th>
                         <th class="py-3 px-3 text-center font-mono">پول</th>
                         <th class="py-3 px-3 text-center font-mono">فۆرم</th>
@@ -411,6 +412,7 @@
                     @forelse($displayTransactions as $index => $tx)
                         @php
                             $isCanc = $tx->isAdminCancelled();
+                            $isPledgeRow = ((int)$tx->transaction_type_id === 6);
                         @endphp
                         <tr class="hover:bg-slate-200/30 transition {{ $isCanc ? 'bg-rose-50 text-slate-700' : 'text-slate-800' }}">
                             <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">
@@ -439,7 +441,10 @@
                                 {{ $tx->display_date }}
                             </td>
                             <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-600/70' : 'text-slate-800' }}">
-                                {{ number_format($tx->pay_amount_years ?? 0) }}
+                                {{ $isPledgeRow ? '0' : number_format($tx->pay_amount_years ?? 0) }}
+                            </td>
+                            <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-600/70' : 'text-emerald-700 font-bold' }}">
+                                {{ $isPledgeRow ? number_format($tx->pay_amount_years ?? 0) : '0' }}
                             </td>
                             <td class="py-3 px-3 text-center font-mono {{ $isCanc ? 'line-through text-rose-600/70' : 'text-teal-600' }}">
                                 {{ number_format($tx->pay_inspection ?? 0) }}
