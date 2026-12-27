@@ -302,11 +302,14 @@
             </div>
         </div>
 
-        <!-- Card 2: Total Rasm -->
+        <!-- Card 2: Total Rasm + Tasdiq -->
         <div class="bg-slate-100/80 border border-slate-300 p-4 rounded-2xl shadow-lg">
-            <span class="text-[11px] font-bold text-slate-600 block mb-1">کۆی رەسم (ساڵانە)</span>
-            <div class="text-xl font-black text-sky-600 font-mono">{{ number_format($totalRasm) }}</div>
-            <span class="text-[10px] text-slate-500 block mt-2">دیناری عێراقی</span>
+            <span class="text-[11px] font-bold text-slate-600 block mb-1">کۆی ڕەسم + ڕەسمی تەسدیق</span>
+            <div class="text-xl font-black text-sky-600 font-mono">{{ number_format($totalRasm + ($totalTasdiq ?? 0)) }}</div>
+            <div class="text-[10px] text-slate-600 mt-2 pt-1.5 border-t border-slate-300 space-y-0.5">
+                <div class="flex justify-between"><span>ڕەسمی ساڵانە:</span><span class="font-mono text-slate-800">{{ number_format($totalRasm) }}</span></div>
+                <div class="flex justify-between"><span>ڕەسمی تەسدیق:</span><span class="font-mono text-emerald-600 font-bold">{{ number_format($totalTasdiq ?? 0) }}</span></div>
+            </div>
         </div>
 
         <!-- Card 3: Total Pul -->
@@ -321,11 +324,11 @@
 
         <!-- Card 4: Total Form -->
         <div class="bg-slate-100/80 border border-slate-300 p-4 rounded-2xl shadow-lg">
-            <span class="text-[11px] font-bold text-slate-600 block mb-1">کۆی فۆرم + ڕەسمی تەسدیق</span>
-            <div class="text-xl font-black text-violet-400 font-mono">{{ number_format($totalForm) }}</div>
+            <span class="text-[11px] font-bold text-slate-600 block mb-1">کۆی فۆرم</span>
+            <div class="text-xl font-black text-violet-600 font-mono">{{ number_format($totalForm) }}</div>
             <div class="text-[10px] text-slate-600 mt-2 pt-1.5 border-t border-slate-300 space-y-0.5">
                 <div class="flex justify-between"><span>فۆرمی مامەڵەکان:</span><span class="font-mono text-slate-800">{{ number_format($totalFormNormal ?? 0) }}</span></div>
-                <div class="flex justify-between"><span>ڕەسمی تەسدیق (بەڵێننامە):</span><span class="font-mono text-emerald-600">{{ number_format($totalPledgeTasdiq ?? 0) }}</span></div>
+                <div class="flex justify-between"><span>فۆرمی بەڵێننامە:</span><span class="font-mono text-emerald-600 font-bold">{{ number_format($totalPledgeTasdiq ?? 0) }}</span></div>
             </div>
         </div>
 

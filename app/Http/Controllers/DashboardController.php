@@ -103,14 +103,14 @@ class DashboardController extends Controller
                       ->orWhereDate('transaction_date', $todayStrDe);
                 })
                 ->selectRaw("
-                    COUNT(CASE WHEN DATE(created_at) = '{$todayStrDe}' THEN 1 END) as today_data_entry,
+                    COUNT(CASE WHEN DATE(created_at) = ? THEN 1 END) as today_data_entry,
                     COUNT(CASE WHEN (is_inspected = false OR is_inspected = 0 OR is_inspected IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_inspection,
                     COUNT(CASE WHEN (is_inspected = true OR is_inspected = 1) AND (is_audited = false OR is_audited = 0 OR is_audited IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_audit,
                     COUNT(CASE WHEN (is_audited = true OR is_audited = 1) AND (is_paid = false OR is_paid = 0 OR is_paid IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_payment,
                     COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = false OR is_booklet_completed = 0 OR is_booklet_completed IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_booklet,
                     COUNT(CASE WHEN (is_paid = true OR is_paid = 1) AND (is_booklet_completed = true OR is_booklet_completed = 1 OR transaction_type_id IN (5,6,8)) AND (is_submitted = false OR is_submitted = 0 OR is_submitted IS NULL) AND cancelled_at IS NULL THEN 1 END) as today_pending_submit,
-                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = '{$todayStrDe}' THEN 1 END) as today_archived
-                ")->first();
+                    COUNT(CASE WHEN (is_submitted = true OR is_submitted = 1) AND DATE(submitted_at) = ? THEN 1 END) as today_archived
+                ", [$todayStrDe, $todayStrDe])->first();
 
             return view('dashboard_data_entry', compact(
                 'searchedTransaction',

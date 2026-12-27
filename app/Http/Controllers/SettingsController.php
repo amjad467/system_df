@@ -81,8 +81,6 @@ class SettingsController extends Controller
 
         // Forget cached transaction types so create and edit forms immediately reflect fresh prices
         Cache::forget('all_transaction_types');
-        \Illuminate\Support\Facades\Artisan::call('cache:clear');
-        \Illuminate\Support\Facades\Artisan::call('view:clear');
 
         AuditLogger::log('دەستکاریکردنی نرخی مامەڵەکان لایەن سۆپەر ئەدمین', null, null, 'گۆڕانکاری لە سزاکان، ڕسوومات و نرخەکان کرا');
 
@@ -138,7 +136,7 @@ class SettingsController extends Controller
 
         \App\Models\SecuritySetting::set('whatsapp_enabled', $request->boolean('whatsapp_enabled') ? '1' : '0', 'Enable free WhatsApp API');
         \App\Models\SecuritySetting::set('whatsapp_api_url', trim((string)$request->input('whatsapp_api_url', 'http://127.0.0.1:8080')), 'Evolution API URL');
-        \App\Models\SecuritySetting::set('whatsapp_api_key', trim((string)$request->input('whatsapp_api_key', 'customs_secret_key_2026')), 'Evolution API Key');
+        \App\Models\SecuritySetting::set('whatsapp_api_key', trim((string)$request->input('whatsapp_api_key', env('WHATSAPP_API_KEY', ''))), 'Evolution API Key');
         \App\Models\SecuritySetting::set('whatsapp_instance_name', trim((string)$request->input('whatsapp_instance_name', 'customs_bot')), 'Evolution Instance Name');
 
         AuditLogger::log('نوێکردنەوەی ڕێکخستنی WhatsApp API', null, null, 'ڕێکخستنی بەستنەوەی واتسئەپی بێ‌بەرامبەر نوێکرایەوە');
