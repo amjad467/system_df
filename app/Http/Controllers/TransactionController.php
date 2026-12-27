@@ -1505,10 +1505,20 @@ class TransactionController extends Controller
         $activeCarsCount = count(array_filter($plateStatus, fn($s) => $s === 'active'));
         $expiredCarsCount = count(array_filter($plateStatus, fn($s) => $s === 'expired'));
 
-        $formatted = $transactions->map(function ($tx) use ($today) {
+        $seenPlates = [];
+        $formatted = $transactions->map(function ($tx) use ($today, &$seenPlates) {
             $isExpired = true;
             if ($tx->end_date && $tx->end_date->gte($today)) {
                 $isExpired = false;
+            }
+            $plateKey = trim((string)($tx->plate_number ?? ''));
+            $isRenewed = false;
+            if ($plateKey !== '') {
+                if (isset($seenPlates[$plateKey])) {
+                    $isRenewed = true;
+                } else {
+                    $seenPlates[$plateKey] = true;
+                }
             }
             return [
                 'id' => $tx->id,
@@ -1526,6 +1536,7 @@ class TransactionController extends Controller
                 'end_date' => $tx->end_date ? $tx->end_date->format('Y-m-d') : null,
                 'is_cancelled' => false,
                 'is_expired' => $isExpired,
+                'is_renewed' => $isRenewed,
                 'box_number' => $tx->NO_boxfile,
                 'show_url' => route('transactions.show', $tx->id),
             ];

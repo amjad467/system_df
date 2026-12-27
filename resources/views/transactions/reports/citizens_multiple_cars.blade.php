@@ -520,14 +520,19 @@
                                                 <!-- Expiry -->
                                                 <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-600" x-text="tx.end_date || '-'"></td>
 
-                                                <!-- Status Badge: Strictly Active or Expired -->
+                                                <!-- Status Badge: Active, Renewed, or Expired -->
                                                 <td class="py-2.5 px-3 text-center">
-                                                    <template x-if="tx.is_expired">
+                                                    <template x-if="tx.is_renewed">
+                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-700 border border-sky-500/30">
+                                                            <i class="fa-solid fa-rotate-right ml-1 text-[9px]"></i>تازەکردنەوە
+                                                        </span>
+                                                    </template>
+                                                    <template x-if="!tx.is_renewed && tx.is_expired">
                                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-700 border border-rose-500/30">
                                                             <i class="fa-solid fa-clock-rotate-left ml-1 text-[9px]"></i>بەسەرچوو
                                                         </span>
                                                     </template>
-                                                    <template x-if="!tx.is_expired">
+                                                    <template x-if="!tx.is_renewed && !tx.is_expired">
                                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-700 border border-emerald-500/30">
                                                             <i class="fa-solid fa-circle-check ml-1 text-[9px]"></i>کارا
                                                         </span>
