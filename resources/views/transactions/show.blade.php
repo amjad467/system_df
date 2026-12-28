@@ -1796,10 +1796,29 @@
                 && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt'))
                 && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->hasPermission('prints.receipt'));
             $hasInspectionArchivePrint = $transaction->is_submitted && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.inspection_letter'));
-            $hasBookletPrint = $requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid && $transaction->is_booklet_completed && !empty($transaction->booklet_number)
+            $hasBookletPrint = $requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_audited && $transaction->is_booklet_completed && !empty($transaction->booklet_number)
                 && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.booklet'))
                 && (auth()->user()->isAdmin() || auth()->user()->role === 'booklet' || auth()->user()->hasPermission('prints.booklet'));
         @endphp
+
+        @if($requiresBooklet && $transaction->is_booklet_completed && !$transaction->is_paid)
+            <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-500/70 text-amber-900 shadow-md flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+                <div class="text-xs sm:text-sm font-black leading-snug">
+                    <span>دەفتەر ئامادەیە / چاپکراوە — هێشتا پارە نەدراوە!</span>
+                    <span class="block text-xs font-bold text-amber-800 mt-0.5">تکایە ڕادەستی هاوڵاتی مەکە هەتا وەسڵی ٣٧/أ دەبڕدرێت و پارەدانی تەواو دەبێت.</span>
+                </div>
+            </div>
+        @elseif($requiresBooklet && $transaction->is_booklet_completed && $transaction->is_paid && !$transaction->is_submitted)
+            <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-500/60 text-emerald-900 shadow-sm flex items-center gap-2.5 text-xs sm:text-sm font-black">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">
+                    <i class="fa-solid fa-check-double"></i>
+                </span>
+                <span>پارەدراوە و دەفتەر ئامادەیە — دەتوانرێت ڕادەستی هاوڵاتی بکرێت و ئەرشیف بکرێت.</span>
+            </div>
+        @endif
 
         @if($hasOfficialPrints || $hasReceiptPrints || $hasInspectionArchivePrint || $hasBookletPrint)
             <div class="p-3.5 rounded-2xl bg-white border-2 border-sky-500/45 shadow-lg space-y-2.5">
@@ -2280,8 +2299,8 @@
                         @endif
                     @endif
 
-                    <!-- Step 5: Booklet Complete (Booklet / Admin) -->
-                    @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid)
+                    <!-- Step 5: Booklet Complete (Booklet / Admin) - Parallel with Payment after Audit -->
+                    @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_audited)
                         @if(!$transaction->is_booklet_completed || empty($transaction->booklet_number))
                             @if(auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.complete_booklet'))
                                 <button @click="showBookletModal = true" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center">
@@ -4113,8 +4132,8 @@
                         </button>
                     @endif
 
-                    <!-- 6. تۆمارکردنی دەفتەر -->
-                    @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_paid && (!$transaction->is_booklet_completed || empty($transaction->booklet_number)) && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.complete_booklet')))
+                    <!-- 6. تۆمارکردنی دەفتەر (هاوتەریب لەگەڵ پارەدان دوای وردبینی) -->
+                    @if($requiresBooklet && !in_array($typeId, [5, 6, 8]) && $transaction->is_audited && (!$transaction->is_booklet_completed || empty($transaction->booklet_number)) && (auth()->user()->isAdmin() || auth()->user()->hasPermission('transactions.complete_booklet')))
                         <button type="button" @click="showBookletModal = true" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-book-bookmark"></i>
                             <span>تۆمارکردنی دەفتەر</span>

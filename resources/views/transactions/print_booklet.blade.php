@@ -439,12 +439,6 @@
                 </div>
             </div>
 
-            <!-- Back to Transaction Button -->
-            <a href="{{ route('transactions.show', $transaction->id) }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-white font-bold text-xs rounded-xl border border-slate-700 transition flex items-center gap-1.5" title="گەڕانەوە بۆ پەڕەی مامەڵە">
-                <span>↩️</span>
-                <span>گەڕانەوە بۆ مامەڵە</span>
-            </a>
-
             <!-- Print Button -->
             <button onclick="triggerPrint()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -465,6 +459,12 @@
             </button>
         </div>
     </header>
+
+    @if(!$transaction->is_paid)
+        <div class="no-print bg-amber-500 text-slate-950 px-4 py-2 text-center text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2">
+            <span>⚠️ تێبینی: ئەم مامەڵەیە هێشتا وەسڵی ٣٧/أـی بۆ نەبڕدراوە — تەنها دەفتەرەکە ئامادە بکە و دوای بینینی وەسڵی پارەدان ڕادەستی هاوڵاتی بکە.</span>
+        </div>
+    @endif
 
     <!-- ========================================================================= -->
     <!-- MAIN WORKSPACE LAYOUT (3-COLUMN STUDIO) -->

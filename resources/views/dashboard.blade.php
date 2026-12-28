@@ -117,6 +117,15 @@
                     </div>
                 @endif
 
+                @if(auth()->user()->isAdmin() && ($unpaidPrintedBookletsCount ?? 0) > 0)
+                    <a href="{{ route('transactions.index', ['date_filter' => 'all']) }}"
+                       class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-500/70 text-amber-900 text-xs font-black shadow-sm transition flex items-center gap-2 shrink-0"
+                       title="ژمارەی ئەو دەفتەرانەی تۆمارکراون/چاپکراون بەڵام هێشتا پارەدانیان بۆ نەکراوە">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        <span>دەفتەری چاپکراوی بێ پارەدان: <strong class="font-mono text-sm">{{ $unpaidPrintedBookletsCount }}</strong></span>
+                    </a>
+                @endif
+
                 @if(((auth()->user()->isAdmin() && !in_array(($activeRole ?? null), ['inspector', 'booklet'])) || auth()->user()->role === 'data_entry') && !in_array(auth()->user()->role, ['inspector', 'booklet']))
                     <a href="{{ route('transactions.create') }}" 
                        class="group relative px-4 sm:px-5 py-2.5 rounded-2xl bg-gradient-to-l from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-400 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 hover:shadow-xl hover:shadow-emerald-500/40 ring-1 ring-white/25 border border-emerald-400/40 transition-all duration-200 flex items-center gap-2.5 hover:-translate-y-0.5 active:scale-95" title="تۆمارکردنی مامەڵەی نوێ (Alt+N)">

@@ -475,10 +475,21 @@ class DashboardController extends Controller
 
         $recentLogs = ActivityLog::latest()->take(6)->get();
 
+        $unpaidPrintedBookletsCount = Transaction::withoutCompanionPledges()
+            ->where(function ($q) {
+                $q->where('is_booklet_completed', true)->orWhere('is_booklet_completed', 1);
+            })
+            ->where(function ($q) {
+                $q->whereNull('is_paid')->orWhere('is_paid', false)->orWhere('is_paid', 0);
+            })
+            ->whereNull('cancelled_at')
+            ->count();
+
         return view('dashboard', compact(
             'activeRole',
             'canSeeMoney',
             'showAllTimeCards',
+            'unpaidPrintedBookletsCount',
             'totalTransactions',
             'totalIncome',
             'todayIncome',

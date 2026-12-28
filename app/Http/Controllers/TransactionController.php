@@ -2879,6 +2879,9 @@ class TransactionController extends Controller
         if ($transaction->is_paid) {
             return redirect()->route('transactions.show', $transaction->id)->with('error', 'ناتوانرێت وردبینی هەڵوەشێنرێتەوە چونکە وەسڵی پارەدان ۳۷/أ بۆ بڕاوە و پارە دراوە! (تەنها ئەدمین دەتوانێت لە ڕێگەی Reset قۆناغی پارەدان ڕێکبخاتەوە).');
         }
+        if ($transaction->is_booklet_completed && !auth()->user()->isAdmin()) {
+            return redirect()->route('transactions.show', $transaction->id)->with('error', 'ناتوانرێت وردبینی هەڵوەشێنرێتەوە چونکە ژمارەی دەفتەر تۆمارکراوە/چاپکراوە! تکایە پەیوەندی بە ئەدمینەوە بکە.');
+        }
         $transaction->update([
             'is_audited' => false,
             'audited_by' => null,
@@ -3060,9 +3063,9 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی وردبینییە.');
         }
 
-        if (!$transaction->is_paid) {
-            return redirect()->back()->with('error', 'ستێپی پێشوو تەواو نەکراوە! لە ئێستادا سەرەی بەشی وەسڵ و پارەدان (خەزنە)ـە.');
-        }
+        // Parallel workflow after Audit: Booklet registration & printing is allowed while Payment is still in progress.
+        // Archive & handover remain locked until BOTH Payment and Booklet are completed.
+        $isPrePaymentBooklet = !$transaction->is_paid;
 
         $request->validate([
             'booklet_number' => 'required|string|max:100',
@@ -3094,7 +3097,7 @@ class TransactionController extends Controller
             'booklet_completed_at' => now(),
         ]);
 
-        AuditLogger::log('تەواوکردنی دەفتەر', Transaction::class, $transaction->id, "ژمارەی سەر دەفتەر: {$bookletNum}");
+        AuditLogger::log('تەواوکردنی دەفتەر', Transaction::class, $transaction->id, "ژمارەی سەر دەفتەر: {$bookletNum}" . ($isPrePaymentBooklet ? ' (پێش پارەدان - چاوەڕێی وەسڵی ٣٧/أ)' : ''));
 
         NotificationService::send(
             null,
