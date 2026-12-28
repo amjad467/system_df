@@ -1469,5 +1469,154 @@
             });
         })();
     </script>
+
+    <!-- Global Delete Password Confirmation Modal -->
+    <div id="globalDeletePasswordModal" class="hidden fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
+        <div class="w-full max-w-md bg-white border-2 border-rose-500/50 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 text-rose-800 font-black text-sm">
+                    <span class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <span>دڵنیابوونەوە لە سڕینەوە بە پاسۆرد</span>
+                </div>
+                <button type="button" id="deletePwdCancelTop" class="text-slate-500 hover:text-rose-600 text-base">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs font-bold text-slate-700 leading-relaxed">
+                    بۆ ئەنجامدانی ئەم سڕینەوەیە، تکایە <strong class="text-rose-700">پاسۆردی سڕینەوە</strong> بنووسە:
+                </p>
+                <div>
+                    <input type="password" id="globalDeletePasswordInput"
+                           placeholder="پاسۆردی سڕینەوە بنووسە..."
+                           autocomplete="current-password"
+                           class="w-full bg-slate-50 border-2 border-slate-300 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/20">
+                    <p id="globalDeletePasswordError" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" id="deletePwdCancelBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        پاشگەزبوونەوە
+                    </button>
+                    <button type="button" id="deletePwdConfirmBtn" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black shadow-lg shadow-rose-600/25 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>دڵنیاکردنەوە و سڕینەوە</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const modal = document.getElementById('globalDeletePasswordModal');
+            const input = document.getElementById('globalDeletePasswordInput');
+            const errBox = document.getElementById('globalDeletePasswordError');
+            const confirmBtn = document.getElementById('deletePwdConfirmBtn');
+            const cancelBtn = document.getElementById('deletePwdCancelBtn');
+            const cancelTop = document.getElementById('deletePwdCancelTop');
+
+            let pendingResolver = null;
+
+            function closeModal(value) {
+                modal.classList.add('hidden');
+                errBox.classList.add('hidden');
+                errBox.textContent = '';
+                const r = pendingResolver;
+                pendingResolver = null;
+                if (r) r(value);
+            }
+
+            window.requestDeletePassword = function() {
+                return new Promise(resolve => {
+                    pendingResolver = resolve;
+                    input.value = '';
+                    errBox.classList.add('hidden');
+                    modal.classList.remove('hidden');
+                    setTimeout(() => input.focus(), 30);
+                });
+            };
+
+            function submitPassword() {
+                const pwd = (input.value || '').trim();
+                if (!pwd) {
+                    errBox.textContent = 'تکایە پاسۆردی سڕینەوە بنووسە!';
+                    errBox.classList.remove('hidden');
+                    input.focus();
+                    return;
+                }
+                closeModal(pwd);
+            }
+
+            confirmBtn?.addEventListener('click', submitPassword);
+            cancelBtn?.addEventListener('click', () => closeModal(null));
+            cancelTop?.addEventListener('click', () => closeModal(null));
+            input?.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); submitPassword(); }
+                if (e.key === 'Escape') { closeModal(null); }
+            });
+            modal?.addEventListener('click', e => {
+                if (e.target === modal) closeModal(null);
+            });
+
+            // Intercept HTML DELETE forms globally (except IP unblock)
+            document.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                const methodInput = form.querySelector('input[name="_method"]');
+                if (!methodInput || String(methodInput.value).toUpperCase() !== 'DELETE') return;
+                const action = form.getAttribute('action') || '';
+                if (action.includes('/security/unblock-ip/')) return;
+                if (form.dataset.deletePwdVerified === '1') {
+                    delete form.dataset.deletePwdVerified;
+                    return;
+                }
+
+                e.preventDefault();
+                e.stopImmediatePropagation();
+
+                window.requestDeletePassword().then(pwd => {
+                    if (!pwd) return;
+                    let pwdInput = form.querySelector('input[name="delete_password"]');
+                    if (!pwdInput) {
+                        pwdInput = document.createElement('input');
+                        pwdInput.type = 'hidden';
+                        pwdInput.name = 'delete_password';
+                        form.appendChild(pwdInput);
+                    }
+                    pwdInput.value = pwd;
+                    form.dataset.deletePwdVerified = '1';
+                    form.submit();
+                });
+            }, true);
+
+            // Intercept fetch DELETE calls targeting lookup/settings endpoints
+            const origFetch = window.fetch;
+            window.fetch = function(resource, options) {
+                const method = String((options && options.method) || 'GET').toUpperCase();
+                const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
+                const needsPwd = method === 'DELETE' && (url.includes('/lookup/') || url.includes('/settings/lookups/'));
+                if (!needsPwd) return origFetch.apply(this, arguments);
+
+                const headers = new Headers((options && options.headers) || {});
+                if (headers.get('X-Delete-Password')) {
+                    return origFetch.apply(this, arguments);
+                }
+
+                return window.requestDeletePassword().then(pwd => {
+                    if (!pwd) {
+                        return new Response(JSON.stringify({ success: false, message: 'سڕینەوە هەڵوەشێنرایەوە.' }), {
+                            status: 499,
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                    }
+                    headers.set('X-Delete-Password', pwd);
+                    const nextOpts = Object.assign({}, options || {}, { headers });
+                    return origFetch.call(this, resource, nextOpts);
+                });
+            };
+        })();
+    </script>
 </body>
 </html>

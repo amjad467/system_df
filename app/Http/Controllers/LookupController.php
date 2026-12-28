@@ -149,6 +149,13 @@ class LookupController extends Controller
 
     public function destroyDirector(Request $request, Director $director)
     {
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'پاسۆردی سڕینەوە هەڵەیە!'], 422);
+            }
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە!');
+        }
+
         $this->ensureDirectorActiveColumn();
 
         $name = $director->name;
@@ -232,6 +239,13 @@ class LookupController extends Controller
 
     public function destroyPlateType(Request $request, PlateType $plateType)
     {
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'پاسۆردی سڕینەوە هەڵەیە!'], 422);
+            }
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە!');
+        }
+
         $name = $plateType->name_kurdish;
         $id = $plateType->id;
 
@@ -426,8 +440,12 @@ class LookupController extends Controller
         return response()->json(['success' => true, 'item' => $passportIssuePlace]);
     }
 
-    public function destroyPassportIssuePlace(\App\Models\PassportIssuePlace $passportIssuePlace)
+    public function destroyPassportIssuePlace(Request $request, \App\Models\PassportIssuePlace $passportIssuePlace)
     {
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            return response()->json(['success' => false, 'message' => 'پاسۆردی سڕینەوە هەڵەیە!'], 422);
+        }
+
         $name = $passportIssuePlace->name;
         $passportIssuePlace->delete();
         Cache::forget('all_passport_issue_places');
@@ -439,6 +457,13 @@ class LookupController extends Controller
 
     public function destroyCarMake(Request $request, CarMake $carMake)
     {
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'پاسۆردی سڕینەوە هەڵەیە!'], 422);
+            }
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە!');
+        }
+
         $name = $carMake->name_kurdish;
         $id = $carMake->id;
 
@@ -459,6 +484,13 @@ class LookupController extends Controller
 
     public function destroyCarColor(Request $request, CarColor $carColor)
     {
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'پاسۆردی سڕینەوە هەڵەیە!'], 422);
+            }
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە!');
+        }
+
         $name = $carColor->name_kurdish;
         $id = $carColor->id;
 

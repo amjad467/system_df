@@ -515,6 +515,46 @@
                     <i class="fa-solid fa-floppy-disk mr-1"></i> پاشەکەوتکردنی ڕێکخستنەکان
                 </button>
             </form>
+
+            <!-- Dedicated Delete Password Management Card -->
+            <div class="mt-5 pt-5 border-t border-slate-200 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-rose-100 border border-rose-300 text-rose-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <div>
+                            <h4 class="text-xs font-black text-slate-900">پاسۆردی تایبەت بە سڕینەوە (Delete Password)</h4>
+                            <p class="text-[11px] text-slate-600">لە هەموو شوێنێکی سڕینەوە لە سیستەمەکەدا داوای ئەم پاسۆردە دەکرێت</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border {{ ($settings['has_custom_delete_password'] ?? '0') === '1' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-amber-50 text-amber-700 border-amber-300' }}">
+                        {{ ($settings['has_custom_delete_password'] ?? '0') === '1' ? 'پاسۆردی تایبەت دانراوە ✓' : 'لە ئێستادا پاسۆردی چوونەژوورەوەت بەکاردێت' }}
+                    </span>
+                </div>
+
+                <form action="{{ route('security.delete_password.update') }}" method="POST" class="space-y-3 bg-rose-50/50 border border-rose-200 rounded-2xl p-3.5">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">پاسۆردی نوێی سڕینەوە:</label>
+                            <input type="password" name="new_delete_password" required minlength="4" autocomplete="new-password"
+                                   placeholder="لانی کەم ٤ پیت یان ژمارە..."
+                                   class="w-full bg-white border border-rose-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">دووپاتکردنەوەی پاسۆرد:</label>
+                            <input type="password" name="new_delete_password_confirmation" required minlength="4" autocomplete="new-password"
+                                   placeholder="هەمان پاسۆرد دووبارە بنووسە..."
+                                   class="w-full bg-white border border-rose-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-rose-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black transition shadow-lg shadow-rose-600/20 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>پاشەکەوتکردن / گۆڕینی پاسۆردی سڕینەوە</span>
+                    </button>
+                </form>
+            </div>
         </div>
 
         <!-- How to get Telegram Bot Info -->

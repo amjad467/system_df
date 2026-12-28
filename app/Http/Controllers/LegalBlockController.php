@@ -111,10 +111,14 @@ class LegalBlockController extends Controller
         return redirect()->back()->with('success', $newState ? 'ڕاگرتنەکە دووبارە چالاک کرایەوە.' : 'ڕاگرتن/تێبینییەکە بە سەرکەوتوویی لابرا.');
     }
 
-    public function destroy(LegalBlock $legalBlock)
+    public function destroy(Request $request, LegalBlock $legalBlock)
     {
         if (!auth()->check() || !auth()->user()->isAdmin()) {
             abort(403);
+        }
+
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە! تۆمارەکە نەسڕایەوە.');
         }
 
         $legalBlock->delete();

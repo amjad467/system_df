@@ -226,5 +226,61 @@ class SecurityService
     {
         BlockedIp::where('ip_address', $ip)->delete();
     }
+
+    /**
+     * Check whether a dedicated custom delete password has been configured.
+     */
+    public static function hasCustomDeletePassword(): bool
+    {
+        $hash = (string) SecuritySetting::get('delete_password_hash', '');
+        return $hash !== '';
+    }
+
+    /**
+     * Store a dedicated delete password securely as a bcrypt hash.
+     */
+    public static function setDeletePassword(string $password): void
+    {
+        SecuritySetting::set(
+            'delete_password_hash',
+            \Illuminate\Support\Facades\Hash::make($password),
+            'پاسۆردی تایبەت بە سڕینەوەی داتا'
+        );
+    }
+
+    /**
+     * Verify delete password: uses custom delete password if set, otherwise falls back to current user's login password.
+     */
+    public static function verifyDeletePassword(?string $password): bool
+    {
+        $password = (string) $password;
+        if ($password === '') {
+            return false;
+        }
+
+        $hash = (string) SecuritySetting::get('delete_password_hash', '');
+        if ($hash !== '') {
+            return \Illuminate\Support\Facades\Hash::check($password, $hash);
+        }
+
+        $user = auth()->user();
+        if ($user && !empty($user->password)) {
+            return \Illuminate\Support\Facades\Hash::check($password, $user->password);
+        }
+
+        return false;
+    }
+
+    /**
+     * Verify delete password from either request input or X-Delete-Password header.
+     */
+    public static function verifyDeletePasswordFromRequest(Request $request): bool
+    {
+        $password = $request->input('delete_password');
+        if ($password === null || $password === '') {
+            $password = $request->header('X-Delete-Password');
+        }
+        return static::verifyDeletePassword(is_string($password) ? $password : null);
+    }
 }
 

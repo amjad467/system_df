@@ -4030,10 +4030,14 @@ class TransactionController extends Controller
         return view('transactions.trash', compact('transactions', 'trashedCount'));
     }
 
-    public function destroy(Transaction $transaction)
+    public function destroy(Request $request, Transaction $transaction)
     {
         if (!auth()->user()->hasPermission('transactions.delete')) {
             return redirect()->back()->with('error', 'دەسەڵاتی سڕینەوەی کاتیت نییە بەپێی پێرمشنەکان!');
+        }
+
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە! سڕینەوەکە ئەنجام نەدرا.');
         }
 
         $barcode = $transaction->barcode;
@@ -4096,10 +4100,14 @@ class TransactionController extends Controller
         return redirect()->route('transactions.trash')->with('success', "مامەڵەی بارکۆد ({$transaction->barcode}) بە سەرکەوتوویی گەڕێنرایەوە بۆ ناو سیستم.");
     }
 
-    public function forceDelete($id)
+    public function forceDelete(Request $request, $id)
     {
         if (!auth()->user()->isAdmin()) {
             return redirect()->back()->with('error', 'دەسەڵاتی سڕینەوەی یەکجاریت نییە!');
+        }
+
+        if (!\App\Services\SecurityService::verifyDeletePasswordFromRequest($request)) {
+            return redirect()->back()->with('error', 'پاسۆردی سڕینەوە هەڵەیە! سڕینەوەی یەکجاری ئەنجام نەدرا.');
         }
 
         $transaction = Transaction::onlyTrashed()->findOrFail($id);

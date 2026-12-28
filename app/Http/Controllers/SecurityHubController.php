@@ -59,6 +59,7 @@ class SecurityHubController extends Controller
             'brute_force_lockout_minutes' => SecuritySetting::get('brute_force_lockout_minutes', '30'),
             'off_hours_alerts_enabled' => SecuritySetting::get('off_hours_alerts_enabled', '1'),
             'sql_injection_defense_enabled' => SecuritySetting::get('sql_injection_defense_enabled', '1'),
+            'has_custom_delete_password' => SecurityService::hasCustomDeletePassword() ? '1' : '0',
         ];
 
         // Server Health Metrics
@@ -179,6 +180,26 @@ class SecurityHubController extends Controller
         AuditLogger::log('نوێکردنەوەی ڕێکخستنە ئەمنییەکان', null, null, 'ڕێکخستنی تەلەگرام و قەڵغانی ئەمنی نوێکرایەوە');
 
         return back()->with('success', 'ڕێکخستنە ئەمنییەکان و ئاگادارییەکانی تەلەگرام بە سەرکەوتوویی نوێکرانەوە.');
+    }
+
+    public function updateDeletePassword(Request $request)
+    {
+        if (!auth()->user()->isAdmin()) {
+            return back()->with('error', 'تەنها ئەدمین دەسەڵاتی گۆڕینی پاسۆردی سڕینەوەی هەیە!');
+        }
+
+        $validated = $request->validate([
+            'new_delete_password' => 'required|string|min:4|max:100|confirmed',
+        ], [
+            'new_delete_password.required' => 'تکایە پاسۆردی نوێی سڕینەوە بنووسە.',
+            'new_delete_password.min' => 'پاسۆردی سڕینەوە دەبێت لانی کەم ٤ پیت یان ژمارە بێت.',
+            'new_delete_password.confirmed' => 'دووپاتکردنەوەی پاسۆردەکە وەک یەک نییە!',
+        ]);
+
+        SecurityService::setDeletePassword($validated['new_delete_password']);
+        AuditLogger::log('گۆڕینی پاسۆردی سڕینەوە', null, null, 'ئەدمین پاسۆردی تایبەتی سڕینەوەی داتاکانی نوێکردەوە');
+
+        return back()->with('success', 'پاسۆردی سڕینەوە بە سەرکەوتوویی گۆڕدرا و چالاک کرا.');
     }
 
     public function testTelegram(Request $request)
