@@ -2644,7 +2644,23 @@ class TransactionController extends Controller
             'carColor',
             'relatedTransactions.transactionType'
         ]);
-        return view('transactions.show', compact('transaction'));
+        $activityLogs = collect();
+        if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('logs.view'))) {
+            $activityLogs = \App\Models\ActivityLog::where(function ($q) use ($transaction) {
+                    $q->where(function ($sub) use ($transaction) {
+                        $sub->where('model_type', Transaction::class)
+                            ->where('model_id', $transaction->id);
+                    });
+                    if (!empty($transaction->barcode)) {
+                        $q->orWhere('details', 'like', '%' . $transaction->barcode . '%');
+                    }
+                })
+                ->orderBy('created_at', 'asc')
+                ->take(100)
+                ->get();
+        }
+
+        return view('transactions.show', compact('transaction', 'activityLogs'));
     }
 
     public function scanBarcode(Request $request)

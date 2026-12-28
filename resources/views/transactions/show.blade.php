@@ -787,6 +787,11 @@
                     </span>
                 </div>
                 <p class="text-[11px] text-slate-600 font-mono truncate mt-1">{{ $transaction->receipt_37a_number ? 'وەسڵ: ' . $transaction->receipt_37a_number : '٣٧/أ' }}</p>
+                @if($transaction->paid_by)
+                    <p class="text-[10px] font-bold text-emerald-700 truncate mt-0.5" title="{{ $transaction->paid_by }}">
+                        <i class="fa-solid fa-user text-[9px] ml-0.5"></i>{{ $transaction->paid_by }}
+                    </p>
+                @endif
             </div>
 
             <!-- Step 5: Booklet (only if requires booklet) -->
@@ -799,6 +804,11 @@
                         </span>
                     </div>
                     <p class="text-[11px] text-slate-600 font-mono truncate mt-1">{{ $transaction->booklet_number ? 'دەفتەر: ' . $transaction->booklet_number : 'تۆمارکردن' }}</p>
+                    @if($transaction->booklet_by)
+                        <p class="text-[10px] font-bold text-blue-700 truncate mt-0.5" title="{{ $transaction->booklet_by }}">
+                            <i class="fa-solid fa-user text-[9px] ml-0.5"></i>{{ $transaction->booklet_by }}
+                        </p>
+                    @endif
                 </div>
             @endif
 
@@ -2360,7 +2370,7 @@
     </div>
 
     <!-- Academic Collapsible Toggle for Extra Details (شاراوە لە قۆناغی تەخمین و پارەدان، بە دوگمەی بینینی زانیاری زیاتر) -->
-    <div class="flex items-center justify-end">
+    <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" @click="showExtraDetails = !showExtraDetails"
                 class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition shadow-sm"
                 :class="showExtraDetails ? 'bg-slate-100 text-slate-900 border-slate-300 hover:bg-slate-200' : 'bg-sky-50 text-sky-800 border-sky-500/40 hover:bg-sky-100'">
@@ -2368,6 +2378,99 @@
             <span x-text="showExtraDetails ? 'شاردنەوەی زانیاری زیاتر' : 'بینینی زانیاری زیاتر (شۆفێر و نرخەکان)'"></span>
         </button>
     </div>
+
+    <!-- Full Employee & Audit Timeline (لە سەرەتاوە تا کۆتایی - ئەدمین / دەسەڵاتی لۆگ) -->
+    @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('logs.view')))
+        <div x-data="{ showTimeline: true }" class="bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
+            <button type="button" @click="showTimeline = !showTimeline"
+                    class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 border-b border-slate-200 flex items-center justify-between transition text-right">
+                <span class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 border border-indigo-300 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </span>
+                    <span>مێژووی کارمەند و جووڵەکانی ئەم مامەڵەیە (لە سەرەتاوە تا کۆتایی)</span>
+                    @if(isset($activityLogs) && $activityLogs->count() > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-indigo-100 text-indigo-800 border border-indigo-300">{{ $activityLogs->count() }} جووڵە</span>
+                    @endif
+                </span>
+                <i class="fa-solid text-slate-500 text-xs transition" :class="showTimeline ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            </button>
+
+            <div x-show="showTimeline" x-transition class="p-4 space-y-4">
+                <!-- پوختەی فەرمانبەرانی هەر قۆناغێک لەگەڵ کات و بەروار -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                    <div class="p-2.5 rounded-xl border {{ $transaction->user_input ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200' }}">
+                        <div class="text-[10px] font-black text-slate-500">١. داتائەنتەری</div>
+                        <div class="font-black text-slate-900 mt-0.5 truncate" title="{{ $transaction->user_input }}">{{ $transaction->user_input ?: '—' }}</div>
+                        <div class="font-mono text-[10px] text-slate-600 mt-0.5" dir="ltr">{{ $transaction->created_at ? $transaction->created_at->format('Y-m-d H:i') : '—' }}</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl border {{ $transaction->is_inspected ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200' }}">
+                        <div class="text-[10px] font-black text-slate-500">٢. کەشف و تەخمین</div>
+                        <div class="font-black text-slate-900 mt-0.5 truncate" title="{{ $transaction->inspected_by }}">{{ $transaction->inspected_by ?: '—' }}</div>
+                        <div class="font-mono text-[10px] text-slate-600 mt-0.5" dir="ltr">{{ $transaction->inspected_at ? $transaction->inspected_at->format('Y-m-d H:i') : '—' }}</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl border {{ $transaction->is_audited ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200' }}">
+                        <div class="text-[10px] font-black text-slate-500">٣. وردبینی</div>
+                        <div class="font-black text-slate-900 mt-0.5 truncate" title="{{ $transaction->audited_by }}">{{ $transaction->audited_by ?: '—' }}</div>
+                        <div class="font-mono text-[10px] text-slate-600 mt-0.5" dir="ltr">{{ $transaction->audited_at ? $transaction->audited_at->format('Y-m-d H:i') : '—' }}</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl border {{ $transaction->is_paid ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200' }}">
+                        <div class="text-[10px] font-black text-slate-500">٤. وەسڵ و پارەدان</div>
+                        <div class="font-black text-slate-900 mt-0.5 truncate" title="{{ $transaction->paid_by }}">{{ $transaction->paid_by ?: '—' }}</div>
+                        <div class="font-mono text-[10px] text-slate-600 mt-0.5" dir="ltr">{{ $transaction->paid_at ? $transaction->paid_at->format('Y-m-d H:i') : '—' }}</div>
+                    </div>
+                    @if($requiresBooklet)
+                    <div class="p-2.5 rounded-xl border {{ $transaction->is_booklet_completed ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200' }}">
+                        <div class="text-[10px] font-black text-slate-500">٥. بەشی دەفتەر</div>
+                        <div class="font-black text-slate-900 mt-0.5 truncate" title="{{ $transaction->booklet_by }}">{{ $transaction->booklet_by ?: '—' }}</div>
+                        <div class="font-mono text-[10px] text-slate-600 mt-0.5" dir="ltr">{{ $transaction->booklet_completed_at ? $transaction->booklet_completed_at->format('Y-m-d H:i') : '—' }}</div>
+                    </div>
+                    @endif
+                    <div class="p-2.5 rounded-xl border {{ $transaction->is_submitted ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200' }}">
+                        <div class="text-[10px] font-black text-slate-500">{{ $requiresBooklet ? '٦. سەبمیت و ئەرشیف' : '٥. سەبمیت و ئەرشیف' }}</div>
+                        <div class="font-black text-slate-900 mt-0.5 truncate" title="{{ $transaction->submitted_by }}">{{ $transaction->submitted_by ?: '—' }}</div>
+                        <div class="font-mono text-[10px] text-slate-600 mt-0.5" dir="ltr">{{ $transaction->submitted_at ? \Carbon\Carbon::parse($transaction->submitted_at)->format('Y-m-d H:i') : '—' }}</div>
+                    </div>
+                </div>
+
+                <!-- تۆماری وردی هەموو جووڵەکان لە لۆگەوە (دەستکاری، گەڕاندنەوە، پووچەڵکردنەوە، هتد) -->
+                @if(isset($activityLogs) && $activityLogs->count() > 0)
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-100 px-3 py-2 text-[11px] font-black text-slate-700 border-b border-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-ul text-indigo-600"></i>
+                            <span>وردەکاری هەموو جووڵە تۆمارکراوەکان (بەڕیز لە سەرەتاوە تا کۆتایی):</span>
+                        </div>
+                        <div class="overflow-x-auto max-h-72 overflow-y-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 sticky top-0">
+                                    <tr>
+                                        <th class="py-2 px-3 w-10 text-center">#</th>
+                                        <th class="py-2 px-3">فەرمانبەر</th>
+                                        <th class="py-2 px-3">کردار</th>
+                                        <th class="py-2 px-3">وردەکاری</th>
+                                        <th class="py-2 px-3 text-center font-mono">کات و بەروار</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @foreach($activityLogs as $logIdx => $log)
+                                        <tr class="hover:bg-slate-50 transition">
+                                            <td class="py-2 px-3 text-center font-mono text-slate-500 font-bold">{{ $logIdx + 1 }}</td>
+                                            <td class="py-2 px-3 font-black text-slate-900 whitespace-nowrap">{{ $log->user_name ?: 'سیستەم' }}</td>
+                                            <td class="py-2 px-3 whitespace-nowrap">
+                                                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold">{{ $log->action }}</span>
+                                            </td>
+                                            <td class="py-2 px-3 text-slate-700 text-[11px]">{{ $log->details ?: '—' }}</td>
+                                            <td class="py-2 px-3 text-center font-mono text-[11px] text-slate-600 whitespace-nowrap" dir="ltr">{{ $log->created_at ? $log->created_at->format('Y-m-d H:i:s') : '—' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
 
     <!-- Transaction Details Grid (Collapsible in Inspection & Payment stages) -->
     <div x-show="showExtraDetails" x-transition x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-6">
