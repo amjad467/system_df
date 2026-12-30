@@ -181,11 +181,15 @@
                     </label>
                     <select x-model="mode" @change="onModeChange()"
                             class="w-full h-11 bg-slate-50 text-sm text-slate-900 font-black rounded-xl border-2 border-amber-500/70 px-3 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 cursor-pointer transition">
-                        <optgroup label="📅 بەپێی بەروار (خێرا و دیاریکراو)">
+                        <optgroup label="⭐ گەڕانە سەرەکییەکان">
+                            <option value="number_range">نێوان دوو ژمارەی ٣٧-ئـ</option>
+                            <option value="date_range">نێوان دوو بەروار</option>
+                            <option value="exact_number">یەکسان بە ژمارەی ٣٧-ئـ (=)</option>
+                            <option value="exact_date">بەروارێکی دیاریکراو (=)</option>
+                        </optgroup>
+                        <optgroup label="📅 کاتی خێرا">
                             <option value="today">ئەمڕۆ</option>
                             <option value="yesterday">دوێنێ</option>
-                            <option value="exact_date">بەروارێکی دیاریکراو (=)</option>
-                            <option value="date_range">نێوان دوو بەروار</option>
                             <option value="this_week">ئەم هەفتەیە</option>
                             <option value="last_week">هەفتەی پێشوو</option>
                             <option value="this_month">ئەم مانگە</option>
@@ -193,10 +197,6 @@
                             <option value="last_6_months">٦ مانگی پێشوو</option>
                             <option value="this_year">ئەمساڵ ({{ date('Y') }})</option>
                             <option value="last_year">ساڵی پێشوو ({{ date('Y') - 1 }})</option>
-                        </optgroup>
-                        <optgroup label="🔢 بەپێی ژمارەی پسولە / زنجیرە">
-                            <option value="exact_number">یەکسان بە ژمارەیەک (=)</option>
-                            <option value="number_range">نێوان دوو ژمارە</option>
                         </optgroup>
                         <optgroup label="🔍 گەڕانی گشتی">
                             <option value="general">ناو / تابلۆ / بارکۆد / شاسی</option>
