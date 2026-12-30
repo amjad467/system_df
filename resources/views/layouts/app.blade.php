@@ -266,7 +266,7 @@
     </div>
 
     <!-- Top Navigation Bar -->
-    <header class="bg-white border-t-[3px] border-t-sky-600 border-b border-slate-200 backdrop-blur-md sticky top-0 z-40 shadow-sm">
+    <header class="bg-white border-t-[3px] border-t-sky-600 border-b border-slate-200 backdrop-blur-md sticky top-0 z-[45] shadow-sm">
         <div class="max-w-[1680px] w-full mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
                 <!-- Logo & Brand -->

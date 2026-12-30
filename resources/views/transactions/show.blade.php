@@ -226,7 +226,7 @@
     <!-- ========================================================================= -->
     <!-- 1. SLEEK ACTION & NAVIGATION TOOLBAR                                      -->
     <!-- ========================================================================= -->
-    <div class="relative z-40 bg-white border border-slate-200 rounded-2xl p-2 sm:p-2.5 shadow-xl flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 backdrop-blur-md">
+    <div class="relative z-30 bg-white border border-slate-200 rounded-2xl p-2 sm:p-2.5 shadow-xl flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 backdrop-blur-md">
         <div class="flex items-center space-x-2 space-x-reverse shrink-0">
             @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
                 <a href="{{ route('transactions.index') }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-900 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-300" title="گەڕانەوە بۆ لیستی مامەڵەکان">
