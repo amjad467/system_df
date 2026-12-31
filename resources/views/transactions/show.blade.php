@@ -190,8 +190,10 @@
     showStageOrderModal: {{ $stageOrderWarning ? 'true' : 'false' }},
     stageOrderAttempted: '{{ $stageOrderTargetName }}',
     stageOrderCurrentSection: '{{ $currentTurnSection }}',
+    stageOrderIsParallelBooklet: {{ ($stageOrderTargetName === 'چاپی دەفتەر' && $transaction->is_audited && !$transaction->is_paid) ? 'true' : 'false' }},
     openStageOrderWarning(attemptedName) {
         this.stageOrderAttempted = attemptedName || '';
+        this.stageOrderIsParallelBooklet = (attemptedName === 'چاپی دەفتەر' && {{ ($transaction->is_audited && !$transaction->is_paid) ? 'true' : 'false' }});
         this.showStageOrderModal = true;
     },
     showPayModal: false, 
@@ -4267,37 +4269,109 @@
         </div>
     </div>
 
-    <!-- MODAL: Stage Order Guard Message Box (ئاگادارکردنەوەی پێشوەختە: سەرەی کام بەشەیە) -->
-    <div x-show="showStageOrderModal" x-cloak class="fixed inset-0 bg-slate-50/85 backdrop-blur-md z-[160] flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-white border-2 border-amber-500/80 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-right ring-4 ring-amber-500/20" @click.away="showStageOrderModal = false">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-3">
-                <h3 class="text-base font-black text-amber-700 dark:text-amber-600 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
-                    </span>
-                    <span>ئاگاداری ڕیزبەندی قۆناغەکان!</span>
-                </h3>
-                <button type="button" @click="showStageOrderModal = false" class="text-slate-600 hover:text-slate-600 dark:hover:text-slate-800">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
+    <!-- MODAL: Stage Order Guard / Parallel Booklet Notice -->
+    <div x-show="showStageOrderModal" x-cloak
+         x-transition.opacity.duration.200ms
+         class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[160] flex items-center justify-center p-4">
+        <div x-show="showStageOrderModal"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             @click.away="showStageOrderModal = false"
+             class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl text-right border"
+             :class="stageOrderIsParallelBooklet ? 'border-indigo-200 ring-4 ring-indigo-500/10' : 'border-amber-200 ring-4 ring-amber-500/10'">
 
-            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-50 border border-amber-300 dark:border-amber-600/50 space-y-2.5 text-center">
-                <p class="text-xs font-bold text-slate-700 dark:text-slate-700" x-show="stageOrderAttempted">
-                    ئەم مامەڵەیە هێشتا نەگەیشتووەتە قۆناغی (<strong class="text-amber-800 dark:text-amber-700" x-text="stageOrderAttempted"></strong>)!
-                </p>
-                <div class="p-3 rounded-xl bg-white dark:bg-slate-50 border-2 border-amber-500/70 shadow-sm">
-                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-600 block mb-1">لە ئێستادا سەرەی ئەم بەشەیە:</span>
-                    <span class="text-base font-black text-amber-700 dark:text-amber-700 block" x-text="stageOrderCurrentSection"></span>
+            <!-- Top Accent Bar -->
+            <div class="h-1.5 w-full" :class="stageOrderIsParallelBooklet ? 'bg-gradient-to-l from-indigo-500 via-sky-500 to-emerald-500' : 'bg-gradient-to-l from-amber-500 via-orange-500 to-amber-400'"></div>
+
+            <div class="p-6 space-y-5">
+                <!-- Header -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border shadow-sm"
+                             :class="stageOrderIsParallelBooklet ? 'bg-indigo-50 border-indigo-200 text-indigo-600' : 'bg-amber-50 border-amber-200 text-amber-600'">
+                            <i class="fa-solid text-lg" :class="stageOrderIsParallelBooklet ? 'fa-code-branch' : 'fa-triangle-exclamation'"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-slate-900 leading-tight"
+                                x-text="stageOrderIsParallelBooklet ? 'ئاگاداری هاوتەریب (پێش پارەدان)' : 'ئاگاداری ڕیزبەندی قۆناغەکان'"></h3>
+                            <p class="text-[11px] font-semibold mt-0.5"
+                               :class="stageOrderIsParallelBooklet ? 'text-indigo-600' : 'text-amber-600'"
+                               x-text="stageOrderIsParallelBooklet ? 'دەتوانیت ئامادەی بکەیت، بەڵام هێشتا پارە نەدراوە' : 'پێویستە سەرەتا قۆناغی پێشوو تەواو بکرێت'"></p>
+                        </div>
+                    </div>
+                    <button type="button" @click="showStageOrderModal = false"
+                            class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
                 </div>
-                <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-600 leading-relaxed">
-                    تکایە پێش هەر کارێک دەبێت <strong class="text-slate-900 dark:text-slate-900" x-text="stageOrderCurrentSection"></strong> کارەکەی خۆی لەسەر ئەم مامەڵەیە تەواو بکات، پاشان دەگوازرێتەوە بۆ قۆناغەکانی دواتر.
-                </p>
-            </div>
 
-            <div class="flex justify-end pt-1">
-                <button type="button" @click="showStageOrderModal = false" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-black text-xs rounded-xl shadow-lg shadow-amber-600/30 transition cursor-pointer">
-                    تێگەیشتم (داخستن)
+                <!-- Parallel Booklet View (Audited, Not Paid Yet) -->
+                <template x-if="stageOrderIsParallelBooklet">
+                    <div class="space-y-4">
+                        <!-- Mini Visual Stepper -->
+                        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                            <div class="space-y-1">
+                                <div class="w-7 h-7 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-black">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <span class="block text-[10px] font-bold text-slate-700">کەشف و وردبینی</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="w-7 h-7 mx-auto rounded-full bg-amber-100 text-amber-700 border border-amber-300 flex items-center justify-center text-xs font-black animate-pulse">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <span class="block text-[10px] font-bold text-amber-700">پارەدان (چاوەڕوانە)</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="w-7 h-7 mx-auto rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-sm shadow-indigo-500/30">
+                                    <i class="fa-solid fa-book"></i>
+                                </div>
+                                <span class="block text-[10px] font-bold text-indigo-700">چاپی دەفتەر</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700 leading-relaxed font-semibold space-y-1.5">
+                            <p>
+                                ئەم مامەڵەیە لە ئێستادا لە بەشی <strong class="text-amber-700">وەسڵ و پارەدان (خەزنە)</strong> چاوەڕوانی پارەدانە.
+                            </p>
+                            <p class="text-[11px] text-slate-600">
+                                <i class="fa-solid fa-circle-info text-indigo-500 ml-1"></i>
+                                بۆ خێراکردنی کاری هاووڵاتی دەتوانیت پێشوەختە دەفتەرەکە ئامادە بکەیت، بەڵام <strong>پێش ڕادەستکردن</strong> دڵنیابەرەوە کە پسوولەی پارەدان بڕدرابێت.
+                            </p>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Strict Stage Order Warning (All Other Stages) -->
+                <template x-if="!stageOrderIsParallelBooklet">
+                    <div class="space-y-3.5">
+                        <p class="text-xs font-bold text-slate-600 text-center" x-show="stageOrderAttempted">
+                            ئەم مامەڵەیە هێشتا نەگەیشتووەتە قۆناغی (<strong class="text-slate-900" x-text="stageOrderAttempted"></strong>)
+                        </p>
+
+                        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white border border-amber-300 text-amber-600 flex items-center justify-center shrink-0 shadow-sm">
+                                <i class="fa-solid fa-arrow-left text-sm"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-bold text-amber-700/90 block">لە ئێستادا سەرەی ئەم بەشەیە:</span>
+                                <span class="text-sm font-black text-slate-900 block truncate" x-text="stageOrderCurrentSection"></span>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] font-semibold text-slate-500 leading-relaxed text-center px-2">
+                            تکایە پێش هەر کارێک دەبێت <strong class="text-slate-800" x-text="stageOrderCurrentSection"></strong> کارەکەی خۆی تەواو بکات، پاشان مامەڵەکە دەگوازرێتەوە بۆ قۆناغەکانی دواتر.
+                        </p>
+                    </div>
+                </template>
+
+                <!-- Dismiss Button -->
+                <button type="button" @click="showStageOrderModal = false"
+                        class="w-full py-2.5 text-white font-black text-xs rounded-xl shadow-lg transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                        :class="stageOrderIsParallelBooklet ? 'bg-gradient-to-l from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 shadow-indigo-500/25' : 'bg-gradient-to-l from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 shadow-amber-500/25'">
+                    <i class="fa-solid fa-check"></i>
+                    <span>باشە، تێگەیشتم</span>
                 </button>
             </div>
         </div>
