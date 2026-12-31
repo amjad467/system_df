@@ -121,6 +121,14 @@ class TransactionController extends Controller
                         $sq->whereDate('transaction_date', $yesterday)
                            ->orWhereDate('created_at', $yesterday);
                     });
+                } elseif ($dateFilter === 'this_week') {
+                    $startOfWeek = now()->startOfWeek()->toDateString();
+                    $endOfWeek = now()->endOfWeek()->toDateString();
+                    $q->whereBetween('transaction_date', [$startOfWeek, $endOfWeek]);
+                } elseif ($dateFilter === 'last_week') {
+                    $startOfLastWeek = now()->subWeek()->startOfWeek()->toDateString();
+                    $endOfLastWeek = now()->subWeek()->endOfWeek()->toDateString();
+                    $q->whereBetween('transaction_date', [$startOfLastWeek, $endOfLastWeek]);
                 } elseif ($dateFilter === 'this_month') {
                     $startOfMonth = now()->startOfMonth()->toDateString();
                     $endOfMonth = now()->endOfMonth()->toDateString();

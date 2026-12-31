@@ -249,235 +249,353 @@
         </div>
     </div>
 
-    <!-- فۆڕمی سەرەوە: مەرجەکانی بەروار، ساڵ، جۆری مامەڵە، گەڕان و ژمارەی پەڕە -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
-        <form action="{{ route('transactions.index') }}" method="GET" id="topFilterForm" class="space-y-3">
-            <!-- پاراستنی باری قۆناغ لە فۆڕمدا -->
-            <input type="hidden" name="stage" value="{{ $stage ?? 'all' }}">
+    <!-- فۆڕمی سەرەوە: کۆمبۆی گەڕانی زیرەک و یەکگرتوو -->
+    @php
+        $isRestrictedTodayOnly = auth()->check() && !auth()->user()->isAdmin() && in_array(auth()->user()->role, ['data_entry', 'inspector', 'auditor']);
 
-            @php
-                $isRestrictedTodayOnly = auth()->check() && !auth()->user()->isAdmin() && in_array(auth()->user()->role, ['data_entry', 'inspector', 'auditor']);
-            @endphp
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-2.5 items-center">
-                @if($isRestrictedTodayOnly)
-                    <div class="lg:col-span-5">
-                        <div class="flex items-center justify-between bg-sky-500/10 border border-sky-500/30 rounded-xl px-3 py-2 text-xs font-bold text-sky-800">
+        $initIdxMode = $dateFilter ?? 'all';
+        if (!$isRestrictedTodayOnly && request()->filled('search') && ($initIdxMode === 'all' || empty(request('date_filter')))) {
+            $initIdxMode = 'general';
+        }
+
+        $idxPresetRanges = [
+            'today' => ['from' => $today, 'to' => $today, 'label' => 'ئەمڕۆ'],
+            'yesterday' => ['from' => \Carbon\Carbon::yesterday()->toDateString(), 'to' => \Carbon\Carbon::yesterday()->toDateString(), 'label' => 'دوێنێ'],
+            'this_week' => ['from' => \Carbon\Carbon::now()->startOfWeek()->toDateString(), 'to' => \Carbon\Carbon::now()->endOfWeek()->toDateString(), 'label' => 'ئەم هەفتەیە'],
+            'last_week' => ['from' => \Carbon\Carbon::now()->subWeek()->startOfWeek()->toDateString(), 'to' => \Carbon\Carbon::now()->subWeek()->endOfWeek()->toDateString(), 'label' => 'هەفتەی پێشوو'],
+            'this_month' => ['from' => \Carbon\Carbon::now()->startOfMonth()->toDateString(), 'to' => \Carbon\Carbon::now()->endOfMonth()->toDateString(), 'label' => 'ئەم مانگە'],
+            'last_month' => ['from' => \Carbon\Carbon::now()->subMonthNoOverflow()->startOfMonth()->toDateString(), 'to' => \Carbon\Carbon::now()->subMonthNoOverflow()->endOfMonth()->toDateString(), 'label' => 'مانگی پێشوو'],
+            'this_year' => ['from' => \Carbon\Carbon::now()->startOfYear()->toDateString(), 'to' => \Carbon\Carbon::now()->endOfYear()->toDateString(), 'label' => 'ئەمساڵ (' . date('Y') . ')'],
+            'last_year' => ['from' => \Carbon\Carbon::now()->subYear()->startOfYear()->toDateString(), 'to' => \Carbon\Carbon::now()->subYear()->endOfYear()->toDateString(), 'label' => 'ساڵی پێشوو (' . (date('Y') - 1) . ')'],
+        ];
+    @endphp
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-lg"
+         x-data="{
+            mode: '{{ $initIdxMode }}',
+            exactDate: '{{ request('exact_date', $today) }}',
+            fromDate: '{{ request('from_date', '') }}',
+            toDate: '{{ request('to_date', '') }}',
+            numberField: '{{ request('number_field', 'all') }}',
+            numberExactVal: '{{ addslashes(request('number_exact_val', '')) }}',
+            numberFrom: '{{ addslashes(request('number_from', '')) }}',
+            numberTo: '{{ addslashes(request('number_to', '')) }}',
+            searchText: '{{ addslashes(request('search', '')) }}',
+            presetRanges: @js($idxPresetRanges),
+            isPreset() {
+                return ['today','yesterday','this_week','last_week','this_month','last_month','this_year','last_year'].includes(this.mode);
+            },
+            getPresetLabel() {
+                const r = this.presetRanges[this.mode];
+                if (!r) return '';
+                return r.from === r.to ? r.from : (r.from + '  ←  ' + r.to);
+            },
+            onModeChange() {
+                if (this.mode === 'exact' && !this.exactDate) {
+                    this.exactDate = this.presetRanges.today.from;
+                } else if (this.mode === 'custom') {
+                    if (!this.fromDate) this.fromDate = this.presetRanges.today.from;
+                    if (!this.toDate) this.toDate = this.presetRanges.today.to;
+                } else if (this.mode === 'number_exact') {
+                    this.$nextTick(() => this.$refs.idxExactNum && this.$refs.idxExactNum.focus());
+                } else if (this.mode === 'number_between') {
+                    this.$nextTick(() => this.$refs.idxFromNum && this.$refs.idxFromNum.focus());
+                } else if (this.mode === 'general') {
+                    this.$nextTick(() => this.$refs.idxGeneralInput && this.$refs.idxGeneralInput.focus());
+                }
+            },
+            submitSmartFilter() {
+                const df = this.mode === 'general' ? 'all' : this.mode;
+                this.$refs.hDateFilter.value = df;
+                this.$refs.hExactDate.value = this.mode === 'exact' ? this.exactDate : '';
+                this.$refs.hFromDate.value = this.mode === 'custom' ? this.fromDate : '';
+                this.$refs.hToDate.value = this.mode === 'custom' ? this.toDate : '';
+                this.$refs.hNumberField.value = (this.mode === 'number_exact' || this.mode === 'number_between') ? this.numberField : '';
+                this.$refs.hNumberExactVal.value = this.mode === 'number_exact' ? this.numberExactVal.trim() : '';
+                this.$refs.hNumberFrom.value = this.mode === 'number_between' ? this.numberFrom.trim() : '';
+                this.$refs.hNumberTo.value = this.mode === 'number_between' ? this.numberTo.trim() : '';
+                this.$refs.hSearch.value = this.searchText.trim();
+                this.$refs.topFilterForm.submit();
+            }
+         }">
+        <form x-ref="topFilterForm" action="{{ route('transactions.index') }}" method="GET" id="topFilterForm" @submit.prevent="submitSmartFilter()" class="space-y-3">
+            <!-- پاراستنی باری قۆناغ و بەها سەرەکییەکان -->
+            <input type="hidden" name="stage" value="{{ $stage ?? 'all' }}">
+            <input type="hidden" name="date_filter" x-ref="hDateFilter" value="{{ $dateFilter ?? 'all' }}">
+            <input type="hidden" name="exact_date" x-ref="hExactDate">
+            <input type="hidden" name="from_date" x-ref="hFromDate">
+            <input type="hidden" name="to_date" x-ref="hToDate">
+            <input type="hidden" name="number_field" x-ref="hNumberField">
+            <input type="hidden" name="number_exact_val" x-ref="hNumberExactVal">
+            <input type="hidden" name="number_from" x-ref="hNumberFrom">
+            <input type="hidden" name="number_to" x-ref="hNumberTo">
+            <input type="hidden" name="search" x-ref="hSearch">
+
+            @if($isRestrictedTodayOnly)
+                <!-- ڕۆڵی سنووردارکراو: تەنها تۆمارەکانی ئەمڕۆ + گەڕانی خێرا -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+                    <div class="lg:col-span-4">
+                        <div class="h-11 flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3.5 text-xs font-bold text-sky-900">
                             <span class="flex items-center gap-2">
                                 <i class="fa-solid fa-calendar-day text-sky-600"></i>
                                 <span>تەنها تۆمارەکانی ئەمڕۆ ({{ $today }})</span>
                             </span>
-                            <span class="text-[10px] text-slate-600">بێ گەڕانی کۆن</span>
+                            <span class="text-[10px] text-slate-500">بێ گەڕانی کۆن</span>
                         </div>
                     </div>
-                @else
-                <!-- ١. درۆپ داونی مەرجی بەروار (Date Condition) -->
-                <div class="lg:col-span-3">
-                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500/40 transition">
-                        <i class="fa-solid fa-calendar-days text-sky-600 text-xs ml-2 flex-shrink-0"></i>
-                        <select name="date_filter" id="dateFilterSelect" x-model="dateFilter"
-                                @change="if(['all', 'today', 'yesterday', 'this_month', 'last_month', 'this_year', 'last_year'].includes(dateFilter)) { $nextTick(() => document.getElementById('topFilterForm').submit()); }"
-                                class="w-full bg-transparent text-slate-900 font-bold text-xs focus:outline-none cursor-pointer">
-                            <optgroup label="📅 مەرجەکانی بەروار" class="bg-white text-sky-600 font-bold">
-                                <option value="all" class="bg-white text-slate-900">🌐 گشت کاتەکان (بێ مەرجی بەروار)</option>
-                                <option value="today" class="bg-white text-slate-900">📅 تەنها ئەمڕۆ ({{ $today }})</option>
-                                <option value="yesterday" class="bg-white text-slate-900">⏳ دوێنێ</option>
-                                <option value="this_month" class="bg-white text-slate-900">🗓️ ئەم مانگە</option>
-                                <option value="last_month" class="bg-white text-slate-900">🗓️ مانگی پێشوو</option>
-                                <option value="this_year" class="bg-white text-slate-900">📆 ئەمساڵ ({{ date('Y') }})</option>
-                                <option value="last_year" class="bg-white text-slate-900">📆 ساڵی پێشوو ({{ date('Y') - 1 }})</option>
-                                <option value="exact" class="bg-white text-slate-900">🎯 یەکسان بە بەروارێک</option>
-                                <option value="custom" class="bg-white text-slate-900">↔️ مەودای بەروار (لە ... تا ...)</option>
+                    <div class="lg:col-span-5">
+                        <div class="relative">
+                            <input type="text" x-model="searchText" placeholder="گەڕان بەپێی بارکۆد، شۆفێر، تابلۆ، دەفتەر..."
+                                   class="w-full h-11 bg-white border-2 border-amber-500/70 rounded-xl pr-9 pl-3 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:border-amber-600 focus:outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3 top-3.5 text-amber-600 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-3 flex items-center gap-2">
+                        <button type="submit" class="flex-1 h-11 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>گەڕان</span>
+                        </button>
+                        <a href="{{ route('transactions.index', ['stage' => $stage ?? 'all']) }}" class="h-11 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-bold text-xs border border-slate-300 transition flex items-center justify-center">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </a>
+                    </div>
+                </div>
+            @else
+                <!-- دێڕی سەرەکی: کۆمبۆی گەڕان + خانە گۆڕاوەکان + دوگمەی گەڕان -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+                    <!-- ١. کۆمبۆی شێوازی گەڕان -->
+                    <div class="lg:col-span-3">
+                        <label class="block text-[11px] font-black text-slate-700 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders text-amber-600"></i>
+                            <span>شێوازی گەڕان (کۆمبۆ):</span>
+                        </label>
+                        <select x-model="mode" @change="onModeChange()"
+                                class="w-full h-11 bg-slate-50 text-sm text-slate-900 font-black rounded-xl border-2 border-amber-500/70 px-3 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 cursor-pointer transition">
+                            <optgroup label="⭐ گەڕانە سەرەکییەکان">
+                                <option value="number_between">نێوان دوو ژمارە (دەفتەر / وەسڵ / زنجیرە)</option>
+                                <option value="custom">نێوان دوو بەروار</option>
+                                <option value="number_exact">یەکسان بە ژمارەیەک (=)</option>
+                                <option value="exact">بەروارێکی دیاریکراو (=)</option>
                             </optgroup>
-                            <optgroup label="🔢 مەرجەکانی ژمارە (بێ مەرجی بەروار)" class="bg-white text-amber-600 font-bold">
-                                <option value="number_exact" class="bg-white text-amber-700">🎯 یەکسان بە ژمارە (دەفتەر، وەسڵ، تابلۆ، زنجیرە)</option>
-                                <option value="number_between" class="bg-white text-amber-700">↔️ لە نێوان دوو ژمارە (لە ... تا ...)</option>
+                            <optgroup label="📅 کاتی خێرا">
+                                <option value="today">ئەمڕۆ ({{ $today }})</option>
+                                <option value="yesterday">دوێنێ</option>
+                                <option value="this_week">ئەم هەفتەیە</option>
+                                <option value="last_week">هەفتەی پێشوو</option>
+                                <option value="this_month">ئەم مانگە</option>
+                                <option value="last_month">مانگی پێشوو</option>
+                                <option value="this_year">ئەمساڵ ({{ date('Y') }})</option>
+                                <option value="last_year">ساڵی پێشوو ({{ date('Y') - 1 }})</option>
+                            </optgroup>
+                            <optgroup label="🔍 گەڕانی گشتی">
+                                <option value="general">ناو / بارکۆد / تابلۆ / دەفتەر / شاسی</option>
+                                <option value="all">هەموو کاتەکان (بێ مەرجی بەروار)</option>
                             </optgroup>
                         </select>
                     </div>
-                </div>
 
-                <!-- ٢. درۆپ داونی ساڵ (Year Filter) -->
-                <div class="lg:col-span-2">
-                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus-within:border-amber-500 focus-within:ring-1 focus-within:ring-amber-500/40 transition">
-                        <i class="fa-solid fa-calendar text-amber-600 text-xs ml-2 flex-shrink-0"></i>
-                        <select name="year" onchange="document.getElementById('topFilterForm').submit()"
-                                class="w-full bg-transparent text-slate-900 font-bold text-xs focus:outline-none cursor-pointer">
-                            <option value="" class="bg-white text-slate-900">گشت ساڵەکان</option>
-                            @foreach($availableYears as $yr)
-                                <option value="{{ $yr }}" {{ request('year') == $yr ? 'selected' : '' }} class="bg-white text-slate-900">
-                                    ساڵی {{ $yr }}
-                                </option>
-                            @endforeach
-                        </select>
+                    <!-- ٢. ناوچەی خانە گۆڕاوەکان بەپێی هەڵبژاردنی کۆمبۆ -->
+                    <div class="lg:col-span-6">
+                        <!-- کاتی خێرا -->
+                        <div x-show="isPreset()" x-cloak x-transition.opacity>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">
+                                <i class="fa-solid fa-calendar-check text-sky-600 ml-1"></i>ماوەی دیاریکراو:
+                            </label>
+                            <div class="h-11 px-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 flex items-center justify-between text-sm font-black">
+                                <span x-text="presetRanges[mode]?.label || ''"></span>
+                                <span class="font-mono text-xs bg-white px-2.5 py-1 rounded-lg border border-sky-200 text-sky-700" dir="ltr" x-text="getPresetLabel()"></span>
+                            </div>
+                        </div>
+
+                        <!-- هەموو کاتەکان -->
+                        <div x-show="mode === 'all'" x-cloak x-transition.opacity>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">
+                                <i class="fa-solid fa-globe text-indigo-600 ml-1"></i>مەودای گەڕان:
+                            </label>
+                            <div class="h-11 px-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 flex items-center gap-2 text-xs font-bold">
+                                <i class="fa-solid fa-infinity text-indigo-600"></i>
+                                <span>هەموو مامەڵەکان لە هەموو کات و ساڵەکاندا پیشان دەدات.</span>
+                            </div>
+                        </div>
+
+                        <!-- بەروارێکی دیاریکراو (=) -->
+                        <div x-show="mode === 'exact'" x-cloak x-transition.opacity>
+                            <label class="block text-[11px] font-bold text-sky-700 mb-1">
+                                <i class="fa-solid fa-calendar-day ml-1"></i>بەرواری دیاریکراو (=):
+                            </label>
+                            <input type="date" x-model="exactDate"
+                                   class="w-full h-11 bg-white text-sm text-sky-900 font-mono font-bold rounded-xl border-2 border-sky-400 px-3 focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20">
+                        </div>
+
+                        <!-- نێوان دوو بەروار -->
+                        <div x-show="mode === 'custom'" x-cloak x-transition.opacity class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-sky-700 mb-1">لە بەرواری:</label>
+                                <input type="date" x-model="fromDate"
+                                       class="w-full h-11 bg-white text-sm text-sky-900 font-mono font-bold rounded-xl border-2 border-sky-400 px-3 focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-sky-700 mb-1">بۆ بەرواری:</label>
+                                <input type="date" x-model="toDate"
+                                       class="w-full h-11 bg-white text-sm text-sky-900 font-mono font-bold rounded-xl border-2 border-sky-400 px-3 focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20">
+                            </div>
+                        </div>
+
+                        <!-- یەکسان بە ژمارەیەک (=) -->
+                        <div x-show="mode === 'number_exact'" x-cloak x-transition.opacity class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <div class="sm:col-span-5">
+                                <label class="block text-[11px] font-bold text-emerald-700 mb-1">جۆری ژمارە:</label>
+                                <select x-model="numberField" class="w-full h-11 bg-slate-50 text-xs font-bold text-slate-800 rounded-xl border-2 border-emerald-400 px-2.5 focus:outline-none focus:border-emerald-600 cursor-pointer">
+                                    <option value="all">هەموو ژمارەکان</option>
+                                    <option value="booklet_number">ژمارەی دەفتەر</option>
+                                    <option value="receipt_37a_number">ژمارەی وەسڵی ٣٧/أ</option>
+                                    <option value="plate_number">ژمارەی تابلۆ</option>
+                                    <option value="id">زنجیرەی مامەڵە (ID)</option>
+                                    <option value="barcode">بارکۆد</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-7">
+                                <label class="block text-[11px] font-bold text-emerald-700 mb-1">
+                                    <i class="fa-solid fa-equals ml-1"></i>ژمارەکە بنووسە (بێ مەرجی بەروار):
+                                </label>
+                                <input type="text" x-ref="idxExactNum" x-model="numberExactVal" placeholder="نموونە: 32550" dir="ltr"
+                                       class="w-full h-11 bg-white text-base text-emerald-700 font-mono font-black text-center rounded-xl border-2 border-emerald-500 px-3 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
+                            </div>
+                        </div>
+
+                        <!-- نێوان دوو ژمارە -->
+                        <div x-show="mode === 'number_between'" x-cloak x-transition.opacity class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-amber-700 mb-1">جۆری ژمارە:</label>
+                                <select x-model="numberField" class="w-full h-11 bg-slate-50 text-xs font-bold text-slate-800 rounded-xl border-2 border-amber-400 px-2 focus:outline-none focus:border-amber-600 cursor-pointer">
+                                    <option value="all">دەفتەر / وەسڵ / زنجیرە</option>
+                                    <option value="booklet_number">ژمارەی دەفتەر</option>
+                                    <option value="receipt_37a_number">وەسڵی ٣٧/أ</option>
+                                    <option value="id">زنجیرە (ID)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-amber-700 mb-1">لە ژمارەی:</label>
+                                <input type="text" x-ref="idxFromNum" x-model="numberFrom" placeholder="32550" dir="ltr"
+                                       class="w-full h-11 bg-white text-base text-amber-700 font-mono font-black text-center rounded-xl border-2 border-amber-500 px-2 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-amber-700 mb-1">بۆ ژمارەی:</label>
+                                <input type="text" x-model="numberTo" placeholder="32590" dir="ltr"
+                                       class="w-full h-11 bg-white text-base text-amber-700 font-mono font-black text-center rounded-xl border-2 border-amber-500 px-2 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20">
+                            </div>
+                        </div>
+
+                        <!-- گەڕانی گشتی (دەقی) -->
+                        <div x-show="mode === 'general'" x-cloak x-transition.opacity>
+                            <label class="block text-[11px] font-bold text-amber-700 mb-1">
+                                <i class="fa-solid fa-magnifying-glass ml-1"></i>گەڕان بەپێی بارکۆد، ناوی شۆفێر، تابلۆ، دەفتەر، شاسی:
+                            </label>
+                            <div class="relative">
+                                <input type="text" x-ref="idxGeneralInput" x-model="searchText" placeholder="بارکۆد، ناوی شۆفێر، تابلۆ، دەفتەر، یان شاسی..."
+                                       class="w-full h-11 bg-white text-sm text-slate-900 font-semibold placeholder-slate-400 rounded-xl border-2 border-amber-500 pr-9 pl-3 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20">
+                                <i class="fa-solid fa-search absolute right-3 top-3.5 text-amber-600 text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ٣. دوگمەکانی جێبەجێکردن و پاککردنەوە -->
+                    <div class="lg:col-span-3 flex items-center gap-2">
+                        <button type="submit"
+                                class="flex-1 h-11 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>گەڕان</span>
+                        </button>
+                        <a href="{{ route('transactions.index', ['stage' => $stage ?? 'all', 'date_filter' => 'all']) }}"
+                           class="h-11 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-bold text-xs border border-slate-300 hover:border-rose-300 transition flex items-center justify-center gap-1.5 shrink-0"
+                           title="پاککردنەوەی هەموو فلتەرەکان">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span class="hidden sm:inline">پاککردنەوە</span>
+                        </a>
                     </div>
                 </div>
-                @endif
+            @endif
 
-                <!-- ٣. درۆپ داونی جۆری مامەڵە (Transaction Type) -->
-                <div class="lg:col-span-2">
-                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/40 transition">
-                        <i class="fa-solid fa-tag text-emerald-600 text-xs ml-2 flex-shrink-0"></i>
-                        <select name="transaction_type_id" onchange="document.getElementById('topFilterForm').submit()"
-                                class="w-full bg-transparent text-slate-900 font-bold text-xs focus:outline-none cursor-pointer">
-                            <option value="" class="bg-white text-slate-900">گشت جۆرەکان</option>
+            <!-- دێڕی دووەمی باریک: ساڵ + جۆری مامەڵە + گەڕانی خێرا + پیشاندان و پەڕەکان -->
+            <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    @if(!$isRestrictedTodayOnly)
+                        <!-- ساڵ -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold text-slate-600">ساڵ:</span>
+                            <select name="year" @change="submitSmartFilter()"
+                                    class="h-9 bg-slate-50 text-xs text-slate-800 rounded-lg border border-slate-300 px-2.5 focus:outline-none focus:border-amber-500 font-bold cursor-pointer">
+                                <option value="">گشت ساڵەکان</option>
+                                @foreach($availableYears as $yr)
+                                    <option value="{{ $yr }}" {{ request('year') == $yr ? 'selected' : '' }}>ساڵی {{ $yr }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    <!-- جۆری مامەڵە -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-600">جۆری مامەڵە:</span>
+                        <select name="transaction_type_id" @change="submitSmartFilter()"
+                                class="h-9 bg-slate-50 text-xs text-slate-800 rounded-lg border border-slate-300 px-2.5 focus:outline-none focus:border-amber-500 font-bold cursor-pointer">
+                            <option value="">گشت جۆرەکان</option>
                             @foreach($transactionTypes as $tt)
-                                <option value="{{ $tt->id }}" {{ request('transaction_type_id') == $tt->id ? 'selected' : '' }} class="bg-white text-slate-900">
+                                <option value="{{ $tt->id }}" {{ request('transaction_type_id') == $tt->id ? 'selected' : '' }}>
                                     {{ $tt->name_kurdish }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
-                </div>
 
-                <!-- ٤. گەڕانی دەقی خێرا (Search Input) -->
-                <div class="lg:col-span-3 relative">
-                    <input type="text" name="search" value="{{ request('search') }}" 
-                           placeholder="گەڕان بەپێی بارکۆد، شۆفێر، تابلۆ، دەفتەر..."
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pr-9 pl-8 py-2 text-xs font-medium text-slate-900 placeholder-slate-500 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none transition">
-                    <button type="submit" class="absolute right-3 top-2.5 text-slate-600 hover:text-sky-600">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                    @if(request('search'))
-                        <a href="{{ route('transactions.index', array_filter(['stage' => $stage ?? 'all', 'date_filter' => request('date_filter'), 'year' => request('year'), 'transaction_type_id' => request('transaction_type_id')])) }}" 
-                           class="absolute left-3 top-2.5 text-slate-500 hover:text-rose-600 text-xs" title="سڕینەوەی گەڕان">
-                            <i class="fa-solid fa-xmark"></i>
-                        </a>
+                    @if(!$isRestrictedTodayOnly)
+                        <!-- گەڕانی دەقی تێکەڵ (کاتێک مۆدی تر هەڵبژێردراوە) -->
+                        <div x-show="mode !== 'general'" x-cloak class="relative">
+                            <input type="text" x-model="searchText" placeholder="گەڕانی خێرا لە ناو ئەنجامەکان..."
+                                   class="h-9 w-52 sm:w-60 bg-slate-50 border border-slate-300 rounded-lg pr-8 pl-2.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none transition">
+                            <i class="fa-solid fa-magnifying-glass absolute right-2.5 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
                     @endif
                 </div>
 
-                <!-- ٥. پەڕە و ژمارەی پیشاندان -->
-                <div class="lg:col-span-2 flex items-center justify-end gap-2">
-                    <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs w-full justify-between">
+                <!-- پیشاندان و پەڕەبەندی -->
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 h-9 rounded-lg border border-slate-300 text-xs">
                         <label for="per_page_select" class="text-slate-600 whitespace-nowrap text-[11px] font-bold">پیشاندان:</label>
-                        <select id="per_page_select" name="per_page" onchange="document.getElementById('topFilterForm').submit()" 
+                        <select id="per_page_select" name="per_page" @change="submitSmartFilter()"
                                 class="bg-transparent text-sky-600 font-mono font-black focus:outline-none cursor-pointer">
-                            <option value="15" {{ ($perPage ?? 15) == 15 ? 'selected' : '' }} class="bg-white text-slate-900">١٥ دانە</option>
-                            <option value="30" {{ ($perPage ?? 15) == 30 ? 'selected' : '' }} class="bg-white text-slate-900">٣٠ دانە</option>
-                            <option value="50" {{ ($perPage ?? 15) == 50 ? 'selected' : '' }} class="bg-white text-slate-900">٥٠ دانە</option>
-                            <option value="100" {{ ($perPage ?? 15) == 100 ? 'selected' : '' }} class="bg-white text-slate-900">١٠٠ دانە</option>
+                            <option value="15" {{ ($perPage ?? 15) == 15 ? 'selected' : '' }}>١٥ دانە</option>
+                            <option value="30" {{ ($perPage ?? 15) == 30 ? 'selected' : '' }}>٣٠ دانە</option>
+                            <option value="50" {{ ($perPage ?? 15) == 50 ? 'selected' : '' }}>٥٠ دانە</option>
+                            <option value="100" {{ ($perPage ?? 15) == 100 ? 'selected' : '' }}>١٠٠ دانە</option>
                         </select>
                     </div>
 
                     @if($transactions->hasPages())
-                        <div class="flex items-center gap-1 flex-shrink-0">
+                        <div class="flex items-center gap-1 shrink-0">
                             @if($transactions->onFirstPage())
-                                <span class="px-2 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs cursor-not-allowed border border-slate-200">
+                                <span class="h-9 px-2.5 flex items-center bg-slate-50 text-slate-400 rounded-lg text-xs cursor-not-allowed border border-slate-200">
                                     <i class="fa-solid fa-chevron-right"></i>
                                 </span>
                             @else
-                                <a href="{{ $transactions->previousPageUrl() }}" class="px-2 py-1.5 bg-slate-100 text-sky-700 hover:bg-slate-200 rounded-lg text-xs border border-slate-300 transition" title="پەڕەی پێشوو">
+                                <a href="{{ $transactions->previousPageUrl() }}" class="h-9 px-2.5 flex items-center bg-slate-100 text-sky-700 hover:bg-slate-200 rounded-lg text-xs border border-slate-300 transition" title="پەڕەی پێشوو">
                                     <i class="fa-solid fa-chevron-right"></i>
                                 </a>
                             @endif
 
-                            <span class="px-2 py-1 text-slate-700 font-mono text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg whitespace-nowrap">
+                            <span class="h-9 px-2.5 flex items-center text-slate-700 font-mono text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg whitespace-nowrap">
                                 {{ $transactions->currentPage() }}/{{ $transactions->lastPage() }}
                             </span>
 
                             @if($transactions->hasMorePages())
-                                <a href="{{ $transactions->nextPageUrl() }}" class="px-2 py-1.5 bg-slate-100 text-sky-700 hover:bg-slate-200 rounded-lg text-xs border border-slate-300 transition" title="پەڕەی دواتر">
+                                <a href="{{ $transactions->nextPageUrl() }}" class="h-9 px-2.5 flex items-center bg-slate-100 text-sky-700 hover:bg-slate-200 rounded-lg text-xs border border-slate-300 transition" title="پەڕەی دواتر">
                                     <i class="fa-solid fa-chevron-left"></i>
                                 </a>
                             @else
-                                <span class="px-2 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs cursor-not-allowed border border-slate-200">
+                                <span class="h-9 px-2.5 flex items-center bg-slate-50 text-slate-400 rounded-lg text-xs cursor-not-allowed border border-slate-200">
                                     <i class="fa-solid fa-chevron-left"></i>
                                 </span>
                             @endif
                         </div>
                     @endif
-                </div>
-            </div>
-
-            <!-- بەشی تایبەت بۆ بەرواری دیاریکراو یان مەودای بەروار یان مەرجەکانی ژمارە -->
-            <div x-show="dateFilter === 'exact' || dateFilter === 'custom' || dateFilter === 'number_exact' || dateFilter === 'number_between'" x-cloak x-transition
-                 class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 p-3 rounded-xl border border-slate-200">
-                
-                <!-- ١. بەرواری یەکسان بە (Exact Date) -->
-                <div x-show="dateFilter === 'exact'" class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs text-sky-600 font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-calendar-check"></i>
-                        بەرواری دیاریکراو (یەکسان بە):
-                    </span>
-                    <input type="date" name="exact_date" value="{{ request('exact_date', $today) }}"
-                           onchange="document.getElementById('topFilterForm').submit()"
-                           class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-sky-500 focus:outline-none">
-                </div>
-
-                <!-- ٢. مەودای بەروار (Custom Range) -->
-                <div x-show="dateFilter === 'custom'" class="flex items-center gap-3 flex-wrap">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs text-slate-600 font-bold">لە بەرواری:</span>
-                        <input type="date" name="from_date" value="{{ request('from_date') }}"
-                               class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono focus:border-sky-500 focus:outline-none">
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs text-slate-600 font-bold">تا بەرواری:</span>
-                        <input type="date" name="to_date" value="{{ request('to_date') }}"
-                               class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono focus:border-sky-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- ٣. یەکسان بە ژمارە (بێ مەرجی بەروار) -->
-                <div x-show="dateFilter === 'number_exact'" class="flex items-center gap-2.5 flex-wrap">
-                    <span class="text-xs text-amber-600 font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-bullseye"></i>
-                        یەکسان بە ژمارە:
-                    </span>
-                    <select name="number_field" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:border-amber-500 focus:outline-none cursor-pointer">
-                        <option value="booklet_number" {{ request('number_field') == 'booklet_number' ? 'selected' : '' }}>📘 ژمارەی دەفتەر</option>
-                        <option value="receipt_37a_number" {{ request('number_field') == 'receipt_37a_number' ? 'selected' : '' }}>🧾 ژمارەی وەسڵی ۳۷/أ</option>
-                        <option value="plate_number" {{ request('number_field') == 'plate_number' ? 'selected' : '' }}>🚗 ژمارەی تابلۆ</option>
-                        <option value="id" {{ request('number_field') == 'id' ? 'selected' : '' }}>🔢 زنجیرەی مامەڵە (ID)</option>
-                        <option value="barcode" {{ request('number_field') == 'barcode' ? 'selected' : '' }}>🏷️ ژمارەی بارکۆد</option>
-                        <option value="all" {{ request('number_field', 'all') == 'all' ? 'selected' : '' }}>🌐 لە هەموو ژمارەکان بگەڕێ</option>
-                    </select>
-                    <input type="text" name="number_exact_val" value="{{ request('number_exact_val') }}"
-                           placeholder="ژمارەکە لێرە بنووسە..."
-                           class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono font-bold focus:border-amber-500 focus:outline-none w-44">
-                    <span class="text-[10px] text-amber-700 font-medium bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg">
-                        ⚡ بێ حسابکردن بۆ بەروار (گشت ساڵەکان دەپشکنێت)
-                    </span>
-                </div>
-
-                <!-- ٤. لە نێوان دوو ژمارە (بێ مەرجی بەروار) -->
-                <div x-show="dateFilter === 'number_between'" class="flex items-center gap-2.5 flex-wrap">
-                    <span class="text-xs text-amber-600 font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrows-left-right"></i>
-                        لە نێوان دوو ژمارە:
-                    </span>
-                    <select name="number_field" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:border-amber-500 focus:outline-none cursor-pointer">
-                        <option value="booklet_number" {{ request('number_field') == 'booklet_number' ? 'selected' : '' }}>📘 ژمارەی دەفتەر</option>
-                        <option value="receipt_37a_number" {{ request('number_field') == 'receipt_37a_number' ? 'selected' : '' }}>🧾 ژمارەی وەسڵی ۳۷/أ</option>
-                        <option value="id" {{ request('number_field') == 'id' ? 'selected' : '' }}>🔢 زنجیرەی مامەڵە (ID)</option>
-                        <option value="all" {{ request('number_field', 'all') == 'all' ? 'selected' : '' }}>🌐 دەفتەر یان وەسڵ یان زنجیرە</option>
-                    </select>
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs text-slate-600 font-bold">لە:</span>
-                        <input type="text" name="number_from" value="{{ request('number_from') }}"
-                               placeholder="مثلاً: 32550"
-                               class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold focus:border-amber-500 focus:outline-none w-28">
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs text-slate-600 font-bold">تا:</span>
-                        <input type="text" name="number_to" value="{{ request('number_to') }}"
-                               placeholder="مثلاً: 32590"
-                               class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold focus:border-amber-500 focus:outline-none w-28">
-                    </div>
-                    <span class="text-[10px] text-amber-700 font-medium bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg">
-                        ⚡ بێ حسابکردن بۆ بەروار (گشت ساڵەکان دەپشکنێت)
-                    </span>
-                </div>
-
-                <div class="flex items-center gap-2 mr-auto">
-                    <button type="submit" class="px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-1.5 active:scale-95">
-                        <i class="fa-solid fa-filter"></i>
-                        <span>جێبەجێکردن</span>
-                    </button>
-                    <a href="{{ route('transactions.index', ['stage' => $stage ?? 'all', 'date_filter' => 'all']) }}" 
-                       class="px-3 py-1.5 bg-slate-100 hover:bg-sky-600 text-slate-900 hover:text-white rounded-lg text-xs transition flex items-center gap-1.5" title="پاککردنەوە بۆ هەمووی">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span>پاککردنەوە</span>
-                    </a>
                 </div>
             </div>
         </form>
