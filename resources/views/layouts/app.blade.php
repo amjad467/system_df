@@ -87,12 +87,10 @@
         }
 
         /* Smooth, accessible scrolling & visible custom scrollbars */
-        html {
-            overflow-x: auto;
-            overflow-y: scroll;
-        }
-        body {
-            min-width: 100%;
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            max-width: 100%;
         }
 
         /* Modern Visible Custom Scrollbars (Light Institutional Palette) */
@@ -270,7 +268,7 @@
         <div class="max-w-[1680px] w-full mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
                 <!-- Logo & Brand -->
-                <div class="flex items-center space-x-2 sm:space-x-3 space-x-reverse min-w-0 shrink-0">
+                <div class="flex items-center space-x-2 sm:space-x-3 space-x-reverse min-w-0 flex-1 lg:flex-initial">
                     <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2 rounded-xl bg-white dark:bg-slate-100 text-slate-800 dark:text-slate-700 hover:text-black dark:hover:text-slate-900 border border-slate-300 dark:border-slate-300 shrink-0 shadow-sm">
                         <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
                     </button>
@@ -525,7 +523,7 @@
 
                             <div x-show="openNotifs" @click.away="openNotifs = false" x-cloak 
                                  x-transition.origin.top.left.duration.150ms
-                                 class="absolute left-0 mt-2 w-72 sm:w-80 bg-white dark:bg-white border border-slate-200 dark:border-slate-300 rounded-2xl shadow-2xl p-3 z-50 space-y-2 text-right">
+                                 class="absolute left-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 z-50 space-y-2 text-right">
                                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-200 pb-2">
                                     <h4 class="text-xs font-bold text-sky-700 dark:text-sky-600 flex items-center gap-1.5">
                                         <i class="fa-solid fa-bell"></i>
@@ -624,7 +622,7 @@
             </div>
 
             <!-- Mobile Navigation Drawer -->
-            <div x-show="mobileMenuOpen" x-cloak class="lg:hidden py-4 border-t border-slate-200 space-y-3">
+            <div x-show="mobileMenuOpen" x-cloak class="lg:hidden py-4 border-t border-slate-200 space-y-3 max-h-[80vh] overflow-y-auto">
                 @auth
                     <!-- User Profile Card in Drawer -->
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-white border border-slate-200 dark:border-slate-300 flex items-center justify-between">
@@ -669,45 +667,45 @@
                 @endif
 
                 <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-                    <a href="{{ route('dashboard') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-slate-200 dark:border-slate-300 flex items-center justify-center text-slate-700 dark:text-slate-100 hover:bg-sky-600 hover:text-white">
-                        <i class="fa-solid fa-chart-pie ml-1.5 text-sky-500"></i> داشبۆرد
+                    <a href="{{ route('dashboard') }}" class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-800 hover:bg-sky-600 hover:text-white">
+                        <i class="fa-solid fa-chart-pie ml-1.5 text-sky-600"></i> داشبۆرد
                     </a>
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                        <a href="{{ route('transactions.index') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-slate-200 dark:border-slate-300 flex items-center justify-center text-slate-700 dark:text-slate-100 hover:bg-sky-600 hover:text-white">
-                            <i class="fa-solid fa-list-check ml-1.5 text-emerald-500"></i> مامەڵەکان
+                        <a href="{{ route('transactions.index') }}" class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-800 hover:bg-sky-600 hover:text-white">
+                            <i class="fa-solid fa-list-check ml-1.5 text-emerald-600"></i> مامەڵەکان
                         </a>
                     @endif
 
                     <!-- چاپی نوسراوەکان (Allowed via Permission) -->
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('prints.official_index')))
-                        <a href="{{ route('transactions.official_prints') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-slate-200 dark:border-slate-300 flex items-center justify-center text-amber-600 dark:text-amber-300 hover:bg-amber-600 hover:text-white">
-                            <i class="fa-solid fa-print ml-1.5 text-amber-500"></i> چاپی نوسراوەکان
+                        <a href="{{ route('transactions.official_prints') }}" class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-amber-700 hover:bg-amber-600 hover:text-white">
+                            <i class="fa-solid fa-print ml-1.5 text-amber-600"></i> چاپی نوسراوەکان
                         </a>
                     @endif
 
                     <!-- ڕاپۆرتەکان (دەفتەرە بەسەرچووەکان، بێ مرور، فرە ئۆتۆمبێل) - تەنها بۆ ئەدمین و ئەرشیف -->
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'archiver'))
-                        <a href="{{ route('transactions.expired_booklets') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-rose-300 dark:border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white flex items-center justify-center">
-                            <i class="fa-solid fa-calendar-xmark ml-1.5 text-rose-500"></i> بەسەرچووەکان
+                        <a href="{{ route('transactions.expired_booklets') }}" class="p-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-600 hover:text-white flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-xmark ml-1.5 text-rose-600"></i> بەسەرچووەکان
                         </a>
 
-                        <a href="{{ route('reports.unreturned_mrur') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-amber-400 dark:border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-600 hover:text-white flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-file-circle-question text-amber-500"></i> بێ مرور ({{ \Illuminate\Support\Facades\Cache::remember('nav_badge_unreturned_mrur', 60, fn() => \App\Models\Transaction::where('transaction_type_id', 1)->whereNull('cancelled_at')->where(fn($q) => $q->whereNull('no_nusraw_mrur')->orWhere('no_nusraw_mrur', '0')->orWhere('no_nusraw_mrur', ''))->count()) }})
+                        <a href="{{ route('reports.unreturned_mrur') }}" class="p-2.5 rounded-xl bg-white border border-amber-400 text-amber-700 hover:bg-amber-600 hover:text-white flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-circle-question text-amber-600"></i> بێ مرور ({{ \Illuminate\Support\Facades\Cache::remember('nav_badge_unreturned_mrur', 60, fn() => \App\Models\Transaction::where('transaction_type_id', 1)->whereNull('cancelled_at')->where(fn($q) => $q->whereNull('no_nusraw_mrur')->orWhere('no_nusraw_mrur', '0')->orWhere('no_nusraw_mrur', ''))->count()) }})
                         </a>
 
-                        <a href="{{ route('reports.citizens_multiple_cars') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-users-viewfinder text-indigo-500"></i> فرە ئۆتۆمبێل
+                        <a href="{{ route('reports.citizens_multiple_cars') }}" class="p-2.5 rounded-xl bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-600 hover:text-white flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-users-viewfinder text-indigo-600"></i> فرە ئۆتۆمبێل
                         </a>
 
-                        <a href="{{ route('reports.cancelled_transactions') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-rose-300 dark:border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-ban text-rose-500"></i> هەڵوەشاوەکان ({{ \Illuminate\Support\Facades\Cache::remember('nav_badge_cancelled_tx', 60, fn() => \App\Models\Transaction::withoutCompanionPledges()->where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->where(fn($q) => $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL'))->where(fn($q) => $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس'))->count()) }})
+                        <a href="{{ route('reports.cancelled_transactions') }}" class="p-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-600 hover:text-white flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-ban text-rose-600"></i> هەڵوەشاوەکان ({{ \Illuminate\Support\Facades\Cache::remember('nav_badge_cancelled_tx', 60, fn() => \App\Models\Transaction::withoutCompanionPledges()->where(fn($q) => $q->whereNotNull('cancelled_at')->orWhere('is_cancelled', true))->where(fn($q) => $q->whereNull('cancellation_code')->orWhere('cancellation_code', '!=', 'ACC-PUCHAL'))->where(fn($q) => $q->whereNull('cancelled_by')->orWhere('cancelled_by', '!=', 'سیستەمی ئەکسس'))->count()) }})
                         </a>
                     @endif
 
                     <!-- محاسبة ٦٦ (Allowed via Permission) -->
                     @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->hasPermission('reports.accounting_66')))
-                        <a href="{{ route('reports.accounting_66') }}" class="p-2.5 rounded-xl bg-white dark:bg-white border border-amber-300 dark:border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-600 hover:text-white flex items-center justify-center">
-                            <i class="fa-solid fa-file-invoice-dollar ml-1.5 text-amber-500"></i> محاسبة ٦٦
+                        <a href="{{ route('reports.accounting_66') }}" class="p-2.5 rounded-xl bg-white border border-amber-300 text-amber-700 hover:bg-amber-600 hover:text-white flex items-center justify-center">
+                            <i class="fa-solid fa-file-invoice-dollar ml-1.5 text-amber-600"></i> محاسبة ٦٦
                         </a>
                     @endif
 

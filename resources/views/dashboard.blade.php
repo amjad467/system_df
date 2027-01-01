@@ -32,7 +32,7 @@
 
                 <!-- Admin Segmented View Switcher -->
                 @if(auth()->user()->isAdmin())
-                    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-50 border border-slate-200 text-xs shadow-inner mt-0.5">
+                    <div class="inline-flex flex-wrap max-w-full items-center gap-0.5 p-0.5 rounded-xl bg-slate-50 border border-slate-200 text-xs shadow-inner mt-0.5">
                         <a href="{{ route('dashboard') }}" class="px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1.5 {{ !request()->has('view') ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-sky-700' }}">
                             <i class="fa-solid fa-gauge-high text-xs"></i>
                             <span>دیمەنی گشتی</span>
@@ -66,8 +66,8 @@
                         <input type="text" 
                                name="barcode" 
                                id="dashBarcodeInput" 
-                               placeholder="بارکۆدی ١٠ ڕەقەمی بنووسە یان سکانی بکە... (F2)" 
-                               class="w-full bg-transparent text-slate-900 placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold text-base sm:text-lg font-mono font-black pr-12 pl-32 py-3.5 focus:outline-none text-right tracking-wider"
+                               placeholder="بارکۆد بنووسە یان سکانی بکە... (F2)" 
+                               class="w-full bg-transparent text-slate-900 placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal placeholder:font-bold text-sm sm:text-lg font-mono font-black pr-10 sm:pr-12 pl-24 sm:pl-32 py-3 sm:py-3.5 focus:outline-none text-right tracking-wider"
                                autocomplete="off"
                                autofocus
                                title="لێرە بارکۆد لێبدە یان بە ئامێری سکانەر لێیبدە (F2)">

@@ -184,7 +184,7 @@
     );
 @endphp
 
-<div class="max-w-[1600px] w-full mx-auto space-y-5 pb-24" x-data="{ 
+<div class="max-w-[1600px] w-full mx-auto space-y-5 pb-36 md:pb-24" x-data="{ 
     showLegalBlockModal: false,
     showLegalAlertPopup: {{ $activeLegalBlocks->count() > 0 ? 'true' : 'false' }},
     showStageOrderModal: {{ $stageOrderWarning ? 'true' : 'false' }},
@@ -250,7 +250,7 @@
         </div>
 
         <!-- Action Suite Toolbar -->
-        <div class="flex items-center flex-nowrap sm:flex-wrap gap-1.5 justify-end">
+        <div class="flex items-center flex-wrap gap-1.5 justify-end">
             <!-- 1. Dedicated Primary Contextual Actions -->
             @if($transaction->requiresBooklet() && (auth()->user()->isAdmin() || auth()->user()->role === 'booklet' || auth()->user()->hasPermission('prints.booklet')) && $transaction->is_booklet_completed && !empty($transaction->booklet_number) && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.booklet')))
                 <a href="{{ route('transactions.print_booklet', $transaction->id) }}" target="_blank" 
@@ -288,7 +288,7 @@
                      x-transition:enter="transition ease-out duration-150"
                      x-transition:enter-start="opacity-0 scale-95"
                      x-transition:enter-end="opacity-100 scale-100"
-                     class="absolute left-0 top-full mt-2 w-72 sm:w-80 max-h-[75vh] overflow-y-auto bg-white border-2 border-slate-200 rounded-2xl shadow-2xl p-3 z-[100] space-y-2 text-xs text-right">
+                     class="absolute left-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto bg-white border-2 border-slate-200 rounded-2xl shadow-2xl p-3 z-[100] space-y-2 text-xs text-right">
                     
                     @php
                         $u = auth()->user();
@@ -4154,10 +4154,10 @@
     </div>
 
     <!-- Sticky Bottom Action Bar for Easy Employee Operations (هەڵواسراوی خێرای قۆناغەکان بۆ کارمەندان) -->
-    <div class="fixed bottom-0 inset-x-0 z-40 bg-slate-50/95 backdrop-blur-xl border-t border-slate-200 px-3 sm:px-5 py-2.5 shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.65)]">
+    <div class="fixed bottom-[60px] md:bottom-0 inset-x-0 z-[39] md:z-40 bg-slate-50/95 backdrop-blur-xl border-t border-slate-200 px-3 sm:px-5 py-2 sm:py-2.5 shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.45)]">
         <div class="max-w-[1600px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
             <!-- لای ڕاست: کورتەی مامەڵە و ناسنامە -->
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="hidden md:flex items-center gap-2 min-w-0">
                 <span class="font-mono font-black text-sky-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-barcode text-[10px] ml-1 text-sky-500"></i>{{ $transaction->barcode }}
                 </span>
