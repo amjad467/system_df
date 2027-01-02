@@ -168,6 +168,81 @@
                             سیستەمی دەرهێنانی دەفتەری ئۆتۆمبێلی گەشتیاری
                         </p>
                     </div>
+
+                    <!-- Custom Academic Vector Illustration: Customs Booklet & Tourist Car -->
+                    <div class="hidden lg:flex items-center justify-center pt-3">
+                        <div class="w-full rounded-2xl bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-sky-300/15 p-4 backdrop-blur-sm shadow-inner">
+                            <svg viewBox="0 0 320 135" class="w-full h-28 mx-auto drop-shadow-lg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="دەفتەر و ئۆتۆمبێلی گەشتیاری">
+                                <!-- Subtle Horizon Road Line -->
+                                <line x1="20" y1="115" x2="300" y2="115" stroke="rgba(125,211,252,0.28)" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="45" y1="121" x2="275" y2="121" stroke="rgba(251,191,36,0.22)" stroke-width="1" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+                                <!-- Customs Tourist Booklet (دەفتەری گەشتیاری) on the Right -->
+                                <g transform="translate(192, 14)">
+                                    <!-- Back Page Shadow -->
+                                    <rect x="6" y="4" width="76" height="94" rx="8" fill="#0c4a6e" stroke="rgba(125,211,252,0.35)" stroke-width="1.2"/>
+                                    <!-- Front Cover -->
+                                    <rect x="0" y="0" width="76" height="94" rx="8" fill="#0f2942" stroke="#38bdf8" stroke-width="1.6"/>
+                                    <!-- Spine Binding -->
+                                    <rect x="66" y="1" width="9" height="92" rx="3" fill="rgba(56,189,248,0.18)"/>
+                                    <!-- Gold Emblem Circle -->
+                                    <circle cx="33" cy="30" r="14" fill="rgba(251,191,36,0.14)" stroke="#fbbf24" stroke-width="1.5"/>
+                                    <path d="M27 30 L31 34 L39 26" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <!-- Booklet Title Lines -->
+                                    <rect x="14" y="52" width="38" height="3.5" rx="1.75" fill="#e0f2fe" opacity="0.9"/>
+                                    <rect x="20" y="60" width="26" height="2.5" rx="1.25" fill="#7dd3fc" opacity="0.65"/>
+                                    <!-- Barcode Strip -->
+                                    <g transform="translate(14, 72)" opacity="0.85">
+                                        <rect x="0" y="0" width="2" height="12" fill="#38bdf8"/>
+                                        <rect x="4" y="0" width="1.2" height="12" fill="#bae6fd"/>
+                                        <rect x="7" y="0" width="3" height="12" fill="#38bdf8"/>
+                                        <rect x="12" y="0" width="1.5" height="12" fill="#bae6fd"/>
+                                        <rect x="15.5" y="0" width="2.5" height="12" fill="#38bdf8"/>
+                                        <rect x="20" y="0" width="1.2" height="12" fill="#bae6fd"/>
+                                        <rect x="23" y="0" width="3" height="12" fill="#38bdf8"/>
+                                        <rect x="28" y="0" width="1.5" height="12" fill="#bae6fd"/>
+                                        <rect x="31.5" y="0" width="2.5" height="12" fill="#38bdf8"/>
+                                        <rect x="36" y="0" width="2" height="12" fill="#bae6fd"/>
+                                    </g>
+                                </g>
+
+                                <!-- Connecting Route / Approval Arc -->
+                                <path d="M160 52 C170 36, 182 36, 190 46" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>
+                                <circle cx="160" cy="52" r="2.5" fill="#fbbf24"/>
+
+                                <!-- Modern Tourist Car Silhouette on the Left -->
+                                <g transform="translate(24, 52)">
+                                    <!-- Car Body -->
+                                    <path d="M14 38 L24 18 C27 12, 33 9, 41 9 L86 9 C95 9, 102 13, 108 21 L122 25 C129 27, 134 32, 134 39 L134 48 C134 52, 131 55, 127 55 L118 55 C118 46, 104 46, 104 55 L44 55 C44 46, 30 46, 30 55 L16 55 C11 55, 8 52, 8 47 L8 42 C8 40, 10 38, 14 38 Z"
+                                          fill="url(#carGrad)" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round"/>
+                                    <!-- Car Windows -->
+                                    <path d="M31 31 L38 17 C40 14, 43 13, 47 13 L63 13 L63 31 Z" fill="rgba(186,230,253,0.22)" stroke="rgba(186,230,253,0.55)" stroke-width="1"/>
+                                    <path d="M68 13 L84 13 C90 13, 95 16, 99 22 L103 31 L68 31 Z" fill="rgba(186,230,253,0.22)" stroke="rgba(186,230,253,0.55)" stroke-width="1"/>
+                                    <!-- Headlight -->
+                                    <rect x="123" y="34" width="8" height="4.5" rx="2" fill="#fbbf24"/>
+                                    <!-- Taillight -->
+                                    <rect x="10" y="36" width="5" height="4" rx="1.5" fill="#fb7185"/>
+                                    <!-- Front & Rear Wheels -->
+                                    <circle cx="37" cy="55" r="10.5" fill="#0f172a" stroke="#7dd3fc" stroke-width="2"/>
+                                    <circle cx="37" cy="55" r="4.5" fill="#38bdf8"/>
+                                    <circle cx="111" cy="55" r="10.5" fill="#0f172a" stroke="#7dd3fc" stroke-width="2"/>
+                                    <circle cx="111" cy="55" r="4.5" fill="#38bdf8"/>
+                                </g>
+
+                                <defs>
+                                    <linearGradient id="carGrad" x1="24" y1="60" x2="158" y2="108" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#0369a1" stop-opacity="0.7"/>
+                                        <stop offset="100%" stop-color="#0f2942" stop-opacity="0.95"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="mt-2 flex items-center justify-center gap-4 text-[10px] font-bold text-sky-200/80">
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-car text-sky-400"></i> ئۆتۆمبێلی گەشتیاری</span>
+                                <span class="text-amber-400/70">•</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-passport text-amber-300"></i> دەفتەری ڕێپێدان</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Bottom Academic/Security Footer -->
