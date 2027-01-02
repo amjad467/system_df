@@ -109,16 +109,30 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'user_login' => 'required|string|max:100|unique:users,user_login',
-            'email' => 'required|email|unique:users,email',
+            'email' => 'nullable|email|unique:users,email',
             'password' => 'required|min:6',
             'role' => 'required|string',
             'traffic_directorate_id' => 'nullable|exists:traffic_directorates,id',
+        ], [
+            'password.min' => 'وشەی تێپەڕ نابێت لە ٦ پیت یان ژمارە کەمتر بێت.',
+            'user_login.unique' => 'ئەم ناوی لۆگینە پێشتر بەکارهاتووە.',
         ]);
+
+        $email = $validated['email'] ?? null;
+        if (empty($email)) {
+            $base = strtolower(preg_replace('/[^A-Za-z0-9._-]/', '', $validated['user_login'])) ?: ('user' . time());
+            $email = $base . '@customs.gov.krd';
+            $counter = 1;
+            while (User::where('email', $email)->exists()) {
+                $email = $base . $counter . '@customs.gov.krd';
+                $counter++;
+            }
+        }
 
         $user = User::create([
             'name' => $validated['name'],
             'user_login' => $validated['user_login'],
-            'email' => $validated['email'],
+            'email' => $email,
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'traffic_directorate_id' => $validated['traffic_directorate_id'] ?? null,
@@ -146,10 +160,13 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'user_login' => 'nullable|string|max:100|unique:users,user_login,' . $user->id,
-            'email' => 'required|string|unique:users,email,' . $user->id,
+            'email' => 'nullable|string|unique:users,email,' . $user->id,
             'role' => 'required|string',
             'traffic_directorate_id' => 'nullable|exists:traffic_directorates,id',
             'password' => 'nullable|min:6',
+        ], [
+            'password.min' => 'وشەی تێپەڕ نابێت لە ٦ پیت یان ژمارە کەمتر بێت.',
+            'user_login.unique' => 'ئەم ناوی لۆگینە پێشتر بەکارهاتووە.',
         ]);
 
         $oldRole = $user->role;
@@ -157,7 +174,7 @@ class UserController extends Controller
 
         $data = [
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => !empty($validated['email']) ? $validated['email'] : $user->email,
             'role' => $validated['role'],
             'traffic_directorate_id' => $validated['traffic_directorate_id'] ?? null,
         ];

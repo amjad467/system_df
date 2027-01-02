@@ -306,102 +306,170 @@
         @endforeach
     </div>
 
-    <!-- Create User Modal -->
-    <div x-show="showUserModal" x-cloak class="fixed inset-0 bg-slate-50/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-300 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <h3 class="text-lg font-bold text-slate-900 flex items-center justify-between border-b border-slate-300 pb-3">
-                <span class="flex items-center"><i class="fa-solid fa-user-plus ml-2 text-indigo-600"></i> دروستکردنی ئەکاونتی فەرمانبەر</span>
-                <button type="button" @click="showUserModal = false" class="text-slate-600 hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
-            </h3>
+    <!-- Create User Modal (Academic & Executive Design) -->
+    <div x-show="showUserModal" x-cloak x-transition.opacity.duration.200ms
+         class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div x-data="{ showCreatePass: false }"
+             @click.away="showUserModal = false"
+             class="bg-white border border-slate-200 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
 
-            <form action="{{ route('users.store') }}" method="POST" class="space-y-4">
+            <!-- Academic Top Header -->
+            <div class="bg-gradient-to-l from-slate-900 via-sky-950 to-slate-900 text-white px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/10 border border-amber-300/30 flex items-center justify-center text-amber-300 shadow-inner shrink-0">
+                        <i class="fa-solid fa-user-plus text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black leading-tight">تۆمارکردنی فەرمانبەری نوێ</h3>
+                        <p class="text-[11px] text-sky-200/90 font-semibold">بەڕێوەبەرایەتی گومرگی سلێمانی • دروستکردنی ئەکاونتی فەرمی</p>
+                    </div>
+                </div>
+                <button type="button" @click="showUserModal = false"
+                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form action="{{ route('users.store') }}" method="POST" autocomplete="off" class="p-6 space-y-5 overflow-y-auto">
                 @csrf
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ناوی کاملی فەرمانبەر *</label>
-                        <input type="text" name="name" required placeholder="نمونە: کاروان جلال" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+
+                <!-- Section 1: Personal & Login Identity -->
+                <div class="space-y-3.5">
+                    <div class="text-[11px] font-black text-sky-800 flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+                        <i class="fa-solid fa-id-card text-sky-600"></i>
+                        <span>١. ناسنامە و زانیاری چوونەژوورەوە</span>
                     </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-black text-slate-700 mb-1.5">ناوى ته‌واوى فه‌رمانبه‌ر <span class="text-rose-600">*</span></label>
+                            <div class="relative">
+                                <input type="text" name="name" required placeholder="امجد صالح" autocomplete="off"
+                                       class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl pr-9 pl-3 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-500/15 focus:outline-none transition">
+                                <i class="fa-solid fa-user absolute right-3 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black text-slate-700 mb-1.5">ناوی لۆگین (Username) <span class="text-rose-600">*</span></label>
+                            <div class="relative">
+                                <input type="text" name="user_login" required placeholder="نموونە: amjad2027" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false"
+                                       class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl pr-9 pl-3 text-sm font-mono font-bold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-500/15 focus:outline-none transition">
+                                <i class="fa-solid fa-at absolute right-3 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ناوی لۆگین (Username) *</label>
-                        <input type="text" name="user_login" required placeholder="نمونە: karwan2027" dir="ltr" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono">
+                        <label class="block text-xs font-black text-slate-700 mb-1.5">وشەی تێپەڕ (کەمترین ٦ پیت یان ژمارە) <span class="text-rose-600">*</span></label>
+                        <div class="relative">
+                            <input :type="showCreatePass ? 'text' : 'password'" name="password" required minlength="6" placeholder="••••••••" dir="ltr" autocomplete="new-password"
+                                   class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl pr-9 pl-10 text-sm font-mono font-bold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-500/15 focus:outline-none transition">
+                            <i class="fa-solid fa-lock absolute right-3 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                            <button type="button" @click="showCreatePass = !showCreatePass"
+                                    class="absolute left-2.5 top-2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition cursor-pointer">
+                                <i class="fa-solid text-xs" :class="showCreatePass ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-1 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-info text-sky-600"></i>
+                            <span>وشەی تێپەڕ نابێت لە ٦ پیت یان ژمارە کەمتر بێت.</span>
+                        </p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ئیمەیڵ *</label>
-                        <input type="email" name="email" required placeholder="karwan@customs.gov.krd" dir="ltr" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono">
+                <!-- Section 2: Role & Directorate -->
+                <div class="space-y-3.5">
+                    <div class="text-[11px] font-black text-sky-800 flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+                        <i class="fa-solid fa-sitemap text-sky-600"></i>
+                        <span>٢. دەسەڵات و شوێنی کارکردن</span>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">پاسوۆرد (کەمترین ٦ پیت) *</label>
-                        <input type="password" name="password" required minlength="6" dir="ltr" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono">
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">بەش / دەسەڵاتی کارکردن *</label>
-                        <select name="role" x-model="newUserRole" required class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
-                            <option value="data_entry">١. کارمەندی داتا ئەنتەری (Step 1)</option>
-                            <option value="inspector">٢. ئەندازیار / کەشف و تەخمین (Step 2)</option>
-                            <option value="auditor">٣. کارمەندی وردبینی (Step 3)</option>
-                            <option value="cashier">٤. ژمێریار / وەسڵبڕ (Step 4)</option>
-                            <option value="booklet">٥. بەشی دەفتەر (Step 5)</option>
-                            <option value="archiver">٦. کارمەندی ئەرشیف و سەپمیت (Step 6)</option>
-                            <option value="legal">فەرمانبەری یاسایی (بەڵێننامە)</option>
-                            <option value="admin">سەرپەرشتیار / کارگێڕی (Admin)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">بەڕێوەبەرایەتی</label>
-                        <input type="hidden" name="traffic_directorate_id" value="">
-                        <div class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <i class="fa-solid fa-building-shield text-sky-600"></i>
-                            <span>بەڕێوەبەرایەتی گومرگی سلێمانی</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-black text-slate-700 mb-1.5">بەش / دەسەڵاتی کارکردن <span class="text-rose-600">*</span></label>
+                            <select name="role" x-model="newUserRole" required
+                                    class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-500/15 focus:outline-none cursor-pointer transition">
+                                <option value="data_entry">١. کارمەندی داتا ئەنتەری (Step 1)</option>
+                                <option value="inspector">٢. ئەندازیار / کەشف و تەخمین (Step 2)</option>
+                                <option value="auditor">٣. کارمەندی وردبینی (Step 3)</option>
+                                <option value="cashier">٤. ژمێریار / وەسڵبڕ (Step 4)</option>
+                                <option value="booklet">٥. بەشی دەفتەر (Step 5)</option>
+                                <option value="archiver">٦. کارمەندی ئەرشیف و سەپمیت (Step 6)</option>
+                                <option value="legal">فەرمانبەری یاسایی (بەڵێننامە)</option>
+                                <option value="admin">سەرپەرشتیار / کارگێڕی (Admin)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black text-slate-700 mb-1.5">بەڕێوەبەرایەتی</label>
+                            <input type="hidden" name="traffic_directorate_id" value="">
+                            <div class="w-full h-11 bg-sky-50/70 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm font-black text-sky-900 flex items-center gap-2">
+                                <i class="fa-solid fa-building-shield text-sky-600"></i>
+                                <span class="truncate">بەڕێوەبەرایەتی گومرگی سلێمانی</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex justify-end space-x-2 space-x-reverse pt-2">
-                    <button type="button" @click="showUserModal = false" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-xl">پاشگەزبوونەوە</button>
-                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg">تۆمارکردن</button>
+                <!-- Footer Buttons -->
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+                    <button type="button" @click="showUserModal = false"
+                            class="h-11 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition cursor-pointer">
+                        پاشگەزبوونەوە
+                    </button>
+                    <button type="submit"
+                            class="h-11 px-6 bg-gradient-to-r from-slate-900 via-sky-900 to-indigo-900 hover:from-sky-800 hover:to-indigo-800 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-slate-900/20 transition flex items-center gap-2 cursor-pointer active:scale-[0.98]">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>تۆمارکردنی فەرمانبەر</span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Edit User & Transfer Modal -->
-    <div x-show="showEditModal" x-cloak class="fixed inset-0 bg-slate-50/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-300 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <h3 class="text-lg font-bold text-slate-900 flex items-center justify-between border-b border-slate-300 pb-3">
-                <span class="flex items-center"><i class="fa-solid fa-user-pen ml-2 text-amber-600"></i> دەستکاریکردنی فەرمانبەر & گواستنەوەی بەش</span>
-                <button type="button" @click="showEditModal = false" class="text-slate-600 hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
-            </h3>
+    <div x-show="showEditModal" x-cloak x-transition.opacity.duration.200ms
+         class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div @click.away="showEditModal = false"
+             class="bg-white border border-slate-200 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="bg-gradient-to-l from-slate-900 via-sky-950 to-slate-900 text-white px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/10 border border-amber-300/30 flex items-center justify-center text-amber-300 shadow-inner shrink-0">
+                        <i class="fa-solid fa-user-pen text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black leading-tight">دەستکاریکردنی فەرمانبەر و گواستنەوەی بەش</h3>
+                        <p class="text-[11px] text-sky-200/90 font-semibold">نوێکردنەوەی زانیاری، دەسەڵات یان وشەی تێپەڕ</p>
+                    </div>
+                </div>
+                <button type="button" @click="showEditModal = false"
+                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
 
-            <form :action="'/users/' + editingUser.id" method="POST" class="space-y-4">
+            <form :action="'/users/' + editingUser.id" method="POST" class="p-6 space-y-4 overflow-y-auto">
                 @csrf
                 @method('PUT')
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ناوی کاملی فەرمانبەر *</label>
-                        <input type="text" name="name" x-model="editingUser.name" required class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                        <label class="block text-xs font-black text-slate-700 mb-1.5">ناوى ته‌واوى فه‌رمانبه‌ر <span class="text-rose-600">*</span></label>
+                        <input type="text" name="name" x-model="editingUser.name" required
+                               class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm font-semibold text-slate-900 focus:bg-white focus:border-sky-600 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ناوی لۆگین (Username)</label>
-                        <input type="text" name="user_login" x-model="editingUser.user_login" dir="ltr" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono">
+                        <label class="block text-xs font-black text-slate-700 mb-1.5">ناوی لۆگین (Username)</label>
+                        <input type="text" name="user_login" x-model="editingUser.user_login" dir="ltr"
+                               class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm font-mono font-bold text-slate-900 focus:bg-white focus:border-sky-600 focus:outline-none">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">ئیمەیڵ (Email) *</label>
-                    <input type="text" name="email" x-model="editingUser.email" required dir="ltr" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">بەش / دەسەڵاتی کارکردن *</label>
-                        <select name="role" x-model="editingUser.role" required class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                        <label class="block text-xs font-black text-slate-700 mb-1.5">بەش / دەسەڵاتی کارکردن <span class="text-rose-600">*</span></label>
+                        <select name="role" x-model="editingUser.role" required
+                                class="w-full h-11 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-sky-600 focus:outline-none cursor-pointer">
                             <option value="data_entry">١. کارمەندی داتا ئەنتەری (Step 1)</option>
                             <option value="inspector">٢. ئەندازیار / کەشف و تەخمین (Step 2)</option>
                             <option value="auditor">٣. کارمەندی وردبینی (Step 3)</option>
@@ -413,11 +481,11 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">بەڕێوەبەرایەتی</label>
+                        <label class="block text-xs font-black text-slate-700 mb-1.5">بەڕێوەبەرایەتی</label>
                         <input type="hidden" name="traffic_directorate_id" value="">
-                        <div class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 flex items-center gap-2">
+                        <div class="w-full h-11 bg-sky-50/70 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm font-black text-sky-900 flex items-center gap-2">
                             <i class="fa-solid fa-building-shield text-sky-600"></i>
-                            <span>بەڕێوەبەرایەتی گومرگی سلێمانی</span>
+                            <span class="truncate">بەڕێوەبەرایەتی گومرگی سلێمانی</span>
                         </div>
                     </div>
                 </div>
@@ -440,9 +508,9 @@
                 </div>
 
                 <!-- Password Reset Field -->
-                <div class="bg-slate-100/60 p-4 rounded-xl border border-slate-300 space-y-2">
-                    <label class="block text-xs font-bold text-amber-600">گۆڕینی پاسوۆردی فەرمانبەر (ئارەزوومەندانە)</label>
-                    <input type="password" name="password" placeholder="پاسوۆردی نوێ بنووسە ئەگەر دەتەوێت بیگۆڕیت..." dir="ltr" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <label class="block text-xs font-black text-amber-700">گۆڕینی وشەی تێپەڕ (ئارەزوومەندانە — کەمترین ٦ پیت)</label>
+                    <input type="password" name="password" minlength="6" autocomplete="new-password" placeholder="پاسوۆردی نوێ بنووسە ئەگەر دەتەوێت بیگۆڕیت..." dir="ltr" class="w-full h-11 bg-white border border-slate-300 rounded-xl px-3 text-sm text-slate-900 font-mono">
                     <span class="text-[11px] text-slate-600 block">ئەگەر بە بەتاڵی جێی بهێڵیت، پاسوۆردە کۆنەکەی دەمێنێتەوە.</span>
                 </div>
 
