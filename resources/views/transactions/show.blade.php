@@ -1802,7 +1802,15 @@
     <!-- ========================================================================= -->
     @if(!$transaction->is_cancelled && $transaction->is_audited)
         @php
-            $hasOfficialPrints = $transaction->is_audited && ($transaction->isCancellation() || $transaction->isBookletIssue() || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6);
+            $canSeeOfficialPrints = auth()->user()->isAdmin()
+                || (auth()->user()->role !== 'cashier' && (
+                    in_array(auth()->user()->role, ['auditor', 'archiver', 'legal'])
+                    || auth()->user()->hasPermission('prints.restriction')
+                    || auth()->user()->hasPermission('prints.pledge')
+                    || auth()->user()->hasPermission('prints.cancellation')
+                    || auth()->user()->hasPermission('prints.inspection_letter')
+                ));
+            $hasOfficialPrints = $canSeeOfficialPrints && $transaction->is_audited && ($transaction->isCancellation() || $transaction->isBookletIssue() || $transaction->isInspection() || (int)$transaction->transaction_type_id === 6);
             $hasReceiptPrints = ($transaction->is_paid || ($hasCompanion && $bookletTx->is_paid))
                 && (auth()->user()->isAdmin() || auth()->user()->role === 'cashier' || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt'))
                 && (!$transaction->is_submitted || auth()->user()->isAdmin() || auth()->user()->role === 'archiver' || auth()->user()->hasPermission('prints.receipt'))
