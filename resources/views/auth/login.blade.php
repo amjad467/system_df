@@ -139,8 +139,8 @@
         <!-- Unified Two-Column Executive Card -->
         <div class="bg-white rounded-3xl shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] border border-slate-200/90 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
-            <!-- Right Panel (RTL): Official Academic / Institutional Crest -->
-            <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+            <!-- Institutional Crest Panel (Top on mobile, Left on desktop RTL) -->
+            <div class="order-1 lg:order-2 lg:col-span-5 bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
                 <!-- Subtle Decorative Crest Watermark & Rings -->
                 <div class="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-sky-500/10 blur-2xl pointer-events-none"></div>
                 <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
@@ -180,14 +180,14 @@
                 </div>
             </div>
 
-            <!-- Left Panel (RTL): Clean Academic Login Form -->
-            <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-5 bg-white">
+            <!-- Login Form Panel (Bottom on mobile, Right on desktop RTL) -->
+            <div class="order-2 lg:order-1 lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-5 bg-white">
                 <!-- Form Heading -->
                 <div class="space-y-1 border-b border-slate-200 pb-4">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
                             <span class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center text-sm shrink-0">
-                                <i class="fa-solid fa-right-to-bracket"></i>
+                                <i class="fa-solid fa-right-to-bracket fa-flip-horizontal"></i>
                             </span>
                             <span>چوونەژوورەوەی فەرمانبەران</span>
                         </h2>
@@ -263,7 +263,7 @@
 
                     <button type="submit"
                             class="w-full h-12 bg-gradient-to-r from-slate-900 via-sky-900 to-indigo-900 hover:from-sky-800 hover:to-indigo-800 text-white font-black text-sm rounded-xl shadow-lg shadow-slate-900/20 transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer">
-                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <i class="fa-solid fa-right-to-bracket fa-flip-horizontal"></i>
                         <span>چوونەژوورەوە بۆ سیستەم</span>
                     </button>
                 </form>
