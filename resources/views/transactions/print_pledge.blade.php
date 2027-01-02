@@ -120,8 +120,8 @@
                 <div class="grid grid-cols-3 items-center text-center">
                     
                     <!-- Right Title: Kurdish -->
-                    <div class="text-right text-[13px] font-bold leading-tight">
-                        <p class="font-black text-sm">حکومەتی هەرێمی کوردستان \عێراق</p>
+                    <div class="text-center text-[15px] font-bold leading-snug">
+                        <p class="font-black text-base">حکومەتی هەرێمی کوردستان \عێراق</p>
                         <p>سەرۆکایەتی ئەنجومەنی وەزیران</p>
                         <p>وەزارەتی دارایی و ئابوری</p>
                         <p>بەڕێوەبەرایەتی گشتی گومرگ</p>
@@ -146,8 +146,8 @@
                     </div>
 
                     <!-- Left Title: Arabic -->
-                    <div class="text-left text-[13px] font-bold leading-tight" dir="rtl">
-                        <p class="font-black text-sm">حکومة اقلیم کوردستان \العراق</p>
+                    <div class="text-center text-[15px] font-bold leading-snug" dir="rtl">
+                        <p class="font-black text-base">حکومة اقلیم کوردستان \العراق</p>
                         <p>رئاسة مجلس الوزراء</p>
                         <p>وزارة المالية والاقتصاد</p>
                         <p>المدیریة العامة للجمارك</p>
