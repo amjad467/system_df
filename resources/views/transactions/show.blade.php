@@ -2151,83 +2151,88 @@
                     @endif
                 </div>
 
-                <!-- وردەکاری تەواوی پارە و ڕسوومات -->
-                <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 text-xs">
-                    <div class="space-y-1 bg-slate-50/60 p-2 rounded-lg border border-slate-200">
-                        <div class="text-[11px] font-black text-sky-700 mb-1">١. مامەڵەی سەرەکی:</div>
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-600">ڕەسمی ساڵانە ({{ $transaction->num_years ?? 1 }} ساڵ):</span>
-                            <span class="font-mono font-bold text-slate-800">{{ number_format($transaction->pay_amount_years ?? 0) }} د.ع</span>
+                <!-- وردەکاری تەواوی پارە و ڕسوومات (بە ژمارەی گەورە و ڕوون بۆ قۆناغی پارەدان) -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+                    <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200 space-y-2">
+                        <div class="text-xs sm:text-sm font-black text-sky-800 pb-1 border-b border-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-sky-600"></i>
+                            <span>١. مامەڵەی سەرەکی</span>
                         </div>
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-600">اجور کەشف ({{ $transaction->is_bus ? 'پاس' : 'ئۆتۆمبێل' }}):</span>
-                            <span class="font-mono font-bold text-teal-700">{{ number_format($transaction->pay_inspection ?? 0) }} د.ع</span>
+                        <div class="divide-y divide-slate-200/70">
+                            <div class="py-1.5 flex justify-between items-center gap-2">
+                                <span class="text-xs font-bold text-slate-700">ڕەسمی ساڵانە ({{ $transaction->num_years ?? 1 }} ساڵ):</span>
+                                <span class="font-mono tabular-nums font-black text-base sm:text-lg text-slate-900 whitespace-nowrap">{{ number_format($transaction->pay_amount_years ?? 0) }} <span class="text-xs font-bold text-slate-500">د.ع</span></span>
+                            </div>
+                            <div class="py-1.5 flex justify-between items-center gap-2">
+                                <span class="text-xs font-bold text-slate-700">اجور کەشف ({{ $transaction->is_bus ? 'پاس' : 'ئۆتۆمبێل' }}):</span>
+                                <span class="font-mono tabular-nums font-black text-base sm:text-lg text-teal-700 whitespace-nowrap">{{ number_format($transaction->pay_inspection ?? 0) }} <span class="text-xs font-bold text-teal-600/80">د.ع</span></span>
+                            </div>
+                            <div class="py-1.5 flex justify-between items-center gap-2">
+                                <span class="text-xs font-bold text-slate-700">پوولی گومرگ:</span>
+                                <span class="font-mono tabular-nums font-black text-base sm:text-lg text-indigo-700 whitespace-nowrap">{{ number_format($transaction->pay_stamp ?? 0) }} <span class="text-xs font-bold text-indigo-600/80">د.ع</span></span>
+                            </div>
+                            <div class="py-1.5 flex justify-between items-center gap-2">
+                                <span class="text-xs font-bold text-slate-700">فۆڕمی گومرگ:</span>
+                                <span class="font-mono tabular-nums font-black text-base sm:text-lg text-violet-700 whitespace-nowrap">{{ number_format($transaction->pay_form ?? 0) }} <span class="text-xs font-bold text-violet-600/80">د.ع</span></span>
+                            </div>
+                            @if(($transaction->pay_fine ?? 0) > 0)
+                            <div class="py-1.5 flex justify-between items-center gap-2">
+                                <span class="text-xs text-rose-700 font-black">سزا (غەرامە):</span>
+                                <span class="font-mono tabular-nums font-black text-base sm:text-lg text-rose-700 whitespace-nowrap">{{ number_format($transaction->pay_fine) }} <span class="text-xs font-bold text-rose-500">د.ع</span></span>
+                            </div>
+                            @endif
                         </div>
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-600">پوولی گومرگ:</span>
-                            <span class="font-mono font-bold text-indigo-700">{{ number_format($transaction->pay_stamp ?? 0) }} د.ع</span>
-                        </div>
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-600">فۆڕمی گومرگ:</span>
-                            <span class="font-mono font-bold text-violet-300">{{ number_format($transaction->pay_form ?? 0) }} د.ع</span>
-                        </div>
-                        @if(($transaction->pay_fine ?? 0) > 0)
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-rose-600 font-bold">سزا (غەرامە):</span>
-                            <span class="font-mono font-bold text-rose-600">{{ number_format($transaction->pay_fine) }} د.ع</span>
-                        </div>
-                        @endif
-                        <div class="pt-1 border-t border-slate-200 flex justify-between items-center text-[11px]">
-                            <span class="text-slate-700 font-bold">کۆی مامەڵەی سەرەکی:</span>
-                            <span class="font-mono font-black text-slate-900">{{ number_format($transaction->total_pay) }} د.ع</span>
+                        <div class="pt-2 border-t-2 border-slate-300 flex justify-between items-center gap-2">
+                            <span class="text-xs sm:text-sm text-slate-900 font-black">کۆی مامەڵەی سەرەکی:</span>
+                            <span class="font-mono tabular-nums font-black text-lg sm:text-xl text-slate-950 whitespace-nowrap">{{ number_format($transaction->total_pay) }} <span class="text-xs font-bold text-slate-600">د.ع</span></span>
                         </div>
                     </div>
 
                     @if($linkedPledge)
-                    <div class="space-y-1 bg-amber-50 p-2 rounded-lg border border-amber-500/30">
-                        <div class="text-[11px] font-black text-amber-700 mb-1">٢. بەڵێننامەی دەفتەر ({{ $linkedPledge->barcode }}):</div>
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-600">کۆی بەڵێننامەی دەفتەر:</span>
-                            <span class="font-mono font-black text-amber-700">{{ number_format($linkedPledge->total_pay) }} د.ع</span>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-300 space-y-1">
+                        <div class="text-xs font-black text-amber-800">٢. بەڵێننامەی دەفتەر ({{ $linkedPledge->barcode }}):</div>
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700">کۆی بەڵێننامەی دەفتەر:</span>
+                            <span class="font-mono tabular-nums font-black text-lg sm:text-xl text-amber-800 whitespace-nowrap">{{ number_format($linkedPledge->total_pay) }} <span class="text-xs font-bold text-amber-700">د.ع</span></span>
                         </div>
                     </div>
                     @endif
 
                     @if($guarantorPledge)
-                    <div class="space-y-1 bg-indigo-50 p-2 rounded-lg border border-indigo-500/40">
-                        <div class="text-[11px] font-black text-indigo-700 mb-1">٣. بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }}):</div>
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-600">کۆی بەڵێننامەی کەفیل:</span>
-                            <span class="font-mono font-black text-indigo-700">{{ number_format($guarantorPledge->total_pay) }} د.ع</span>
+                    <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-300 space-y-1">
+                        <div class="text-xs font-black text-indigo-800">٣. بەڵێننامەی کەفیل ({{ $guarantorPledge->barcode }}):</div>
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700">کۆی بەڵێننامەی کەفیل:</span>
+                            <span class="font-mono tabular-nums font-black text-lg sm:text-xl text-indigo-800 whitespace-nowrap">{{ number_format($guarantorPledge->total_pay) }} <span class="text-xs font-bold text-indigo-700">د.ع</span></span>
                         </div>
                     </div>
                     @endif
 
-                    <!-- کۆی گشتی -->
-                    <div class="pt-2 border-t border-slate-300 flex justify-between items-center text-xs bg-emerald-50 px-2.5 py-2 rounded-lg border border-emerald-500/30">
-                        <span class="text-emerald-800 font-black">کۆی گشتی هەموو پارەکان:</span>
-                        <span class="font-mono font-black text-emerald-600 text-sm">{{ number_format($totalCombinedPay) }} د.ع</span>
+                    <!-- کۆی گشتی هەموو پارەکان (بە گەورەیی و دیاری تەواو) -->
+                    <div class="bg-gradient-to-l from-emerald-600 to-teal-600 text-white px-4 py-3 rounded-xl shadow-md shadow-emerald-600/20 flex justify-between items-center gap-2">
+                        <span class="text-xs sm:text-sm font-black">کۆی گشتی هەموو پارەکان:</span>
+                        <span class="font-mono tabular-nums font-black text-2xl sm:text-3xl tracking-tight whitespace-nowrap">{{ number_format($totalCombinedPay) }} <span class="text-xs font-bold text-emerald-100">د.ع</span></span>
                     </div>
                 </div>
 
                 <!-- ژمارە فەرمییەکان -->
-                <div class="space-y-1.5 text-xs">
-                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
-                        <span class="text-slate-600 font-bold">وەسڵی ۳۷/أ:</span>
-                        <span class="font-mono font-black {{ $transaction->receipt_37a_number ? 'text-emerald-600' : 'text-amber-600' }}">
+                <div class="space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200">
+                        <span class="text-slate-700 font-bold">وەسڵی ۳۷/أ:</span>
+                        <span class="font-mono font-black text-sm sm:text-base {{ $transaction->receipt_37a_number ? 'text-emerald-700' : 'text-amber-700' }}">
                             {{ $transaction->receipt_37a_number ?: 'نەبڕدراوە' }}
                         </span>
                     </div>
                     @if($transaction->booklet_number)
-                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
-                        <span class="text-slate-600 font-bold">ژمارەی دەفتەر:</span>
-                        <span class="font-mono font-black text-indigo-700">{{ $transaction->booklet_number }}</span>
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200">
+                        <span class="text-slate-700 font-bold">ژمارەی دەفتەر:</span>
+                        <span class="font-mono font-black text-sm sm:text-base text-indigo-700">{{ $transaction->booklet_number }}</span>
                     </div>
                     @endif
                     @if($transaction->NO_boxfile || $transaction->NO_boxfile_puchal)
-                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
-                        <span class="text-slate-600 font-bold">شوێنی بۆکس:</span>
-                        <span class="font-mono font-black text-sky-700">
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200">
+                        <span class="text-slate-700 font-bold">شوێنی بۆکس:</span>
+                        <span class="font-mono font-black text-sm sm:text-base text-sky-700">
                             {{ $transaction->NO_boxfile ? 'ب: ' . $transaction->NO_boxfile : '' }}
                             {{ $transaction->NO_boxfile_puchal ? ' (پ: ' . $transaction->NO_boxfile_puchal . ')' : '' }}
                         </span>
